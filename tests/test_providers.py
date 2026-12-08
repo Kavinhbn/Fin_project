@@ -152,3 +152,11 @@ def test_nvidia_thinking_switch_is_sent_only_when_set():
         assert "chat_template_kwargs" not in post.call_args.kwargs["json"]
         NvidiaNoteWriter(api_key="k", enable_thinking=False).write(ASSESSMENT)
         assert post.call_args.kwargs["json"]["chat_template_kwargs"] == {"enable_thinking": False}
+
+
+def test_advice_sentences_always_end_with_punctuation_when_rendered():
+    from llm.note import Claim, render
+
+    assert render(Claim(section="next_steps", kind="advice", text="Discuss diet and exercise")) == "Discuss diet and exercise."
+    assert render(Claim(section="next_steps", kind="advice", text="Recheck blood pressure.")) == "Recheck blood pressure."
+    assert render(Claim(section="next_steps", kind="advice", text="  ")) == ""

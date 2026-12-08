@@ -228,7 +228,9 @@ def render(claim: Claim) -> str:
         return f"{claim.feature} {claim.direction} the {LABEL[claim.disease]} estimate."
     if claim.kind == "pathway" and claim.pathway and claim.percent is not None:
         return f"About {claim.percent}% of the modelled cardiovascular estimate operates {PATH_LABEL[claim.pathway]}."
-    return claim.text or ""
+    text = (claim.text or "").strip()
+    # LLMs often drop the final full stop; sentences are joined with a space, so add it here.
+    return text if not text or text[-1] in ".!?" else text + "."
 
 
 def verify_claim(claim: Claim, a: Assessment) -> str | None:
