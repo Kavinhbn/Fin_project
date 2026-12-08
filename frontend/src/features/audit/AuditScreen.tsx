@@ -27,7 +27,7 @@ export function AuditScreen() {
   return (
     <div className="flex h-full min-h-0 flex-col gap-6 p-6">
       <PageHeader title="Audit log" subtitle="Every prediction with its model version, input hash and verifier result. No patient identifiers are stored." showMode={false} />
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]">
         {forbidden ? (
           <RoleNotice>The audit log is available to administrators only. You are signed in as {me.email} ({me.role}).</RoleNotice>
         ) : res.loading && !res.data ? <SkeletonRows /> : res.error || !res.data ? (

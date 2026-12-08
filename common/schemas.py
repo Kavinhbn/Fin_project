@@ -130,6 +130,17 @@ class Me(BaseModel):
     role: Role
 
 
+class User(BaseModel):
+    """A row in the `users` table (password auth only; dev/iap modes never persist users)."""
+
+    id: str
+    email: str
+    name: str
+    password_hash: str
+    role: Role
+    created_at: datetime
+
+
 class AuditEntry(BaseModel):
     id: str
     timestamp: datetime

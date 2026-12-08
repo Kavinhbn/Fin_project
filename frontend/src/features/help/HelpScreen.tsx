@@ -20,13 +20,13 @@ const TABS: readonly TabDef<TabKey>[] = [
 
 function TermList({ terms }: { terms: readonly Term[] }) {
   return (
-    <dl className="flex flex-col gap-5">
+    <dl className="flex flex-col gap-3">
       {terms.map((t) => (
-        <div key={t.name} className="border-b border-[var(--color-border)] pb-5 last:border-0 last:pb-0">
-          <dt className="font-display text-[14px] font-semibold text-[var(--color-text-primary)]">{t.name}</dt>
+        <div key={t.name} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4.5 shadow-xs transition-shadow duration-150 hover:shadow-sm">
+          <dt className="font-display text-[15px] font-bold text-[var(--color-text-primary)]">{t.name}</dt>
           <dd className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-text-primary)]">{t.plain}</dd>
-          {t.why && <dd className="mt-1.5 text-[12px] leading-relaxed text-[var(--color-text-secondary)]"><span className="font-semibold">Why it matters: </span>{t.why}</dd>}
-          {t.technical && <dd className="mt-1 text-[11px] text-[var(--color-text-secondary)]">Also called: {t.technical}</dd>}
+          {t.why && <dd className="mt-2 text-[12px] leading-relaxed text-[var(--color-text-secondary)]"><span className="font-bold text-[var(--color-text-primary)]">Why it matters: </span>{t.why}</dd>}
+          {t.technical && <dd className="mt-1.5 text-[11px] font-mono-fig text-[var(--color-text-secondary)]">Also called: {t.technical}</dd>}
         </div>
       ))}
     </dl>
@@ -35,11 +35,11 @@ function TermList({ terms }: { terms: readonly Term[] }) {
 
 function Step({ n, title, body }: { n: number; title: string; body: string }) {
   return (
-    <li className="flex gap-4">
-      <div aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-[12px] font-bold text-[var(--color-brand-dark)]">{n}</div>
+    <li className="flex items-start gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-xs">
+      <div aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--color-brand-light)] to-[#d4e6f0] text-[13px] font-bold text-[var(--color-brand-dark)] ring-1 ring-[var(--color-border-strong)] shadow-xs">{n}</div>
       <div>
-        <div className="text-[13px] font-semibold text-[var(--color-text-primary)]">{title}</div>
-        <div className="mt-0.5 text-[13px] text-[var(--color-text-secondary)]">{body}</div>
+        <div className="text-[14px] font-bold text-[var(--color-text-primary)]">{title}</div>
+        <div className="mt-1 text-[13px] leading-relaxed text-[var(--color-text-secondary)]">{body}</div>
       </div>
     </li>
   )
@@ -53,7 +53,7 @@ export function HelpScreen() {
     <div className="flex h-full min-h-0 flex-col gap-6 p-6">
       <PageHeader title="Help & glossary" subtitle="What every screen, field and number in this app means, in plain language." showMode={false} />
       <TabShell header={<div className="pb-1" />} tabs={<Tabs tabs={TABS} active={tab} onChange={setTab} />}>
-        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="anim-fade max-w-3xl p-6">
+        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="anim-fade mx-auto w-full max-w-3xl p-6">
           {tab === 'start' && (
             <div className="flex flex-col gap-8">
               <section>

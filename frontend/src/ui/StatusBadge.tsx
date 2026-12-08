@@ -34,10 +34,10 @@ export function StatusBadge({ status, className }: { status: StatusKey; classNam
   const { label, tone } = STATUS[status]
   return (
     <span
-      className={cx('inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-text-primary)] whitespace-nowrap', className)}
-      style={{ background: TONE[tone].bg }}
+      className={cx('inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-text-primary)] whitespace-nowrap transition-shadow duration-150', className)}
+      style={{ background: TONE[tone].bg, boxShadow: `inset 0 0 0 1px ${TONE[tone].dot}26` }}
     >
-      <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: TONE[tone].dot }} />
+      <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: TONE[tone].dot, boxShadow: `0 0 4px ${TONE[tone].dot}55` }} />
       {label}
     </span>
   )

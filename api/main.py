@@ -10,10 +10,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from api import service
-from api.auth import DEV_NAME_COOKIE, DEV_ROLE_COOKIE, JwtVerifier, authenticate, verify_iap_jwt
+from api.auth import (
+    DEV_NAME_COOKIE,
+    DEV_ROLE_COOKIE,
+    SESSION_COOKIE,
+    JwtVerifier,
+    authenticate,
+    verify_iap_jwt,
+)
+from api.jwt_auth import issue_session_jwt
+from api.passwords import verify_password
 from api.ratelimit import RateLimiter
 from api.settings import Settings
 from api.store import InMemoryRepository, Repository
+from api.users_store import PostgresUsersRepository, UsersRepository
 from common.config import DISCLAIMER
 from common.schemas import (
     Assessment,
@@ -40,6 +50,11 @@ class DevLoginRequest(BaseModel):
     role: str
 
 
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -54,6 +69,7 @@ def create_app(
     model: RiskModel | None = None,
     writer: NoteWriter | None = None,
     jwt_verifier: JwtVerifier = verify_iap_jwt,
+    users: UsersRepository | None = None,
 ) -> FastAPI:
     """Application factory; every dependency is injectable for tests."""
     cfg = settings or Settings.from_env()
@@ -120,6 +136,29 @@ def create_app(
         response.set_cookie(DEV_NAME_COOKIE, name, httponly=True, samesite="lax", max_age=60 * 60 * 24 * 30)
         return Me(email=cfg.dev_email, name=name, role=body.role)  # type: ignore[arg-type]
 
+    @app.post("/auth/login", response_model=Me)
+    def login(body: LoginRequest, response: Response) -> Me:
+        """Real login for AUTH_MODE=password: checks the seeded users table, issues a signed
+        session JWT in an httpOnly cookie. Generic failure message - no user-enumeration hints."""
+        if cfg.auth_mode != "password":
+            raise HTTPException(status_code=404, detail="Not available outside password mode")
+        if users is None:
+            raise HTTPException(status_code=503, detail="No user store configured")
+        account = users.get_by_email(body.email)
+        if account is None or not verify_password(body.password, account.password_hash):
+            raise HTTPException(status_code=401, detail="Invalid email or password")
+        token = issue_session_jwt(account.id, account.email, account.name, account.role, cfg.jwt_secret, cfg.session_max_age_days)
+        response.set_cookie(
+            SESSION_COOKIE, token, httponly=True, secure=True, samesite="none",
+            max_age=60 * 60 * 24 * cfg.session_max_age_days,
+        )
+        return Me(email=account.email, name=account.name, role=account.role)
+
+    @app.post("/auth/logout")
+    def logout(response: Response) -> dict[str, bool]:
+        response.delete_cookie(SESSION_COOKIE, secure=True, samesite="none")
+        return {"ok": True}
+
     @app.get("/me", response_model=Me)
     def me(user: Me = Depends(current_user)) -> Me:
         return user
@@ -177,7 +216,29 @@ def create_app(
 
 
 def _default_app() -> FastAPI:
-    return create_app()
+    cfg = Settings.from_env()
+    repo: Repository | None = None
+    users: UsersRepository | None = None
+    if cfg.database_url:
+        from psycopg_pool import ConnectionPool
+
+        from api.postgres_store import PostgresRepository
+
+        # check=check_connection: Neon (and poolers like it) close idle connections server-side
+        # (e.g. on compute auto-suspend); without this, the pool can hand out a dead connection
+        # and every query on it fails with "SSL connection has been closed unexpectedly". This
+        # validates (and transparently reconnects) a connection before it's handed out.
+        pool = ConnectionPool(cfg.database_url, open=True, check=ConnectionPool.check_connection)
+        repo = PostgresRepository(pool)
+        users = PostgresUsersRepository(pool)
+
+    writer: NoteWriter | None = None
+    if cfg.groq_api_key:
+        from llm.groq_writer import GroqNoteWriter
+
+        writer = GroqNoteWriter(api_key=cfg.groq_api_key, model=cfg.groq_model)
+
+    return create_app(settings=cfg, repo=repo, writer=writer, users=users)
 
 
 app = _default_app()

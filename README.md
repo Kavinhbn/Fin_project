@@ -34,10 +34,13 @@ is in [CLAUDE.md](CLAUDE.md).
 ```powershell
 py -m venv .venv
 .venv\Scripts\pip install -r requirements-dev.txt
+copy .env.example .env   # fill in anything you need - all settings default to local/dev-safe
 .venv\Scripts\python -m uvicorn api.main:app --reload --port 8000
 ```
 Runs against a placeholder heuristic model until you've trained one (see below); API docs at
-`/docs`.
+`/docs`. By default (`AUTH_MODE=dev`, no `DATABASE_URL`) there's no password and data is
+in-memory - nothing above is required to just run it locally. See **Optional: real login,
+Postgres, Groq** below to turn on the production-shaped pieces.
 
 **Frontend**
 ```powershell
@@ -47,6 +50,19 @@ npm run dev
 ```
 Defaults to in-memory demo data (`VITE_API_MODE=mock`). Set `VITE_API_MODE=live` and
 `VITE_API_URL=http://localhost:8000` in a `.env.local` to talk to the real backend.
+
+**Optional: real login, Postgres, Groq** (all three are independent; turn on what you need)
+```powershell
+# In .env: set DATABASE_URL to a Postgres connection string (e.g. a free Neon project),
+# AUTH_MODE=password, and a JWT_SECRET (any long random string).
+.venv\Scripts\python scripts\init_db.py      # creates tables, safe to re-run
+# Set SEED_<ROLE>_EMAIL/NAME/PASSWORD in .env for whichever roles you want an account for:
+.venv\Scripts\python scripts\seed_users.py
+
+# In .env: set GROQ_API_KEY (free at console.groq.com) to replace the deterministic
+# TemplateWriter with a real LLM note-writer - every claim it produces still goes through
+# the same model-output/knowledge-graph verifier, so a bad response is dropped, not shown.
+```
 
 **Training the real model** (needs NHANES data — see `scripts/download_nhanes.py`)
 ```powershell
@@ -65,6 +81,8 @@ cd frontend && npx playwright test          # frontend (mock)
 ## Status
 
 Working end-to-end: data pipeline, trained model, SHAP explanations, conformal sets, note
-verifier + knowledge graph, API, UI. Not yet done: LLM-generated notes (currently
-template-based), cloud deployment, MIMIC-IV transportability study. See PROJECT_PLAN.md for
-the full status table.
+verifier + knowledge graph, API, UI, real login (bcrypt + JWT), Postgres persistence, and a
+real LLM note-writer (Groq, with an automatic fallback to the deterministic writer on any
+failure). Not yet done: an actual public deployment (code is ready for Render/Vercel/Neon;
+needs accounts created), MIMIC-IV transportability study. See PROJECT_PLAN.md for the full
+status table.

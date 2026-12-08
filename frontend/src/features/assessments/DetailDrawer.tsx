@@ -50,10 +50,16 @@ function DetailBody({ id }: { id: string }) {
       bare
       header={
         <div className="pb-1">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[var(--color-text-secondary)]">
-            <span>Created {formatDate(a.created_at)} by {a.created_by}</span>
-            <span className="font-mono-fig">Model {a.model_version}</span>
-            <span>{a.mode === 'strict' ? 'Strict (leakage-free)' : 'Full features'}</span>
+          <div className="flex flex-wrap items-center gap-2.5 text-[12px]">
+            <span className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] px-2.5 py-1 font-mono-fig font-semibold text-[var(--color-text-primary)]">
+              Encounter {a.id}
+            </span>
+            <span className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] px-2.5 py-1 text-[var(--color-text-secondary)]">
+              Created {formatDate(a.created_at)} by <span className="font-medium text-[var(--color-text-primary)]">{a.created_by}</span>
+            </span>
+            <span className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] px-2.5 py-1 text-[var(--color-text-secondary)]">
+              Model <span className="font-mono-fig font-semibold text-[var(--color-text-primary)]">{a.model_version}</span> ({a.mode === 'strict' ? 'Strict' : 'Full'})
+            </span>
           </div>
           {!canWrite && <div className="-mx-6 mt-3"><RoleNotice>Signed in as {me.email} with a read-only role. Notes cannot be generated or reviewed.</RoleNotice></div>}
         </div>
@@ -89,6 +95,10 @@ const INPUT_ROWS: readonly { key: keyof PatientInput; label: string; unit: strin
   { key: 'alcohol_12plus', label: 'Regular alcohol use', unit: '' },
 ]
 
+const ANTHRO_KEYS: (keyof PatientInput)[] = ['age', 'sex', 'bmi', 'sbp', 'dbp']
+const METABOLIC_KEYS: (keyof PatientInput)[] = ['fasting_glucose', 'hba1c', 'total_cholesterol', 'hdl', 'ldl', 'triglycerides']
+const LIFESTYLE_KEYS: (keyof PatientInput)[] = ['smoker', 'race_ethnicity', 'education', 'income_ratio', 'vigorous_activity', 'alcohol_12plus']
+
 function showValue(key: keyof PatientInput, v: PatientInput[keyof PatientInput], unit: string, options?: readonly { value: number; label: string }[]): string {
   if (v === null) return 'Not provided'
   if (typeof v === 'boolean') {
@@ -101,25 +111,55 @@ function showValue(key: keyof PatientInput, v: PatientInput[keyof PatientInput],
 
 function SummaryTab({ a }: { a: Assessment }) {
   return (
-    <div className="flex flex-col gap-8">
-      <section aria-labelledby="sum-risk">
-        <h3 id="sum-risk" className="eyebrow mb-1">Estimated risk</h3>
+    <div className="flex flex-col gap-6">
+      <section aria-labelledby="sum-risk" className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xs">
+        <h3 id="sum-risk" className="eyebrow mb-2">Estimated risk</h3>
         <div className="divide-y divide-[var(--color-border)]">{DISEASES.map((d) => <RiskRow key={d} disease={d} risk={a.risks[d]} />)}</div>
       </section>
-      <section aria-labelledby="sum-cascade">
+      <section aria-labelledby="sum-cascade" className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xs">
         <h3 id="sum-cascade" className="eyebrow mb-3">Disease cascade</h3>
         <ComorbidityGraph pathways={a.cvd_pathways} />
       </section>
-      <section aria-labelledby="sum-input">
-        <h3 id="sum-input" className="eyebrow mb-3">Inputs</h3>
-        <dl className="grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
-          {INPUT_ROWS.map((r) => (
-            <div key={r.key} className="flex justify-between gap-4 border-b border-[var(--color-border)] py-1.5 text-[12px]">
-              <dt className="text-[var(--color-text-secondary)]">{r.label}</dt>
-              <dd className="font-mono-fig text-[var(--color-text-primary)]">{showValue(r.key, a.input[r.key], r.unit, r.options)}</dd>
-            </div>
-          ))}
-        </dl>
+      <section aria-labelledby="sum-input" className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xs">
+        <div className="flex items-center justify-between mb-4 border-b border-[var(--color-border)] pb-2.5">
+          <h3 id="sum-input" className="eyebrow">Patient Biomarkers & Clinical Inputs</h3>
+          <span className="font-mono-fig text-[11px] font-medium text-[var(--color-text-secondary)]">NHANES Protocol</span>
+        </div>
+        <div className="space-y-4">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">Anthropometrics & Hemodynamics</div>
+            <dl className="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-2">
+              {INPUT_ROWS.filter((r) => ANTHRO_KEYS.includes(r.key)).map((r) => (
+                <div key={r.key} className="flex justify-between items-center gap-4 border-b border-[var(--color-border)] py-1.5 px-2 text-[12px] rounded-md transition-colors hover:bg-[var(--color-surface-2)]">
+                  <dt className="text-[var(--color-text-secondary)] font-medium">{r.label}</dt>
+                  <dd className="font-mono-fig font-semibold text-[var(--color-text-primary)]">{showValue(r.key, a.input[r.key], r.unit, r.options)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">Glycemic & Lipid Panel</div>
+            <dl className="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-2">
+              {INPUT_ROWS.filter((r) => METABOLIC_KEYS.includes(r.key)).map((r) => (
+                <div key={r.key} className="flex justify-between items-center gap-4 border-b border-[var(--color-border)] py-1.5 px-2 text-[12px] rounded-md transition-colors hover:bg-[var(--color-surface-2)]">
+                  <dt className="text-[var(--color-text-secondary)] font-medium">{r.label}</dt>
+                  <dd className="font-mono-fig font-semibold text-[var(--color-text-primary)]">{showValue(r.key, a.input[r.key], r.unit, r.options)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">Lifestyle & Socioeconomic Covariates</div>
+            <dl className="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-2">
+              {INPUT_ROWS.filter((r) => LIFESTYLE_KEYS.includes(r.key)).map((r) => (
+                <div key={r.key} className="flex justify-between items-center gap-4 border-b border-[var(--color-border)] py-1.5 px-2 text-[12px] rounded-md transition-colors hover:bg-[var(--color-surface-2)]">
+                  <dt className="text-[var(--color-text-secondary)] font-medium">{r.label}</dt>
+                  <dd className="font-mono-fig font-semibold text-[var(--color-text-primary)]">{showValue(r.key, a.input[r.key], r.unit, r.options)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
       </section>
     </div>
   )
@@ -128,10 +168,10 @@ function SummaryTab({ a }: { a: Assessment }) {
 // ─── Explanation ───
 function ExplanationTab({ a }: { a: Assessment }) {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       {DISEASES.map((d) => (
-        <section key={d} aria-labelledby={`exp-${d}`} className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-          <h3 id={`exp-${d}`} className="font-display mb-3 text-[16px] font-semibold">{DISEASE_LABEL[d]}</h3>
+        <section key={d} aria-labelledby={`exp-${d}`} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xs transition-shadow duration-150 hover:shadow-sm">
+          <h3 id={`exp-${d}`} className="font-display mb-3 text-[16px] font-bold text-[var(--color-text-primary)]">{DISEASE_LABEL[d]}</h3>
           <ShapBars explanation={a.explanation[d]} />
           {d === 'cvd' && (
             <div className="mt-6 border-t border-[var(--color-border)] pt-4">
@@ -211,31 +251,74 @@ function NoteTab({ a, onChange }: { a: Assessment; onChange: (next: Assessment) 
   const { note } = a
   return (
     <article ref={articleRef} tabIndex={-1} aria-label="Clinical note" className="flex flex-col gap-6 outline-none">
-      <div className="flex flex-wrap items-center gap-2">
-        <StatusBadge status="ai_generated" />
-        <StatusBadge status={note.verifier.flagged.length ? 'flagged' : 'passed'} />
-        <StatusBadge status={note.reviewed_by ? 'reviewed' : 'awaiting_review'} />
-        <span className="font-mono-fig text-[11px] text-[var(--color-text-secondary)]">{note.verifier.passed} of {note.verifier.checked} claims verified · {formatDate(note.generated_at)}</span>
+      {/* Consultation Summary Banner */}
+      <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] pb-3">
+          <div>
+            <div className="eyebrow">Clinical Encounter Note</div>
+            <div className="text-[13px] font-bold text-[var(--color-text-primary)]">Automated Consultation Draft</div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status="ai_generated" />
+            <StatusBadge status={note.verifier.flagged.length ? 'flagged' : 'passed'} />
+            <StatusBadge status={note.reviewed_by ? 'reviewed' : 'awaiting_review'} />
+          </div>
+        </div>
+        <div className="mt-3.5 flex items-center gap-3">
+          <div className="h-2 w-32 overflow-hidden rounded-full bg-[var(--color-bg)] border border-[var(--color-border)] shadow-inner" role="img" aria-label={`${note.verifier.passed} of ${note.verifier.checked} claims verified`}>
+            <div
+              key={note.generated_at}
+              className="h-full rounded-full bg-gradient-to-r from-[var(--color-approved)] to-[#059669] shadow-[0_0_6px_rgba(16,185,129,0.3)]"
+              style={{
+                width: `${note.verifier.checked ? (note.verifier.passed / note.verifier.checked) * 100 : 0}%`,
+                animation: 'verifier-fill 700ms var(--ease-out)',
+              }}
+            />
+          </div>
+          <span className="font-mono-fig text-[11px] font-medium text-[var(--color-text-secondary)]">{note.verifier.passed} of {note.verifier.checked} claims verified · {formatDate(note.generated_at)}</span>
+        </div>
       </div>
+
       {note.verifier.flagged.length > 0 && (
-        <section role="alert" aria-labelledby="flagged" className="rounded-[var(--radius-md)] border border-[var(--color-warning)] bg-[var(--color-warning-bg)] p-4">
+        <section role="alert" aria-labelledby="flagged" className="rounded-xl border border-[var(--color-warning)] bg-[var(--color-warning-bg)] p-4 shadow-xs">
           <h3 id="flagged" className="text-[12px] font-bold text-[var(--color-text-primary)]">Claims that did not match the model output</h3>
           <ul className="mt-2 flex flex-col gap-2 text-[12px] text-[var(--color-text-primary)]">
             {note.verifier.flagged.map((f) => <li key={f.claim}><span className="font-medium">“{f.claim}”</span> {f.reason}</li>)}
           </ul>
         </section>
       )}
+
       {note.sections.map((s) => (
-        <section key={s.title} className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+        <section key={s.title} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xs border-l-4 border-l-[var(--color-brand)]">
           <h3 className="eyebrow mb-2">{s.title}</h3>
           <p className="text-[13px] leading-relaxed text-[var(--color-text-primary)]">{s.body}</p>
         </section>
       ))}
-      <p className="text-[11px] text-[var(--color-text-secondary)]">{a.disclaimer}</p>
-      <div className="flex items-center justify-end gap-3">
-        {note.reviewed_by && <span className="text-[12px] text-[var(--color-text-secondary)]">Reviewed by {note.reviewed_by}</span>}
-        {canWrite && !note.reviewed_by && <Button variant="primary" loading={busy === 'review'} onClick={() => void review()}>Mark reviewed</Button>}
+
+      {/* Physician Attestation Card */}
+      <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="eyebrow block mb-1">Physician Attestation</span>
+            {note.reviewed_by ? (
+              <span className="text-[12px] font-semibold text-[var(--color-text-primary)]">
+                Reviewed by {note.reviewed_by}
+              </span>
+            ) : (
+              <span className="text-[12px] text-[var(--color-text-secondary)]">
+                Awaiting clinical sign-off per institutional protocol
+              </span>
+            )}
+          </div>
+          {canWrite && !note.reviewed_by && (
+            <Button variant="primary" loading={busy === 'review'} onClick={() => void review()}>
+              Mark reviewed
+            </Button>
+          )}
+        </div>
       </div>
+
+      <p className="text-[11px] text-[var(--color-text-secondary)]">{a.disclaimer}</p>
     </article>
   )
 }

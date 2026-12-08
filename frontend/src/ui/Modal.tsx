@@ -60,7 +60,7 @@ function Layer({ open, onClose, title, variant, children, footer, wide }: LayerP
   const isDrawer = variant === 'drawer'
   return createPortal(
     <div className={cx('fixed inset-0 z-50 flex', isDrawer ? 'justify-end' : 'items-center justify-center p-4')}>
-      <div className="anim-fade absolute inset-0 bg-[var(--color-scrim)]" onClick={onClose} aria-hidden />
+      <div className="anim-fade absolute inset-0 bg-[var(--color-scrim)] backdrop-blur-xs" onClick={onClose} aria-hidden />
       <div
         ref={panelRef}
         role="dialog"
@@ -70,12 +70,12 @@ function Layer({ open, onClose, title, variant, children, footer, wide }: LayerP
         className={cx(
           'relative flex min-h-0 flex-col bg-[var(--color-surface)] shadow-[var(--shadow-xl)] outline-none',
           isDrawer
-            ? cx('anim-drawer h-full w-full', wide ? 'max-w-[880px]' : 'max-w-[560px]')
-            : 'anim-modal max-h-[90vh] w-full max-w-md rounded-[var(--radius-lg)]',
+            ? cx('anim-drawer h-full w-full border-l border-[var(--color-border)]', wide ? 'max-w-[880px]' : 'max-w-[560px]')
+            : 'anim-modal max-h-[90vh] w-full max-w-md rounded-2xl border border-[var(--color-border)] ring-1 ring-black/5',
         )}
       >
         <div className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] px-6 py-4">
-          <h2 className="font-display text-[16px] font-semibold text-[var(--color-text-primary)]">{title}</h2>
+          <h2 className="font-display text-[16px] font-bold text-[var(--color-text-primary)]">{title}</h2>
           <Button variant="ghost" size="sm" aria-label="Close" onClick={onClose} icon={<X size={16} />} />
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-auto">{children}</div>

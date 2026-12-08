@@ -114,14 +114,28 @@ export function AssessScreen() {
           left={
             <form className="flex flex-col" onSubmit={(e) => { e.preventDefault(); void submit() }} noValidate aria-label="Patient values">
               <div className="border-b border-[var(--color-border)] px-6 py-4">
-                <h2 className="font-display text-[16px] font-semibold">Patient values</h2>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-[16px] font-bold text-[var(--color-text-primary)]">
+                    Patient values
+                  </h2>
+                  <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
+                    Standard Clinical Panel
+                  </span>
+                </div>
                 <p className="mt-1 text-[12px] text-[var(--color-text-secondary)]">Optional labs may be left blank. In strict mode, glucose and blood pressure are not used to predict their own condition.</p>
               </div>
               <div className="grid grid-cols-1 gap-4 px-6 py-5 sm:grid-cols-2">
                 {SCHEMA.map((f) => <Field key={f.name} schema={f} value={values[f.name] ?? ''} error={errors[f.name]} disabled={!canWrite || loading} onChange={onChange} />)}
               </div>
-              <div className="border-t border-[var(--color-border)] px-6 py-4">
-                <h2 className="font-display text-[13px] font-semibold">Optional: socioeconomic and lifestyle</h2>
+              <div className="border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/40 px-6 py-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-[13px] font-bold text-[var(--color-text-primary)]">
+                    Optional: socioeconomic and lifestyle
+                  </h2>
+                  <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
+                    Secondary Covariates
+                  </span>
+                </div>
                 <p className="mt-1 text-[12px] text-[var(--color-text-secondary)]">Not part of a routine checkup, but measurably improve the model&apos;s accuracy when available. Leave blank if unknown.</p>
               </div>
               <div className="grid grid-cols-1 gap-4 px-6 pb-5 sm:grid-cols-2">
@@ -134,28 +148,83 @@ export function AssessScreen() {
             </form>
           }
           right={
-            <div className="flex flex-col">
+            <div className="flex min-h-[420px] flex-1 flex-col">
               <div className="border-b border-[var(--color-border)] px-6 py-4">
-                <h2 className="font-display text-[16px] font-semibold">Estimated risk</h2>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-[16px] font-bold text-[var(--color-text-primary)]">
+                    Estimated risk
+                  </h2>
+                  <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
+                    Cascade Multitask
+                  </span>
+                </div>
                 <p className="mt-1 text-[12px] text-[var(--color-text-secondary)]">Joint estimate for the three conditions. Mode: {(result ? stored?.mode : mode) === 'strict' ? 'Strict (leakage-free)' : 'Full features'}.</p>
               </div>
               {loading ? <SkeletonRows rows={5} /> : !result ? (
-                <EmptyState title="No estimate yet" hint="Fill in the patient values and select Estimate risk." />
-              ) : (
-                <div className="anim-fade px-6 py-2">
-                  <div className="divide-y divide-[var(--color-border)]">
-                    {DISEASES.map((d) => <RiskRow key={d} disease={d} risk={result.risks[d]} />)}
+                <div className="flex flex-1 flex-col items-center justify-center p-6">
+                  <EmptyState title="No estimate yet" hint="Fill in the patient values and select Estimate risk." />
+                  <div className="mt-6 w-full max-w-sm rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)]/60 p-4 text-[12px]">
+                    <div className="eyebrow mb-2">Evaluated Clinical Endpoints</div>
+                    <ul className="space-y-2 text-[var(--color-text-secondary)]">
+                      <li className="flex items-center justify-between">
+                        <span className="font-medium text-[var(--color-text-primary)]">Type 2 Diabetes</span>
+                        <span className="font-mono-fig text-[11px]">ICD-10 E11</span>
+                      </li>
+                      <li className="flex items-center justify-between">
+                        <span className="font-medium text-[var(--color-text-primary)]">Essential Hypertension</span>
+                        <span className="font-mono-fig text-[11px]">ICD-10 I10</span>
+                      </li>
+                      <li className="flex items-center justify-between">
+                        <span className="font-medium text-[var(--color-text-primary)]">Cardiovascular Disease (CVD)</span>
+                        <span className="font-mono-fig text-[11px]">ICD-10 I20–I25</span>
+                      </li>
+                    </ul>
                   </div>
-                  <div className="mt-4 border-t border-[var(--color-border)] pt-4">
-                    <div className="eyebrow mb-2">Strongest driver per condition</div>
-                    <ul className="flex flex-col gap-1 text-[12px]">
+                </div>
+              ) : (
+                <div className="anim-fade px-6 py-4 flex flex-col gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] px-4 py-2.5 text-[12px]">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-[var(--color-text-primary)]">Patient:</span>
+                      <span className="text-[var(--color-text-secondary)]">
+                        {result.input.age}y, {result.input.sex === 'male' ? 'Male' : 'Female'} · BMI {result.input.bmi} kg/m²
+                      </span>
+                    </div>
+                    <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-0.5 font-mono-fig text-[11px] font-semibold text-[var(--color-text-secondary)]">
+                      XGBoost v{result.model_version}
+                    </span>
+                  </div>
+                  <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-xs">
+                    <div className="eyebrow mb-2">10-Year Predicted Risk Estimates</div>
+                    <div className="divide-y divide-[var(--color-border)]">
+                      {DISEASES.map((d) => <RiskRow key={d} disease={d} risk={result.risks[d]} />)}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-xs">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="eyebrow">Strongest driver per condition</div>
+                      <span className="text-[11px] text-[var(--color-text-secondary)] font-mono-fig">TreeSHAP</span>
+                    </div>
+                    <ul className="flex flex-col gap-2 text-[12px]">
                       {DISEASES.map((d) => {
                         const top = result.explanation[d].positive[0]
-                        return <li key={d} className="flex justify-between gap-3"><span className="text-[var(--color-text-secondary)]">{DISEASE_LABEL[d]}</span><span className="font-medium">{top ? `${top.feature} (${top.value})` : 'None'}</span></li>
+                        return (
+                          <li key={d} className="flex items-center justify-between gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] px-3.5 py-2.5">
+                            <span className="font-medium text-[var(--color-text-primary)]">{DISEASE_LABEL[d]}</span>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono-fig font-bold text-[var(--color-text-primary)]">{top ? `${top.feature} (${top.value})` : 'None'}</span>
+                              {top && (
+                                <span className="rounded bg-[var(--color-brand-light)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--color-brand-dark)] font-mono-fig">
+                                  +{Math.abs(top.contribution).toFixed(1)} pts
+                                </span>
+                              )}
+                            </div>
+                          </li>
+                        )
                       })}
                     </ul>
                   </div>
-                  <div className="flex justify-end py-4">
+                  <div className="flex justify-end pt-2 pb-2">
                     <Button variant="primary" onClick={() => openAssessment(result.id)}>Open full assessment</Button>
                   </div>
                 </div>

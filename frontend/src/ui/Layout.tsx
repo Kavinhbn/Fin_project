@@ -9,8 +9,10 @@ import { cx } from './cx'
 export function SplitPane({ left, right, leftWidth = 'w-[420px]', natural = false }: { left: ReactNode; right: ReactNode; leftWidth?: string; natural?: boolean }) {
   return (
     <div className={cx('flex flex-col gap-5 lg:flex-row', natural ? 'lg:items-start' : 'min-h-0 flex-1')}>
-      <section className={cx('flex shrink-0 flex-col rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]', !natural && 'min-h-0 overflow-auto', leftWidth, 'max-lg:w-full')}>{left}</section>
-      <section className={cx('flex min-w-0 flex-1 flex-col rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]', natural ? 'lg:sticky lg:top-0' : 'min-h-0 overflow-auto')}>{right}</section>
+      <section className={cx('flex shrink-0 flex-col rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)]', !natural && 'min-h-0 overflow-auto', leftWidth, 'max-lg:w-full')}>{left}</section>
+      {/* min-height keeps the right pane from reading as an orphaned sliver when its content
+          (e.g. the empty "no estimate yet" state) is much shorter than a long left-hand form. */}
+      <section className={cx('flex min-h-[420px] min-w-0 flex-1 flex-col rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)]', natural ? 'lg:sticky lg:top-0' : 'min-h-0 overflow-auto')}>{right}</section>
     </div>
   )
 }
@@ -36,7 +38,7 @@ export function Tabs<K extends string>({ tabs, active, onChange }: { tabs: reado
   }
 
   return (
-    <div role="tablist" className="flex gap-1 overflow-x-auto" onKeyDown={onKeyDown}>
+    <div role="tablist" className="flex gap-1.5 overflow-x-auto" onKeyDown={onKeyDown}>
       {tabs.map((t) => {
         const on = t.key === active
         return (
@@ -51,10 +53,10 @@ export function Tabs<K extends string>({ tabs, active, onChange }: { tabs: reado
             type="button"
             onClick={() => onChange(t.key)}
             className={cx(
-              'mb-[-1px] shrink-0 rounded-t-[var(--radius-md)] border border-b-0 px-4 py-2 text-[12px] font-semibold transition-colors duration-100',
+              'mb-[-1px] shrink-0 rounded-t-[var(--radius-md)] border border-b-0 px-4 py-2 text-[12px] font-bold cursor-pointer transition-all duration-150',
               on
-                ? 'border-[var(--color-brand)] bg-[var(--color-brand)] text-white'
-                : 'border-transparent bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-bg)]',
+                ? 'border-[var(--color-brand)] bg-gradient-to-r from-[var(--color-brand)] to-[#0c597a] text-white shadow-[0_2px_6px_rgba(11,79,108,0.2)]'
+                : 'border-transparent bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-bg)] hover:text-[var(--color-text-primary)]',
             )}
           >
             {t.label}
@@ -69,7 +71,7 @@ export function Tabs<K extends string>({ tabs, active, onChange }: { tabs: reado
 export function TabShell({ header, tabs, children, bare = false }: { header: ReactNode; tabs: ReactNode; children: ReactNode; bare?: boolean }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5">
-      <div className={cx('flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--color-surface)]', !bare && 'border border-[var(--color-border)]')}>
+      <div className={cx('flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--color-surface)]', !bare && 'rounded-[var(--radius-lg)] border border-[var(--color-border)] shadow-[var(--shadow-card)]')}>
         <div className="border-b border-[var(--color-border)] px-6 pt-6">
           {header}
           <div className="mt-4">{tabs}</div>

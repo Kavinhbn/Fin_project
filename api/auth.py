@@ -1,9 +1,10 @@
 """Authentication and role resolution.
 
-Production: Google Identity-Aware Proxy signs a JWT in `x-goog-iap-jwt-assertion`; we verify
-it (signature, audience, expiry) and map the email to a role. Unknown emails get the
-least-privileged role (`viewer`). Dev mode trusts a local header and must never be used
-outside a developer machine.
+Three modes: `iap` (Google Identity-Aware Proxy signs a JWT in `x-goog-iap-jwt-assertion`;
+we verify it and map the email to a role via an allow-list - needs a GCP deployment),
+`password` (a real login: /auth/login issues a self-signed session JWT in an httpOnly
+cookie, verified here - role comes from the `users` table, not an allow-list), and `dev`
+(trusts a local header/cookie, must never be used outside a developer machine).
 """
 from __future__ import annotations
 
@@ -12,13 +13,16 @@ from collections.abc import Callable
 from typing import Any
 
 from fastapi import HTTPException, Request
+from jwt import PyJWTError
 
+from api.jwt_auth import verify_session_jwt
 from api.settings import Settings
 from common.schemas import Me, Role
 
 log = logging.getLogger("api.auth")
 IAP_HEADER = "x-goog-iap-jwt-assertion"
 IAP_CERTS_URL = "https://www.gstatic.com/iap/verify/public_key"
+SESSION_COOKIE = "triad_session"
 
 JwtVerifier = Callable[[str, str], dict[str, Any]]
 
@@ -59,6 +63,16 @@ def authenticate(request: Request, settings: Settings, verifier: JwtVerifier = v
         role: Role = picked if picked in ("clinician", "viewer", "admin") else settings.dev_role  # type: ignore[assignment]
         name = request.cookies.get(DEV_NAME_COOKIE) or "Dev User"
         return Me(email=settings.dev_email, name=name, role=role)
+
+    if settings.auth_mode == "password":
+        session_token = request.cookies.get(SESSION_COOKIE)
+        if not session_token:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        try:
+            session = verify_session_jwt(session_token, settings.jwt_secret)
+        except PyJWTError:
+            raise HTTPException(status_code=401, detail="Invalid or expired session") from None
+        return Me(email=session.email, name=session.name, role=session.role)
 
     token = request.headers.get(IAP_HEADER)
     if not token:

@@ -8,6 +8,13 @@ import { Dropdown } from '../../ui/Dropdown'
 import type { Option } from '../../ui/Dropdown'
 import { useFeedback } from '../../ui/Feedback'
 
+const LOGIN_METHOD_LABEL: Record<'dev' | 'iap' | 'password' | 'mock', string> = {
+  dev: 'Dev mode (no real login)',
+  mock: 'Demo data (no login)',
+  iap: 'Google sign-in (IAP)',
+  password: 'Signed in with a password',
+}
+
 // ─── Settings: who you are, what mode you're in, and (dev only) a way to switch identity ───
 const ROLE_OPTIONS: readonly Option<Role>[] = [
   { value: 'clinician', label: 'Clinician — can assess patients and write notes' },
@@ -29,8 +36,8 @@ function Row({ label, value, hint }: { label: string; value: string; hint?: stri
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-      <h2 className="font-display mb-1 text-[15px] font-semibold">{title}</h2>
+    <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)] transition-shadow duration-150 hover:shadow-md">
+      <h2 className="font-display mb-3 text-[16px] font-bold text-[var(--color-text-primary)] border-b border-[var(--color-border)] pb-2">{title}</h2>
       {children}
     </section>
   )
@@ -42,8 +49,20 @@ export function SettingsScreen() {
   const [name, setName] = useState(me.name)
   const [role, setRole] = useState<Role>(me.role)
   const [saving, setSaving] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
 
   const switchable = authMode === 'dev' || isMock
+
+  const logOut = async () => {
+    setLoggingOut(true)
+    try {
+      await api.logout()
+      window.location.reload()
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Could not sign out', 'error')
+      setLoggingOut(false)
+    }
+  }
 
   const save = async () => {
     setSaving(true)
@@ -61,12 +80,17 @@ export function SettingsScreen() {
   return (
     <div className="flex h-full min-h-0 flex-col gap-6 overflow-y-auto p-6">
       <PageHeader title="Settings" subtitle="Your account, the current mode, and what this deployment is." showMode={false} />
-      <div className="grid max-w-3xl gap-6">
+      <div className="mx-auto grid w-full max-w-3xl gap-6">
         <Card title="Signed in as">
           <Row label="Name" value={me.name} />
           <Row label="Email" value={me.email} />
           <Row label="Role" value={me.role} hint="Determines what you can do: viewers can't create assessments or generate notes; only admins see the audit log." />
-          <Row label="Login method" value={authMode === 'dev' ? 'Dev mode (no real login)' : authMode === 'mock' ? 'Demo data (no login)' : 'Google sign-in (IAP)'} />
+          <Row label="Login method" value={LOGIN_METHOD_LABEL[authMode]} />
+          {authMode === 'password' && (
+            <div className="flex justify-end pt-3">
+              <Button variant="secondary" loading={loggingOut} onClick={() => void logOut()}>Log out</Button>
+            </div>
+          )}
         </Card>
 
         <Card title="Current view">
@@ -86,7 +110,7 @@ export function SettingsScreen() {
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="settings-name" className="eyebrow">Name</label>
                 <input id="settings-name" value={name} onChange={(e) => setName(e.target.value)}
-                       className="h-9 w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 text-[13px]" />
+                       className="h-9 w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 text-[13px] text-[var(--color-text-primary)] transition-all duration-150 focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/20 focus:outline-none" />
               </div>
               <div className="flex flex-col gap-1.5">
                 <span className="eyebrow">Role</span>

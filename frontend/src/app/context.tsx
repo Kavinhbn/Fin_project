@@ -11,8 +11,8 @@ export interface AppState {
   setMode: (m: FeatureMode) => void
   disclaimer: string
   isMock: boolean
-  /** 'dev' means the Settings screen's role switcher applies; 'iap'/'mock' means it doesn't. */
-  authMode: 'dev' | 'iap' | 'mock'
+  /** 'dev' means the Settings screen's role switcher applies; 'iap'/'password'/'mock' means it doesn't. */
+  authMode: 'dev' | 'iap' | 'password' | 'mock'
   screen: Screen
   go: (s: Screen) => void
   openId: string | null

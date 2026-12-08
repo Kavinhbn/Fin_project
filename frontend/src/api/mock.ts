@@ -198,6 +198,10 @@ export const mockApi: Api = {
     identityOverride = { email: meNow().email, name: name.trim() || 'Dev User', role }
     return identityOverride
   },
+  // Mock mode never shows the real login screen (authConfig() reports 'mock'), but the Api
+  // shape requires these — trivial stand-ins so the interface stays satisfied.
+  async login(_email, _password) { return meNow() },
+  async logout() { identityOverride = null },
   async disclaimer() { return DISCLAIMER },
   async notice() { return null },
   async createAssessment(input, mode) {

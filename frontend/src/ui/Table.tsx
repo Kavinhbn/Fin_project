@@ -49,9 +49,9 @@ export function DataTable<T>({ data, columns, onRowClick, emptyTitle, emptyHint,
                       className="min-w-0 px-4 py-2.5"
                     >
                       {canSort ? (
-                        <button type="button" onClick={header.column.getToggleSortingHandler()} className="eyebrow inline-flex items-center gap-1 hover:text-[var(--color-text-primary)]">
+                        <button type="button" onClick={header.column.getToggleSortingHandler()} className="eyebrow inline-flex items-center gap-1 rounded px-1.5 py-0.5 -mx-1.5 transition-colors duration-100 hover:bg-[var(--color-surface)] hover:text-[var(--color-text-primary)] cursor-pointer">
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          {sorted === 'asc' ? <ChevronUp size={11} aria-hidden /> : sorted === 'desc' ? <ChevronDown size={11} aria-hidden /> : <ChevronsUpDown size={11} aria-hidden />}
+                          {sorted === 'asc' ? <ChevronUp size={11} className="text-[var(--color-brand)]" aria-hidden /> : sorted === 'desc' ? <ChevronDown size={11} className="text-[var(--color-brand)]" aria-hidden /> : <ChevronsUpDown size={11} aria-hidden />}
                         </button>
                       ) : (
                         <span className="eyebrow">{flexRender(header.column.columnDef.header, header.getContext())}</span>

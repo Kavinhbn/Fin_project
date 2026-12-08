@@ -53,10 +53,10 @@ export function Field({ schema, value, error, disabled, onChange }: FieldProps) 
               <label
                 key={o.value}
                 className={cx(
-                  'flex h-9 cursor-pointer items-center rounded-[var(--radius-md)] border px-3 text-[13px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--color-brand)]',
+                  'relative flex h-9 cursor-pointer items-center overflow-hidden rounded-[var(--radius-md)] border px-3 text-[13px] transition-all duration-150 select-none has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--color-brand)]',
                   value === o.value
-                    ? 'border-[var(--color-brand)] bg-[var(--color-brand-light)] font-semibold text-[var(--color-text-primary)]'
-                    : 'border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]',
+                    ? 'border-[var(--color-brand)] bg-[var(--color-brand-light)] font-semibold text-[var(--color-text-primary)] shadow-xs ring-1 ring-[var(--color-brand)]/20'
+                    : 'border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-brand)]/40 hover:bg-[var(--color-surface-2)]',
                 )}
               >
                 <input type="radio" name={schema.name} value={o.value} checked={value === o.value} onChange={() => onChange(schema.name, o.value)} className="sr-only" />
@@ -80,14 +80,15 @@ export function Field({ schema, value, error, disabled, onChange }: FieldProps) 
             aria-describedby={error ? errId : undefined}
             onChange={(e) => onChange(schema.name, e.target.value)}
             className={cx(
-              'h-9 w-full rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-3 text-[13px] text-[var(--color-text-primary)] font-mono-fig disabled:bg-[var(--color-surface-2)]',
-              error ? 'border-[var(--color-error)]' : 'border-[var(--color-border-strong)]',
+              'h-9 w-full rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-3 text-[13px] text-[var(--color-text-primary)] font-mono-fig transition-all duration-150 disabled:bg-[var(--color-surface-2)] disabled:cursor-not-allowed',
+              'focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/20 focus:outline-none',
+              error ? 'border-[var(--color-error)] bg-[var(--color-error-bg)]/30' : 'border-[var(--color-border-strong)] hover:border-[var(--color-border-strong)]/80',
             )}
           />
         </>
       )}
-      {schema.kind === 'number' && schema.hint && !error && <span className="text-[11px] text-[var(--color-text-secondary)]">{schema.hint}</span>}
-      {error && <span id={errId} role="alert" className="text-[11px] font-medium text-[var(--color-text-primary)]"><span aria-hidden className="mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: 'var(--color-error)' }} />{error}</span>}
+      {schema.kind === 'number' && schema.hint && !error && <span className="text-[11px] font-medium text-[var(--color-text-secondary)]">{schema.hint}</span>}
+      {error && <span id={errId} role="alert" className="text-[11px] font-semibold text-[var(--color-text-primary)]"><span aria-hidden className="mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle bg-[var(--color-error)] shadow-[0_0_4px_var(--color-error)]" />{error}</span>}
     </div>
   )
 }

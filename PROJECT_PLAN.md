@@ -1,5 +1,26 @@
 # Project Plan — ML-Based Prediction of Diabetes, Hypertension and Cardiovascular Comorbidities
 
+## Infrastructure pivot (2026-10-24): GCP dropped, no credits available
+Sections 2-7 and 10 below describe the original GCP-native plan (Cloud Run, Firestore, IAP,
+Gemini). That plan was never executed — no GCP account/billing was ever set up — and is kept
+only as a record of the design exploration. The actual infrastructure, decided once it was
+clear no GCP credits were coming, is a free-tier equivalent with no functional loss for a
+final-year project:
+- **Auth**: `AUTH_MODE=password` — bcrypt-hashed accounts in Postgres, a self-issued JWT in an
+  httpOnly cookie (`api/auth.py`, `api/jwt_auth.py`, `api/passwords.py`), a real `LoginScreen.tsx`.
+  Replaces Google IAP (decision #4 below is superseded).
+- **Database**: Postgres (Neon free tier) via `api/postgres_store.py` + `api/users_store.py`,
+  same `Repository` Protocol as the in-memory store. Replaces Firestore.
+- **LLM note-writer**: Groq's free API (`llm/groq_writer.py::GroqNoteWriter`, model
+  `openai/gpt-oss-120b`), verified live end-to-end. Replaces the planned Gemini/MedGemma writer;
+  same `NoteWriter` protocol and the same `verify()` safety gate either way, so this is a
+  drop-in swap, not an architecture change.
+- **Hosting**: Render (FastAPI backend) + Vercel (React frontend) free tiers, in place of
+  Cloud Run. Code is deploy-ready; the actual account creation/deploy is pending (needs the
+  user's accounts, not something that can be scripted ahead of time).
+- Nothing in sections 1, 8 (phases 1-8, the actual ML/explainability/verifier work) changes -
+  all of that was always cloud-agnostic.
+
 ## PICO check (updated 2026-09-27, after adding socioeconomic/lifestyle features + more baselines)
 P: NHANES adults, routine checkup data. I: XGBoost MultiOutput/cascade + SHAP. C: Linear/Logistic Regression, Random Forest. O: higher accuracy than C.
 Satisfied on real held-out data (`reports/metrics.json`, cycle 2017-18, n=5,525), strict mode (leakage-free) macro AUROC:
@@ -110,7 +131,7 @@ Knowledge layer: OKF bundle (markdown + YAML) of guideline facts with source lin
 | 2 | Baselines (LR, RF, LightGBM, XGBoost) + cascade + Optuna; test = cycle J 2017-18 (5,525 rows); bootstrap CIs. Strict macro AUROC: cascade 0.8156 [0.807,0.824] vs indep. XGB 0.8154 vs LR 0.805. Full mode 0.896 (DM 0.96 = leakage) | must | done |
 | 3 | Probability-scale Shapley explanations per disease + direct/mediated CVD split (explainability/mediation.py) | must | done |
 | 5 | Direct/mediated split; shares e.g. direct 78% / via DM 13% / via HTN 10% for a sample patient | novelty | done (needs validation study) |
-| 6 | Note verifier (structured claims, exact check vs model output, dosing filter) | novelty | done (template writer; LLM writer pending) |
+| 6 | Note verifier (structured claims, exact check vs model output, dosing filter) + real LLM writer (`GroqNoteWriter`, falls back to `TemplateWriter` on any error; verified live 2026-11-10) | novelty | done |
 | 7 | Conformal sets (alpha 0.1): test coverage DM 0.895, HTN 0.910, CVD 0.877; joint 0.741 (>= 0.70 Bonferroni); uncertain rate 35-44% | novelty | done |
 | 8 | OKF bundle: 18 notes, loader, graph, 9 tests; ADA/ACC-AHA pages unreachable (403) so some thresholds only CDC/NHLBI-sourced; all notes `needs_clinician_review`. Wired into the note verifier: mediator driver claims (Diabetes/Hypertension (predicted) -> CVD) are checked against the graph's documented direction, and pathway claims require the graph to support the relationship. Raw clinical features (BMI, Age, ...) are deliberately NOT checked directionally — empirically their per-patient SHAP sign legitimately disagrees with the population-level relationship due to feature correlation (see comment above `MEDIATOR_ENTITY` in `llm/note.py`). Fails open if the bundle breaks | novelty | done |
 | 1b | Boruta feature selection + SMOTE balancing (`data_preprocessing/selection.py`), added as an extra comparison model `xgboost_boruta_smote` in strict mode | spec (Phase 1) | done — did not beat plain XGBoost; reported honestly, not hidden |
@@ -118,8 +139,8 @@ Knowledge layer: OKF bundle (markdown + YAML) of guideline facts with source lin
 | 1d | Live product extended to match: `PatientInput` gained 5 optional fields (`common/schemas.py`), mapped through `models/trained.py`, exposed in the React form as an "Optional: socioeconomic and lifestyle" section (`AssessScreen.tsx`) — so real users, not just the offline research comparison, benefit from the accuracy gain | product | done |
 | 0-ux | Settings screen (identity, mode, dev-mode role switch via `POST /auth/dev-login` cookie, no more `?role=` URL hack) + Help & glossary screen (plain-language explanation of every patient field, risk badge, explanation term and evidence metric, for non-clinical readers) + info tooltips on jargon-heavy form fields (BMI, HbA1c, LDL, ...). Found and fixed 2 real bugs while building this: a strict-mode a11y ambiguity from an over-specific tooltip label, and a genuine keyboard-accessibility gap in `TabShell`'s scrollable region (axe `scrollable-region-focusable`) that also affects the assessment detail drawer. 66 pytest (was 60) + 17 mock e2e (was 13) + 2 live e2e (was 1), all green | must | done |
 | 0-git | GitHub repo (private, Kavinhbn/Fin_project) initialized, pushed, CI added (.github/workflows/backend.yml, frontend.yml — ruff/mypy/pytest/bandit/pip-audit + npm build/playwright), README.md written. First CI run green on both workflows (2026-09-27) | must | done |
-| 0a | GCP project, billing alerts, Terraform base (APIs, buckets, service accounts, Artifact Registry) | must | todo |
-| 0b | Walking skeleton: hello api + ui deployed via CI/CD to Cloud Run | must | todo |
+| 0a | ~~GCP project, billing alerts, Terraform base~~ — superseded, see Infrastructure pivot above | must | dropped |
+| 0b | Real login (`AUTH_MODE=password`, bcrypt + JWT cookie, seeded accounts, `LoginScreen.tsx`) + Postgres persistence (`PostgresRepository`/`users` table, Neon free tier) + real LLM writer (Groq, verified live) — replaces the GCP walking-skeleton milestone | must | done (code); deploy to Render/Vercel/Neon still todo |
 | 1 | NHANES download -> GCS raw; labels; leakage-safe features -> BigQuery/GCS | must | todo |
 | 2 | Baselines + XGBoost + chain, Optuna, metrics with CIs (Cloud Run Job) | must | todo |
 | 3 | TreeSHAP global/local per disease | must | todo |
@@ -142,12 +163,12 @@ Passing bar: 0-4, 9, 11 plus at least phase 5 or 6.
 - Docs: README, `docs/architecture.md`, `docs/model_card.md` (intended use, limits, metrics, ethics), runbook (deploy, rollback, teardown).
 - Release: tag -> build -> deploy to `api-dev`; manual promote to `api-prod`; rollback = redeploy previous revision.
 
-## 10. Decisions (user, 2026-09-26)
+## 10. Decisions (user, 2026-09-26; #4-5 superseded 2026-10-24, see Infrastructure pivot)
 1. GitHub repo: **private**.
 2. College stack/report format: **no requirement**.
 3. Frontend: **React** (replaces Streamlit; see change below).
-4. Auth: **Google login via IAP**.
-5. Budget: stay within the $300 trial credit; card availability still to confirm at signup.
+4. ~~Auth: Google login via IAP~~ → real password login (bcrypt + JWT), no GCP available.
+5. ~~Budget: stay within the $300 trial credit~~ → free tiers only (Neon, Render, Vercel, Groq); no GCP trial was ever started.
 
 Change from React: `ui` = React (Vite + TypeScript + Tailwind) built to static files and served from Cloud Run (nginx container) or Firebase Hosting (free tier, verify); it calls the FastAPI `api`. Charts: Recharts or Plotly.js for SHAP waterfall/bar. IAP protects the service (verify IAP-on-Cloud-Run setup: needs OAuth consent screen + allow-listed Google accounts; add mentor/examiner emails for the demo). Streamlit remains only as a throwaway internal prototype tool if useful. React adds work: budget extra time in phase 4 and keep the UI to 4 screens (input form, risk dashboard, explanation, note).
 

@@ -66,17 +66,17 @@ export function Dropdown<V extends string>({ label, value, options, onChange, cl
         aria-controls={open ? listId : undefined}
         onClick={() => { setActive(Math.max(0, options.findIndex((o) => o.value === value))); setOpen((o) => !o) }}
         onKeyDown={onKey}
-        className="flex h-9 w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 text-[13px] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]"
+        className="flex h-9 w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 text-[13px] text-[var(--color-text-primary)] shadow-xs transition-all duration-150 hover:bg-[var(--color-surface-2)] hover:border-[var(--color-brand)]/50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/20 focus:border-[var(--color-brand)]"
       >
-        <span className="truncate">{current?.label}</span>
-        <ChevronDown size={14} aria-hidden />
+        <span className="truncate font-medium">{current?.label}</span>
+        <ChevronDown size={14} className={cx('transition-transform duration-200 text-[var(--color-text-secondary)]', open && 'rotate-180 text-[var(--color-brand)]')} aria-hidden />
       </button>
       {open && (
         <ul
           id={listId}
           role="listbox"
           aria-label={label}
-          className="anim-fade absolute z-20 mt-1 max-h-60 w-full min-w-[160px] overflow-auto rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] py-1 shadow-[var(--shadow-md)]"
+          className="anim-fade absolute z-20 mt-1 max-h-60 w-full min-w-[160px] overflow-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-[var(--shadow-lg)] ring-1 ring-black/5"
         >
           {options.map((o, i) => (
             <li
@@ -87,9 +87,9 @@ export function Dropdown<V extends string>({ label, value, options, onChange, cl
               onMouseEnter={() => setActive(i)}
               onMouseDown={(e) => { e.preventDefault(); choose(o.value) }}
               className={cx(
-                'cursor-pointer px-3 py-1.5 text-[13px]',
+                'cursor-pointer rounded-md px-3 py-1.5 text-[13px] transition-colors duration-100',
                 i === active && 'bg-[var(--color-bg)]',
-                o.value === value ? 'font-semibold text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]',
+                o.value === value ? 'font-bold text-[var(--color-text-primary)] bg-[var(--color-brand-light)]/40' : 'text-[var(--color-text-secondary)]',
               )}
             >
               {o.label}

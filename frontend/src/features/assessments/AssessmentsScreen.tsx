@@ -77,10 +77,18 @@ export function AssessmentsScreen() {
   return (
     <div className="flex h-full min-h-0 flex-col gap-6 p-6">
       <PageHeader title="Assessments" subtitle={`Previous risk assessments (${mode === 'strict' ? 'strict, leakage-free' : 'full features'} mode). Select a row to open it.`} />
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
-        <div className="grid grid-cols-1 gap-4 border-b border-[var(--color-border)] px-4 py-3 sm:grid-cols-[repeat(2,minmax(0,220px))]">
-          <div className="flex flex-col gap-1"><span className="eyebrow">Condition</span><Dropdown label="Condition filter" value={disease} options={DISEASE_OPTIONS} onChange={setDisease} /></div>
-          <div className="flex flex-col gap-1"><span className="eyebrow">Risk level</span><Dropdown label="Risk level filter" value={level} options={LEVEL_OPTIONS} onChange={setLevel} /></div>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 px-5 py-3.5">
+          <div className="flex items-center gap-3">
+            <span className="text-[13px] font-bold text-[var(--color-text-primary)]">Encounter Registry</span>
+            <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-0.5 font-mono-fig text-[11px] font-semibold text-[var(--color-text-secondary)]">
+              {rows.length} {rows.length === 1 ? 'record' : 'records'}
+            </span>
+          </div>
+          <div className="flex flex-1 items-center justify-end flex-wrap gap-4 sm:flex-nowrap">
+            <div className="flex w-full flex-col gap-1 sm:w-56"><span className="eyebrow sr-only">Condition</span><Dropdown label="Condition filter" value={disease} options={DISEASE_OPTIONS} onChange={setDisease} /></div>
+            <div className="flex w-full flex-col gap-1 sm:w-56"><span className="eyebrow sr-only">Risk level</span><Dropdown label="Risk level filter" value={level} options={LEVEL_OPTIONS} onChange={setLevel} /></div>
+          </div>
         </div>
         {list.loading && !list.data ? <SkeletonRows /> : list.error ? (
           <ErrorState message={list.error.message} onRetry={list.reload} />

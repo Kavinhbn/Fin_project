@@ -11,7 +11,7 @@ Rules applied in this UI. Copy these patterns; do not invent new ones. Product w
 ## Tokens (`src/index.css`, `:root`)
 - All colours, spacing, radii, shadows, easing, fonts come from tokens. Never write a new hex. Charts use `var(--…)` in SVG/recharts props.
 - Brand (medical navy-teal): `--color-brand #0B4F6C`, light `#E6F0F4`, dark `#083A50`.
-- **Deliberate deviation:** `--color-text-secondary` is `#5B6779` (template `#64748B` failed WCAG AA on `--color-bg`, caught by the axe scan). `--color-text-tertiary` (`#94A3B8`, ~2.6:1 on white) is never used for text.
+- **Deliberate deviation:** `--color-text-secondary` is `#475569` (template `#64748B` failed WCAG AA on `--color-bg`, caught by the axe scan; an earlier `#5B6779` also passed in theory but left too little margin, so a CI-only Windows/Linux font-rendering difference flipped the same check - see the comment above the token in `index.css`). `--color-text-tertiary` (`#94A3B8`, ~2.6:1 on white) is never used for text.
 - Neutral surfaces/overlays: `--color-bg-subtle #FBFBFB` (tab panel body), `--color-scrim rgba(15,23,42,.4)` (modal/drawer backdrop). Defined once in `index.css`.
 - Fonts: DM Sans (`.font-display`) for headings and big numbers only; Inter for everything else; JetBrains Mono for IDs and figures.
 
@@ -20,6 +20,10 @@ Rules applied in this UI. Copy these patterns; do not invent new ones. Product w
 - **Deliberate deviation:** badge label text stays `--color-text-primary`; the tone appears as a background tint plus a dot, because green/amber/red text fails AA as small text.
 - Risk is never colour alone: every level has a text label (Low, Moderate, High, Uncertain), and each probability is shown as a number and a plain bar.
 - Tone meaning: sky = uncertain/abstain (conformal), violet = AI-generated, muted = not assessed / not run.
+
+## Elevation
+- Every primary content panel (SplitPane sections, TabShell, Evidence sections, Settings/Audit/Assessments cards) carries `shadow-[var(--shadow-sm)]` at rest, not just on hover — a border alone reads as flat against `--color-bg`, since `--color-surface` (`#FFF`) and `--color-bg` (`#F0F3F7`) are close in value. `card-lift`'s hover shadow is additive on top of this resting shadow, not a replacement for it.
+- A `natural` `SplitPane`'s right pane carries `min-h-[420px]` so a short result/empty state next to a long left-hand form doesn't read as an orphaned sliver next to a void — see Assess screen.
 
 ## Layout
 - Shell: white collapsible sidebar (240 → 72px, 400ms, auto-collapses under 1024px), grouped numbered nav, 20px icons stroke 1.75, active item filled brand with white text. Role-gated items (Audit log) are removed from the nav by server-provided role.

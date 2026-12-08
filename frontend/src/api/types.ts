@@ -155,7 +155,7 @@ export class ApiError extends Error {
 }
 
 export interface AuthConfig {
-  mode: 'dev' | 'iap' | 'mock'
+  mode: 'dev' | 'iap' | 'password' | 'mock'
 }
 
 export interface Api {
@@ -164,6 +164,9 @@ export interface Api {
   authConfig(): Promise<AuthConfig>
   /** Dev mode only; the backend 404s this outside dev mode. */
   devLogin(name: string, role: Role): Promise<Me>
+  /** Password mode only (real login): the backend 404s this outside password mode. */
+  login(email: string, password: string): Promise<Me>
+  logout(): Promise<void>
   disclaimer(): Promise<string>
   notice(): Promise<string | null>
   createAssessment(input: PatientInput, mode: FeatureMode): Promise<Assessment>

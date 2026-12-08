@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { AlertCircle, CheckCircle2, X } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from './Button'
@@ -63,11 +63,16 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role={t.kind === 'error' ? 'alert' : 'status'}
-            className="anim-fade pointer-events-auto flex max-w-sm items-start gap-3 rounded-[var(--radius-md)] py-2.5 pl-4 pr-2 text-[12px] font-medium text-white shadow-[var(--shadow-lg)]"
+            className="anim-fade pointer-events-auto flex max-w-sm items-center gap-3 rounded-xl py-2.5 pl-3.5 pr-2 text-[12px] font-medium text-white shadow-[var(--shadow-xl)] ring-1 ring-white/10"
             style={{ background: 'var(--color-text-primary)' }}
           >
-            <span className="min-w-0 flex-1 pt-0.5">{t.message}</span>
-            <button type="button" aria-label="Dismiss notification" onClick={() => dismiss(t.id)} className="shrink-0 rounded-[var(--radius-sm)] p-1 hover:bg-white/15">
+            {t.kind === 'error' ? (
+              <AlertCircle size={16} className="shrink-0 text-[var(--color-error)]" aria-hidden />
+            ) : (
+              <CheckCircle2 size={16} className="shrink-0 text-[var(--color-approved)]" aria-hidden />
+            )}
+            <span className="min-w-0 flex-1">{t.message}</span>
+            <button type="button" aria-label="Dismiss notification" onClick={() => dismiss(t.id)} className="shrink-0 rounded-[var(--radius-sm)] p-1 hover:bg-white/15 cursor-pointer">
               <X size={14} aria-hidden />
             </button>
           </div>
