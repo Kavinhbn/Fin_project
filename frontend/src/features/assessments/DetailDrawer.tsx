@@ -186,6 +186,23 @@ function ExplanationTab({ a }: { a: Assessment }) {
 }
 
 // ─── Note ───
+
+// Says who actually wrote the note. A timeout/outage silently falls back to the template writer on
+// the server, so the badge reads the stored `writer`, not whether an LLM happens to be configured.
+function WriterBadge({ writer }: { writer: string | undefined }) {
+  const llm = writer?.match(/^(groq|nvidia):(.+)$/)
+  if (llm) {
+    return (
+      <>
+        <StatusBadge status="ai_generated" />
+        <span className="font-mono-fig text-[11px] text-[var(--color-text-secondary)]">{llm[2]}</span>
+      </>
+    )
+  }
+  if (writer === 'template-fallback') return <StatusBadge status="writer_fallback" />
+  if (writer === 'mock') return <StatusBadge status="writer_mock" />
+  return <StatusBadge status="writer_template" />
+}
 function NoteTab({ a, onChange }: { a: Assessment; onChange: (next: Assessment) => void }) {
   const { canWrite } = useApp()
   const { toast, confirm } = useFeedback()
@@ -259,7 +276,7 @@ function NoteTab({ a, onChange }: { a: Assessment; onChange: (next: Assessment) 
             <div className="text-[13px] font-bold text-[var(--color-text-primary)]">Automated Consultation Draft</div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status="ai_generated" />
+            <WriterBadge writer={note.writer} />
             <StatusBadge status={note.verifier.flagged.length ? 'flagged' : 'passed'} />
             <StatusBadge status={note.reviewed_by ? 'reviewed' : 'awaiting_review'} />
           </div>

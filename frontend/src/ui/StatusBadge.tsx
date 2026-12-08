@@ -22,6 +22,9 @@ export const STATUS = {
   flagged: { label: 'Flagged', tone: 'warning' },
   not_run: { label: 'Not run', tone: 'muted' },
   ai_generated: { label: 'AI-generated', tone: 'violet' },
+  writer_template: { label: 'Template-written', tone: 'muted' },
+  writer_fallback: { label: 'LLM unavailable · template used', tone: 'warning' },
+  writer_mock: { label: 'Mock note (demo data)', tone: 'muted' },
   reviewed: { label: 'Reviewed', tone: 'approved' },
   awaiting_review: { label: 'Awaiting review', tone: 'muted' },
 } as const satisfies Record<string, { label: string; tone: Tone }>

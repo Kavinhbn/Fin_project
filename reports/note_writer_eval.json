@@ -1,0 +1,1488 @@
+{
+  "run_at": "2026-11-11T07:46:07.940387+00:00",
+  "seed": 20261111,
+  "model_version": "xgb-cascade-nhanes-v1",
+  "model_is_placeholder": false,
+  "groq_model": "openai/gpt-oss-120b",
+  "n_patients_per_mode": 40,
+  "modes": [
+    "strict",
+    "full"
+  ],
+  "template_writer": {
+    "writer": "TemplateWriter",
+    "n_patients": 80,
+    "writer_failures_excluded_from_stats": 0,
+    "successful_notes": 80,
+    "notes_with_at_least_one_flagged_claim": 0,
+    "total_claims_checked": 2026,
+    "total_claims_passed": 2026,
+    "total_claims_flagged": 0,
+    "schema_invalid_claims_dropped_before_verification": 0,
+    "claim_pass_rate": 1.0,
+    "latency_s": {
+      "mean": 0.0,
+      "p95": 0.0
+    },
+    "flag_reason_counts": {}
+  },
+  "groq_writer": {
+    "writer": "GroqNoteWriter(openai/gpt-oss-120b)",
+    "n_patients": 80,
+    "writer_failures_excluded_from_stats": 2,
+    "successful_notes": 78,
+    "notes_with_at_least_one_flagged_claim": 0,
+    "total_claims_checked": 1970,
+    "total_claims_passed": 1970,
+    "total_claims_flagged": 0,
+    "schema_invalid_claims_dropped_before_verification": 0,
+    "claim_pass_rate": 1.0,
+    "latency_s": {
+      "mean": 13.043,
+      "p95": 30.593
+    },
+    "flag_reason_counts": {}
+  },
+  "per_patient": [
+    {
+      "id": "EVAL-strict-000",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 13.797,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-001",
+      "mode": "strict",
+      "template": {
+        "checked": 20,
+        "passed": 20,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 0,
+        "passed": 0,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 57.141,
+        "flag_reasons": [],
+        "error": "APIConnectionError: Connection error."
+      }
+    },
+    {
+      "id": "EVAL-strict-002",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 54.156,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-003",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 33.672,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-004",
+      "mode": "strict",
+      "template": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 7.766,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-005",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 9.265,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-006",
+      "mode": "strict",
+      "template": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 16.063,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-007",
+      "mode": "strict",
+      "template": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 9.188,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-008",
+      "mode": "strict",
+      "template": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 24,
+        "passed": 24,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 9.234,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-009",
+      "mode": "strict",
+      "template": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 4.032,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-010",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 7.938,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-011",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 16.906,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-012",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 5.14,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-013",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 16.844,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-014",
+      "mode": "strict",
+      "template": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.766,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-015",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 10.843,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-016",
+      "mode": "strict",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 14.907,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-017",
+      "mode": "strict",
+      "template": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 22.187,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-018",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 3.344,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-019",
+      "mode": "strict",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 22.875,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-020",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 14.234,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-021",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 4.844,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-022",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 8.204,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-023",
+      "mode": "strict",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 0,
+        "passed": 0,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 9.859,
+        "flag_reasons": [],
+        "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m3mdj8xee6rvnkt378qa1rcm` service tier `on_demand` on tokens per minu"
+      }
+    },
+    {
+      "id": "EVAL-strict-024",
+      "mode": "strict",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 3.141,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-025",
+      "mode": "strict",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 30.593,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-026",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 39.609,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-027",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 4.375,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-028",
+      "mode": "strict",
+      "template": {
+        "checked": 19,
+        "passed": 19,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 19,
+        "passed": 19,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 3.5,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-029",
+      "mode": "strict",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 3.266,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-030",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 7.125,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-031",
+      "mode": "strict",
+      "template": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 4.141,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-032",
+      "mode": "strict",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 4.719,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-033",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 10.156,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-034",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 24.734,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-035",
+      "mode": "strict",
+      "template": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 9.703,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-036",
+      "mode": "strict",
+      "template": {
+        "checked": 22,
+        "passed": 22,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 22,
+        "passed": 22,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 3.719,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-037",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 12.141,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-038",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 17.078,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-strict-039",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 9.343,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-000",
+      "mode": "full",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 16.985,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-001",
+      "mode": "full",
+      "template": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 7.985,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-002",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 11.11,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-003",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 15.125,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-004",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 12.703,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-005",
+      "mode": "full",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 10.969,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-006",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 10.844,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-007",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 15.468,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-008",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 12.64,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-009",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 17.0,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-010",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 16.625,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-011",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 15.344,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-012",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 17.36,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-013",
+      "mode": "full",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 7.594,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-014",
+      "mode": "full",
+      "template": {
+        "checked": 20,
+        "passed": 20,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 20,
+        "passed": 20,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 17.421,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-015",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 8.656,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-016",
+      "mode": "full",
+      "template": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 12.937,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-017",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 10.359,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-018",
+      "mode": "full",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 13.907,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-019",
+      "mode": "full",
+      "template": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 8.984,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-020",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 12.062,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-021",
+      "mode": "full",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 17.062,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-022",
+      "mode": "full",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 14.844,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-023",
+      "mode": "full",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 13.687,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-024",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 14.688,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-025",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 11.781,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-026",
+      "mode": "full",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 12.547,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-027",
+      "mode": "full",
+      "template": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 11.156,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-028",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 11.25,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-029",
+      "mode": "full",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 14.718,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-030",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 11.516,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-031",
+      "mode": "full",
+      "template": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 10.937,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-032",
+      "mode": "full",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 10.219,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-033",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 15.984,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-034",
+      "mode": "full",
+      "template": {
+        "checked": 24,
+        "passed": 24,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 24,
+        "passed": 24,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 11.203,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-035",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 11.469,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-036",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 10.594,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-037",
+      "mode": "full",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 14.688,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-038",
+      "mode": "full",
+      "template": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 14.25,
+        "flag_reasons": [],
+        "error": null
+      }
+    },
+    {
+      "id": "EVAL-full-039",
+      "mode": "full",
+      "template": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 17.125,
+        "flag_reasons": [],
+        "error": null
+      }
+    }
+  ]
+}

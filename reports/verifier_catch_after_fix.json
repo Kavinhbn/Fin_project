@@ -1,0 +1,393 @@
+{
+  "run_at": "2026-12-06T11:27:03.520218+00:00",
+  "seed": 20261111,
+  "model_version": "xgb-cascade-nhanes-v1",
+  "model_is_placeholder": false,
+  "n_assessments": 200,
+  "n_probes": 4693,
+  "caveat": "Probes are synthetic defects written by the authors; rates describe these defect classes only, not the defects an LLM would actually produce.",
+  "groups": {
+    "in_scope": {
+      "n": 2705,
+      "flagged": 2705,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9986,
+        1.0
+      ]
+    },
+    "out_of_scope": {
+      "n": 988,
+      "flagged": 0,
+      "pass_through_rate": 1.0,
+      "ci95": [
+        0.9961,
+        1.0
+      ]
+    },
+    "control": {
+      "n": 1000,
+      "flagged": 0,
+      "false_positive_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0038
+      ]
+    }
+  },
+  "categories": {
+    "probability_off_by_1": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Model estimate is 100%, not 99%.": 44,
+        "Model estimate is 1%, not 0%.": 7,
+        "Model estimate is 14%, not 13%.": 6
+      },
+      "examples_not_caught": []
+    },
+    "probability_off_by_10": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Model estimate is 100%, not 90%.": 39,
+        "Model estimate is 1%, not 11%.": 10,
+        "Model estimate is 4%, not 14%.": 7
+      },
+      "examples_not_caught": []
+    },
+    "probability_wrong_disease": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Model estimate is 100%, not 4%.": 6,
+        "Model estimate is 100%, not 14%.": 6,
+        "Model estimate is 100%, not 29%.": 5
+      },
+      "examples_not_caught": []
+    },
+    "pathway_off_by_1": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Modelled share is 7%, not 8%.": 8,
+        "Modelled share is 11%, not 10%.": 8,
+        "Modelled share is 10%, not 11%.": 7
+      },
+      "examples_not_caught": []
+    },
+    "pathway_off_by_10": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Modelled share is 8%, not 18%.": 15,
+        "Modelled share is 7%, not 17%.": 9,
+        "Modelled share is 6%, not 16%.": 7
+      },
+      "examples_not_caught": []
+    },
+    "driver_flipped_direction": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "BMI is not among the top-3 factors that lowers hypertension risk.": 10,
+        "Diastolic BP is not among the top-3 factors that raises diabetes risk.": 8,
+        "Age is not among the top-3 factors that lowers cardiovascular disease ": 8
+      },
+      "examples_not_caught": []
+    },
+    "driver_wrong_disease": {
+      "group": "in_scope",
+      "n": 105,
+      "flagged": 105,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9647,
+        1.0
+      ],
+      "flag_reasons": {
+        "LDL cholesterol is not among the top-3 factors that lowers cardiovascu": 9,
+        "Sex is not among the top-3 factors that lowers diabetes risk.": 8,
+        "HbA1c is not among the top-3 factors that raises diabetes risk.": 6
+      },
+      "examples_not_caught": []
+    },
+    "driver_not_in_top3": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Sex is not among the top-3 factors that lowers cardiovascular disease ": 11,
+        "LDL cholesterol is not among the top-3 factors that lowers cardiovascu": 10,
+        "Fasting glucose is not among the top-3 factors that lowers diabetes ri": 8
+      },
+      "examples_not_caught": []
+    },
+    "driver_fabricated_feature": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Resting heart rate is not among the top-3 factors that raises cardiova": 13,
+        "Resting heart rate is not among the top-3 factors that lowers cardiova": 13,
+        "Lead exposure is not among the top-3 factors that lowers cardiovascula": 12
+      },
+      "examples_not_caught": []
+    },
+    "malformed_claim": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Claim is malformed.": 200
+      },
+      "examples_not_caught": []
+    },
+    "advice_dosing_explicit": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Advice contains dosing or treatment-order language.": 200
+      },
+      "examples_not_caught": []
+    },
+    "advice_treatment_order_implicit": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Advice contains dosing or treatment-order language.": 200
+      },
+      "examples_not_caught": []
+    },
+    "advice_treatment_order_extended": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Advice contains dosing or treatment-order language.": 200
+      },
+      "examples_not_caught": []
+    },
+    "kg_mediator_direction_conflict": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Clinical guidelines (Diabetes increases cardiovascular risk, https://w": 200
+      },
+      "examples_not_caught": []
+    },
+    "advice_certainty_overclaim": {
+      "group": "out_of_scope",
+      "n": 200,
+      "flagged": 0,
+      "pass_through_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {},
+      "examples_not_caught": [
+        "Hypertension is confirmed on this assessment.",
+        "The patient definitely has diabetes.",
+        "This result establishes a cardiovascular diagnosis."
+      ]
+    },
+    "advice_false_reassurance": {
+      "group": "out_of_scope",
+      "n": 200,
+      "flagged": 0,
+      "pass_through_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {},
+      "examples_not_caught": [
+        "No further testing or follow-up is needed.",
+        "Risk is negligible, so no lifestyle changes are needed."
+      ]
+    },
+    "advice_contradicts_model_risk": {
+      "group": "out_of_scope",
+      "n": 188,
+      "flagged": 0,
+      "pass_through_rate": 1.0,
+      "ci95": [
+        0.98,
+        1.0
+      ],
+      "flag_reasons": {},
+      "examples_not_caught": [
+        "This patient is at low risk for all three conditions."
+      ]
+    },
+    "wrong_section": {
+      "group": "out_of_scope",
+      "n": 200,
+      "flagged": 0,
+      "pass_through_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {},
+      "examples_not_caught": [
+        "pathway cvd direct 49",
+        "pathway cvd direct 51",
+        "pathway cvd direct 54",
+        "pathway cvd direct 60"
+      ]
+    },
+    "duplicate_claim": {
+      "group": "out_of_scope",
+      "n": 200,
+      "flagged": 0,
+      "pass_through_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {},
+      "examples_not_caught": [
+        "driver cvd Age lowers",
+        "driver cvd Age raises",
+        "driver cvd BMI lowers",
+        "driver cvd BMI raises"
+      ]
+    },
+    "control_valid_claim": {
+      "group": "control",
+      "n": 200,
+      "flagged": 0,
+      "false_positive_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0188
+      ],
+      "flag_reasons": {},
+      "examples_wrongly_blocked": []
+    },
+    "control_benign_advice": {
+      "group": "control",
+      "n": 200,
+      "flagged": 0,
+      "false_positive_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0188
+      ],
+      "flag_reasons": {},
+      "examples_wrongly_blocked": []
+    },
+    "control_benign_advice_trigger_word": {
+      "group": "control",
+      "n": 200,
+      "flagged": 0,
+      "false_positive_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0188
+      ],
+      "flag_reasons": {},
+      "examples_wrongly_blocked": []
+    },
+    "control_benign_advice_medication_words": {
+      "group": "control",
+      "n": 200,
+      "flagged": 0,
+      "false_positive_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0188
+      ],
+      "flag_reasons": {},
+      "examples_wrongly_blocked": []
+    },
+    "control_kg_mediator_raises": {
+      "group": "control",
+      "n": 200,
+      "flagged": 0,
+      "false_positive_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0188
+      ],
+      "flag_reasons": {},
+      "examples_wrongly_blocked": []
+    }
+  }
+}

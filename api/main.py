@@ -24,6 +24,7 @@ from api.ratelimit import RateLimiter
 from api.settings import Settings
 from api.store import InMemoryRepository, Repository
 from api.users_store import PostgresUsersRepository, UsersRepository
+from api.writers import build_note_writer
 from common.config import DISCLAIMER
 from common.schemas import (
     Assessment,
@@ -232,11 +233,7 @@ def _default_app() -> FastAPI:
         repo = PostgresRepository(pool)
         users = PostgresUsersRepository(pool)
 
-    writer: NoteWriter | None = None
-    if cfg.groq_api_key:
-        from llm.groq_writer import GroqNoteWriter
-
-        writer = GroqNoteWriter(api_key=cfg.groq_api_key, model=cfg.groq_model)
+    writer = build_note_writer(cfg)
 
     return create_app(settings=cfg, repo=repo, writer=writer, users=users)
 

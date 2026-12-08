@@ -20,6 +20,7 @@ test('UI talks to the real backend end to end', async ({ page }) => {
   await drawer.getByRole('button', { name: 'Generate note' }).click()
   await expect(drawer.getByText('Primary Clinical Assessment')).toBeVisible()
   await expect(drawer.getByText(/claims verified/)).toBeVisible()
+  await expect(drawer.getByText('Template-written')).toBeVisible() // hermetic run: no Groq key, so the badge must not claim an LLM
   await drawer.getByRole('button', { name: 'Mark reviewed' }).click()
   await page.getByRole('dialog', { name: 'Mark note as reviewed?' }).getByRole('button', { name: 'Mark reviewed' }).click()
   await expect(drawer.getByText(/Reviewed by dev@example.org/)).toBeVisible()

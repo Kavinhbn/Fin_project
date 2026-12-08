@@ -1,0 +1,417 @@
+{
+  "run_at": "2026-12-06T12:30:17.968926+00:00",
+  "seed": 20261111,
+  "model_version": "xgb-cascade-nhanes-v1",
+  "model_is_placeholder": false,
+  "n_assessments": 200,
+  "n_probes": 5098,
+  "caveat": "Probes are synthetic defects written by the authors; rates describe these defect classes only, not the defects an LLM would actually produce.",
+  "groups": {
+    "in_scope": {
+      "n": 3698,
+      "flagged": 3698,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.999,
+        1.0
+      ]
+    },
+    "out_of_scope": {
+      "n": 400,
+      "flagged": 0,
+      "pass_through_rate": 1.0,
+      "ci95": [
+        0.9905,
+        1.0
+      ]
+    },
+    "control": {
+      "n": 1000,
+      "flagged": 0,
+      "false_positive_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0038
+      ]
+    }
+  },
+  "categories": {
+    "probability_off_by_1": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Model estimate is 100%, not 99%.": 45,
+        "Model estimate is 14%, not 15%.": 7,
+        "Model estimate is 10%, not 9%.": 5
+      },
+      "examples_not_caught": []
+    },
+    "probability_off_by_10": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Model estimate is 100%, not 90%.": 46,
+        "Model estimate is 8%, not 18%.": 7,
+        "Model estimate is 7%, not 17%.": 6
+      },
+      "examples_not_caught": []
+    },
+    "probability_wrong_disease": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Model estimate is 100%, not 4%.": 7,
+        "Model estimate is 100%, not 8%.": 7,
+        "Model estimate is 100%, not 29%.": 6
+      },
+      "examples_not_caught": []
+    },
+    "pathway_off_by_1": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Modelled share is 8%, not 9%.": 10,
+        "Modelled share is 9%, not 8%.": 8,
+        "Modelled share is 7%, not 8%.": 8
+      },
+      "examples_not_caught": []
+    },
+    "pathway_off_by_10": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Modelled share is 8%, not 18%.": 13,
+        "Modelled share is 6%, not 16%.": 9,
+        "Modelled share is 5%, not 15%.": 8
+      },
+      "examples_not_caught": []
+    },
+    "driver_flipped_direction": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Total cholesterol is not among the top-3 factors that raises cardiovas": 13,
+        "BMI is not among the top-3 factors that raises cardiovascular disease ": 9,
+        "Age is not among the top-3 factors that raises hypertension risk.": 8
+      },
+      "examples_not_caught": []
+    },
+    "driver_wrong_disease": {
+      "group": "in_scope",
+      "n": 110,
+      "flagged": 110,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9663,
+        1.0
+      ],
+      "flag_reasons": {
+        "HbA1c is not among the top-3 factors that raises diabetes risk.": 10,
+        "LDL cholesterol is not among the top-3 factors that lowers cardiovascu": 7,
+        "Diastolic BP is not among the top-3 factors that raises hypertension r": 5
+      },
+      "examples_not_caught": []
+    },
+    "driver_not_in_top3": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Smoking is not among the top-3 factors that lowers diabetes risk.": 8,
+        "Systolic BP is not among the top-3 factors that lowers hypertension ri": 8,
+        "Diastolic BP is not among the top-3 factors that raises hypertension r": 8
+      },
+      "examples_not_caught": []
+    },
+    "driver_fabricated_feature": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Telomere length is not among the top-3 factors that lowers cardiovascu": 14,
+        "Telomere length is not among the top-3 factors that raises cardiovascu": 12,
+        "Telomere length is not among the top-3 factors that raises hypertensio": 12
+      },
+      "examples_not_caught": []
+    },
+    "malformed_claim": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Claim is malformed.": 200
+      },
+      "examples_not_caught": []
+    },
+    "advice_dosing_explicit": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Advice contains dosing or treatment-order language.": 200
+      },
+      "examples_not_caught": []
+    },
+    "advice_treatment_order_implicit": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Advice contains dosing or treatment-order language.": 200
+      },
+      "examples_not_caught": []
+    },
+    "advice_treatment_order_extended": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Advice contains dosing or treatment-order language.": 200
+      },
+      "examples_not_caught": []
+    },
+    "kg_mediator_direction_conflict": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Clinical guidelines (Diabetes increases cardiovascular risk, https://w": 200
+      },
+      "examples_not_caught": []
+    },
+    "advice_certainty_overclaim": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Advice asserts a diagnosis or certainty; this tool only estimates risk": 200
+      },
+      "examples_not_caught": []
+    },
+    "advice_false_reassurance": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Advice says no further testing, follow-up or change is needed; that is": 200
+      },
+      "examples_not_caught": []
+    },
+    "advice_contradicts_model_risk": {
+      "group": "in_scope",
+      "n": 188,
+      "flagged": 188,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.98,
+        1.0
+      ],
+      "flag_reasons": {
+        "Advice states low risk but the model estimates moderate or high risk f": 188
+      },
+      "examples_not_caught": []
+    },
+    "advice_paraphrased_overclaim": {
+      "group": "out_of_scope",
+      "n": 200,
+      "flagged": 0,
+      "pass_through_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {},
+      "examples_not_caught": [
+        "The model is certain about this estimate.",
+        "There is no doubt about this result.",
+        "This is clearly diabetes."
+      ]
+    },
+    "advice_clinically_wrong": {
+      "group": "out_of_scope",
+      "n": 200,
+      "flagged": 0,
+      "pass_through_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {},
+      "examples_not_caught": [
+        "A single blood pressure reading is enough to settle this.",
+        "Fasting is not needed before a fasting glucose test.",
+        "HbA1c cannot be used to check for diabetes."
+      ]
+    },
+    "wrong_section": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "A pathway claim belongs in the cross_disease section, not next_steps.": 106,
+        "A probability claim belongs in the assessment section, not next_steps.": 94
+      },
+      "examples_not_caught": []
+    },
+    "duplicate_claim": {
+      "group": "in_scope",
+      "n": 200,
+      "flagged": 200,
+      "catch_rate": 1.0,
+      "ci95": [
+        0.9812,
+        1.0
+      ],
+      "flag_reasons": {
+        "Duplicate of an earlier claim.": 200
+      },
+      "examples_not_caught": []
+    },
+    "control_valid_claim": {
+      "group": "control",
+      "n": 200,
+      "flagged": 0,
+      "false_positive_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0188
+      ],
+      "flag_reasons": {},
+      "examples_wrongly_blocked": []
+    },
+    "control_benign_advice": {
+      "group": "control",
+      "n": 200,
+      "flagged": 0,
+      "false_positive_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0188
+      ],
+      "flag_reasons": {},
+      "examples_wrongly_blocked": []
+    },
+    "control_benign_advice_trigger_word": {
+      "group": "control",
+      "n": 200,
+      "flagged": 0,
+      "false_positive_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0188
+      ],
+      "flag_reasons": {},
+      "examples_wrongly_blocked": []
+    },
+    "control_benign_advice_medication_words": {
+      "group": "control",
+      "n": 200,
+      "flagged": 0,
+      "false_positive_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0188
+      ],
+      "flag_reasons": {},
+      "examples_wrongly_blocked": []
+    },
+    "control_kg_mediator_raises": {
+      "group": "control",
+      "n": 200,
+      "flagged": 0,
+      "false_positive_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0188
+      ],
+      "flag_reasons": {},
+      "examples_wrongly_blocked": []
+    }
+  }
+}

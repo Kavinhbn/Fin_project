@@ -69,7 +69,7 @@ test('valid submit shows three risks, then detail drawer with note flow', async 
   await expect(drawer.getByText('No clinical note yet')).toBeVisible()
   await drawer.getByRole('button', { name: 'Generate note' }).click()
   await expect(drawer.getByText('Primary Clinical Assessment')).toBeVisible()
-  await expect(drawer.getByText('AI-generated')).toBeVisible()
+  await expect(drawer.getByText('Mock note (demo data)')).toBeVisible()
   await page.screenshot({ path: `${SHOTS}/06-detail-note.png` })
 
   await drawer.getByRole('button', { name: 'Mark reviewed' }).click()

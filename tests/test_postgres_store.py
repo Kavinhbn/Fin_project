@@ -16,8 +16,8 @@ import pytest
 
 psycopg_pool = pytest.importorskip("psycopg_pool")
 
-from api.store import VersionConflict  # noqa: E402
-from common.schemas import (  # noqa: E402
+from api.store import VersionConflict
+from common.schemas import (
     Assessment,
     AuditEntry,
     CvdPathways,

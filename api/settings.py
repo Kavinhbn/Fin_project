@@ -10,6 +10,7 @@ from typing import Literal
 from dotenv import load_dotenv
 
 from common.schemas import Role
+from llm.nvidia_writer import parse_thinking
 
 load_dotenv()
 
@@ -36,12 +37,35 @@ class Settings:
     session_max_age_days: int = 7
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"
+    groq_timeout_s: float = 45.0
+    groq_max_retries: int = 0
+    groq_reasoning_effort: str = ""  # "" = do not send; else low|medium|high (gpt-oss models)
+    # NVIDIA hosted API catalog (OpenAI-compatible); developer/evaluation use, see llm/nvidia_writer.py.
+    nvidia_api_key: str = ""
+    nvidia_model: str = "nvidia/nemotron-3-ultra-550b-a55b"
+    nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
+    nvidia_timeout_s: float = 60.0
+    nvidia_json_mode: bool = True
+    nvidia_enable_thinking: bool | None = None  # None = provider default
+    # auto: groq if its key is set, else nvidia if its key is set, else the template.
+    # groq | nvidia: that provider only (needs its key). chain: groq, then nvidia, then template.
+    llm_provider: str = "auto"
 
     def __post_init__(self) -> None:
         if self.auth_mode == "iap" and not self.iap_audience:
             raise ValueError("IAP_AUDIENCE must be set when AUTH_MODE=iap")
         if self.auth_mode == "password" and not self.jwt_secret:
             raise ValueError("JWT_SECRET must be set when AUTH_MODE=password")
+        if self.groq_timeout_s <= 0:
+            raise ValueError("GROQ_TIMEOUT_S must be positive")
+        if self.groq_max_retries < 0:
+            raise ValueError("GROQ_MAX_RETRIES must be >= 0")
+        if self.groq_reasoning_effort not in ("", "low", "medium", "high"):
+            raise ValueError("GROQ_REASONING_EFFORT must be empty, low, medium or high")
+        if self.nvidia_timeout_s <= 0:
+            raise ValueError("NVIDIA_TIMEOUT_S must be positive")
+        if self.llm_provider not in ("auto", "groq", "nvidia", "chain"):
+            raise ValueError("LLM_PROVIDER must be auto, groq, nvidia or chain")
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -66,4 +90,14 @@ class Settings:
             session_max_age_days=int(os.environ.get("SESSION_MAX_AGE_DAYS", "7")),
             groq_api_key=os.environ.get("GROQ_API_KEY", ""),
             groq_model=os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
+            groq_timeout_s=float(os.environ.get("GROQ_TIMEOUT_S", "45")),
+            groq_max_retries=int(os.environ.get("GROQ_MAX_RETRIES", "0")),
+            groq_reasoning_effort=os.environ.get("GROQ_REASONING_EFFORT", "").strip().lower(),
+            nvidia_api_key=os.environ.get("NVIDIA_API_KEY", ""),
+            nvidia_model=os.environ.get("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b"),
+            nvidia_base_url=os.environ.get("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1"),
+            nvidia_timeout_s=float(os.environ.get("NVIDIA_TIMEOUT_S", "60")),
+            nvidia_json_mode=os.environ.get("NVIDIA_JSON_MODE", "1").strip().lower() not in ("0", "false", "no"),
+            nvidia_enable_thinking=parse_thinking(os.environ.get("NVIDIA_ENABLE_THINKING", "")),
+            llm_provider=os.environ.get("LLM_PROVIDER", "auto").strip().lower(),
         )

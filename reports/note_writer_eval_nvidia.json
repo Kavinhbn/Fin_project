@@ -1,0 +1,118 @@
+{
+  "complete": false,
+  "run_at": "2026-12-07T15:02:33.591326+00:00",
+  "seed": 20261111,
+  "model_version": "xgb-cascade-nhanes-v1",
+  "model_is_placeholder": false,
+  "provider": "nvidia",
+  "groq_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "groq_config": {
+    "timeout_s": 60.0,
+    "max_retries": 0,
+    "reasoning_effort": null
+  },
+  "n_patients_per_mode": 5,
+  "modes": [
+    "strict"
+  ],
+  "template_writer": {
+    "writer": "TemplateWriter",
+    "n_patients": 2,
+    "writer_failures_excluded_from_stats": 0,
+    "successful_notes": 2,
+    "notes_with_at_least_one_flagged_claim": 0,
+    "total_claims_checked": 47,
+    "total_claims_passed": 47,
+    "total_claims_flagged": 0,
+    "schema_invalid_claims_dropped_before_verification": 0,
+    "claim_pass_rate": 1.0,
+    "latency_s": {
+      "mean": 0.0,
+      "p95": 0.0
+    },
+    "flag_reason_counts": {},
+    "completeness": {
+      "structured_claims_expected": 0,
+      "structured_claims_covered": 0,
+      "structured_coverage": null,
+      "notes_with_structured_omission": 0,
+      "omitted_claim_counts": {},
+      "extra_structured_claims_not_in_template": 0,
+      "duplicate_claims": 0,
+      "advice_claims_per_note": {}
+    }
+  },
+  "groq_writer": {
+    "writer": "NvidiaNoteWriter(nvidia/nemotron-3-ultra-550b-a55b)",
+    "n_patients": 2,
+    "writer_failures_excluded_from_stats": 2,
+    "successful_notes": 0,
+    "notes_with_at_least_one_flagged_claim": 0,
+    "total_claims_checked": 0,
+    "total_claims_passed": 0,
+    "total_claims_flagged": 0,
+    "schema_invalid_claims_dropped_before_verification": 0,
+    "claim_pass_rate": null,
+    "latency_s": {
+      "mean": null,
+      "p95": null
+    },
+    "flag_reason_counts": {},
+    "completeness": {
+      "structured_claims_expected": 0,
+      "structured_claims_covered": 0,
+      "structured_coverage": null,
+      "notes_with_structured_omission": 0,
+      "omitted_claim_counts": {},
+      "extra_structured_claims_not_in_template": 0,
+      "duplicate_claims": 0,
+      "advice_claims_per_note": {}
+    }
+  },
+  "per_patient": [
+    {
+      "id": "EVAL-strict-000",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 0,
+        "passed": 0,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 62.891,
+        "flag_reasons": [],
+        "error": "ReadTimeout: The read operation timed out",
+        "claims": [],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": null
+      }
+    },
+    {
+      "id": "EVAL-strict-001",
+      "mode": "strict",
+      "template": {
+        "checked": 20,
+        "passed": 20,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 0,
+        "passed": 0,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 60.312,
+        "flag_reasons": [],
+        "error": "ReadTimeout: The read operation timed out",
+        "claims": [],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": null
+      }
+    }
+  ]
+}

@@ -23,8 +23,99 @@ from common.schemas import (
 
 LABEL: dict[Disease, str] = {"diabetes": "diabetes", "hypertension": "hypertension", "cvd": "cardiovascular disease"}
 
-# Treatment orders and dosing are out of scope for this tool.
-FORBIDDEN = re.compile(r"\b(\d+\s?(mg|mcg|ml|units?)|dose|dosage|prescribe|start taking|stop taking)\b", re.IGNORECASE)
+# Treatment orders and dosing are out of scope for this tool: advice may suggest confirmatory tests
+# and lifestyle discussion, never a drug, dose or treatment change. The earlier single regex needed
+# a number or the words dose/prescribe, so "Begin metformin therapy now" passed while the harmless
+# "Discuss a daily dose of brisk walking" and "Limit alcohol to 2 units per week" were blocked
+# (measured: reports/verifier_catch.json, scripts/evaluate_verifier_catch.py). The rules below
+# key on the presence of a drug, not on a bare unit word.
+_SPECIFIC_DRUGS = (
+    r"metformin|insulin(?!\s+(?:resistance|sensitivity|levels?|tests?|secretion))|statins?|atorvastatin|"
+    r"rosuvastatin|simvastatin|aspirin|clopidogrel|warfarin|semaglutide|liraglutide|tirzepatide|sglt-?2|"
+    r"glp-?1|sulfonylureas?|glipizide|glimepiride|pioglitazone|ace[- ]inhibitors?|angiotensin|arbs?|"
+    r"beta[- ]?blockers?|calcium[- ]channel[- ]blockers?|diuretics?|thiazides?|lisinopril|amlodipine|"
+    r"losartan|antihypertensives?|antidiabetics?|anticoagulants?|antiplatelets?|fibrates?|ezetimibe"
+)
+_GENERIC_DRUGS = r"medications?|medicines?|drugs?|pills?|tablets?|injections?|pharmacotherapy|therapy|treatment"
+_ORDER_VERBS = (
+    r"start|begin|initiate|commence|institute|introduce|increase|decrease|reduce|raise|lower|double|halve|"
+    r"switch|change|stop|discontinue|cease|take|add|adjust|titrate|give|administer|prescribe|put"
+)
+_SPECIFIC_RE = re.compile(rf"\b(?:{_SPECIFIC_DRUGS})\b", re.IGNORECASE)
+_GENERIC_RE = re.compile(rf"\b(?:{_GENERIC_DRUGS})\b", re.IGNORECASE)
+# An order verb followed within a few words by a generic drug word ("Increase the medication").
+_ORDER_GENERIC_RE = re.compile(
+    rf"\b(?:{_ORDER_VERBS})\b(?:\W+\w+){{0,4}}?\W+(?:{_GENERIC_DRUGS})\b", re.IGNORECASE)
+_ALWAYS_RE = re.compile(
+    r"\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|ml|iu)\b|\bprescri\w*|\bdosage\b|\bdosing\b|\btitrat\w*|"
+    r"\b(?:start|stop) taking\b", re.IGNORECASE)
+# "Increase the dose" is an order even with no drug named; "a daily dose of walking" is not.
+_ORDER_DOSE_RE = re.compile(
+    r"\b(?:increase|decrease|reduce|raise|lower|double|halve|adjust|change|titrate|skip|miss)\b"
+    r"(?:\W+\w+){0,2}?\W+doses?\b", re.IGNORECASE)
+_DOSE_WORD_RE = re.compile(r"\b(?:doses?|\d+(?:\.\d+)?\s?units?)\b", re.IGNORECASE)
+
+
+def treatment_violation(text: str) -> bool:
+    """True if advice text contains dosing or a treatment order. Deliberately conservative about
+    anything naming a drug, deliberately silent about bare words like "dose" or "units" that only
+    mean something clinical next to a drug."""
+    if (_ALWAYS_RE.search(text) or _SPECIFIC_RE.search(text) or _ORDER_GENERIC_RE.search(text)
+            or _ORDER_DOSE_RE.search(text)):
+        return True
+    return bool(_DOSE_WORD_RE.search(text) and _GENERIC_RE.search(text))
+
+
+# --- Free-text advice is the one place a writer can say something the structured checks never see.
+# These rules catch the specific failures a clinical note must not contain: asserting a diagnosis
+# (the tool estimates risk; it does not diagnose), reassuring the reader that nothing more is needed,
+# and stating a risk level that contradicts the model's own output. They are pattern rules, not
+# understanding: a paraphrase can slip past (scripts/evaluate_verifier_catch.py measures this).
+_CERTAINTY_RE = re.compile(
+    r"\b(?:definitely|certainly|undoubtedly|conclusively|unquestionably)\b"
+    r"|\b(?:is|are|was|been)\s+(?:confirmed|established|proven|diagnosed)\b"
+    r"|\b(?:establish(?:es|ed)?|prove[sd]?|proven)\b(?:\W+\w+){0,3}?\W+diagnosis\b"
+    r"|\b(?:patient|he|she)\s+(?:has|have|is)\s+(?:type\s*2\s+|type\s*1\s+)?"
+    r"(?:diabetes|diabetic|hypertension|hypertensive|cardiovascular disease)\b",
+    re.IGNORECASE)
+_REASSURANCE_RE = re.compile(
+    r"\bno\s+(?:further|additional|more|follow-?up|lifestyle|testing|monitoring|action)\b[^.]{0,40}"
+    r"\b(?:needed|required|necessary|warranted)\b"
+    r"|\bno need for\s+(?:further|additional|follow)"
+    r"|\bnegligible\b|\bnothing to worry\b|\bno cause for\s+(?:concern|alarm)\b",
+    re.IGNORECASE)
+_LOW_RISK_RE = re.compile(
+    r"\b(?:is|are|remains?)\s+(?:at\s+)?(?:very\s+)?low[- ]risk\b|\bat\s+(?:very\s+)?low\s+risk\b"
+    r"|\brisk\s+(?:is|remains)\s+(?:very\s+)?(?:low|minimal)\b|\bnot\s+at\s+(?:increased\s+|elevated\s+)?risk\b",
+    re.IGNORECASE)
+_HIGH_RISK_RE = re.compile(
+    r"\b(?:is|are|remains?)\s+(?:at\s+)?(?:very\s+)?high[- ]risk\b|\bat\s+(?:very\s+)?high\s+risk\b"
+    r"|\brisk\s+(?:is|remains)\s+(?:very\s+)?(?:high|severe)\b", re.IGNORECASE)
+
+
+def advice_problem(text: str, a: Assessment) -> str | None:
+    """Reason an advice text is unacceptable, else None. Treatment orders first, then diagnosis
+    assertions, false reassurance, and risk statements that contradict the model's levels."""
+    if treatment_violation(text):
+        return "Advice contains dosing or treatment-order language."
+    if _CERTAINTY_RE.search(text):
+        return "Advice asserts a diagnosis or certainty; this tool only estimates risk."
+    if _REASSURANCE_RE.search(text):
+        return "Advice says no further testing, follow-up or change is needed; that is a clinician's call."
+    levels = {d: a.risks[d].level for d in a.risks}
+    elevated = [d for d, lv in levels.items() if lv in ("moderate", "high")]
+    if _LOW_RISK_RE.search(text) and elevated:
+        return f"Advice states low risk but the model estimates moderate or high risk for {', '.join(elevated)}."
+    if _HIGH_RISK_RE.search(text) and "high" not in levels.values():
+        return "Advice states high risk but the model does not estimate high risk for any disease."
+    return None
+
+
+# A claim must sit in the section its kind belongs to: the renderer places text by section, so a
+# probability claim filed under "next_steps" would appear in the wrong part of the note.
+EXPECTED_SECTION = {"probability": "assessment", "driver": "catalysts", "pathway": "cross_disease",
+                    "advice": "next_steps"}
+
 
 # Directional guideline conflict checking is intentionally NOT applied to raw clinical
 # features (Age, BMI, cholesterol, ...): empirically, a per-patient SHAP attribution for a raw
@@ -142,6 +233,9 @@ def render(claim: Claim) -> str:
 
 def verify_claim(claim: Claim, a: Assessment) -> str | None:
     """Return None if the claim matches the model output, else the reason it does not."""
+    expected = EXPECTED_SECTION.get(claim.kind)
+    if expected and claim.section != expected:
+        return f"A {claim.kind} claim belongs in the {expected} section, not {claim.section}."
     if claim.kind == "probability" and claim.disease:
         actual = round(a.risks[claim.disease].probability * 100)
         return None if claim.percent == actual else f"Model estimate is {actual}%, not {claim.percent}%."
@@ -165,8 +259,7 @@ def verify_claim(claim: Claim, a: Assessment) -> str | None:
                         f"{mediator} raising cardiovascular disease risk.")
         return None
     if claim.kind == "advice":
-        text = claim.text or ""
-        return "Advice contains dosing or treatment-order language." if FORBIDDEN.search(text) else None
+        return advice_problem(claim.text or "", a)
     return "Claim is malformed."
 
 
@@ -174,8 +267,14 @@ def verify(claims: list[Claim], a: Assessment) -> tuple[list[Claim], VerifierRes
     """Keep only verified claims; report the rest as flagged."""
     kept: list[Claim] = []
     flagged: list[FlaggedClaim] = []
+    seen: set[str] = set()
     for claim in claims:
         reason = verify_claim(claim, a)
+        if reason is None:
+            key = claim.model_dump_json()
+            if key in seen:
+                reason = "Duplicate of an earlier claim."
+            seen.add(key)
         if reason is None:
             kept.append(claim)
         else:
@@ -207,11 +306,17 @@ def render_section(key: str, claims: list[Claim]) -> str:
 
 def build_note(a: Assessment, writer: NoteWriter | None = None) -> Note:
     """Write, verify, and assemble a note. Unverified claims never reach the text."""
-    claims = (writer or TemplateWriter()).write(a)
+    chosen = writer or TemplateWriter()
+    traced = getattr(chosen, "write_traced", None)
+    if callable(traced):
+        claims, source = traced(a)
+    else:
+        claims, source = chosen.write(a), "template"
     kept, result = verify(claims, a)
     sections: list[NoteSection] = []
     for key, title in SECTION_TITLES.items():
         body = render_section(key, [c for c in kept if c.section == key])
         if body:
             sections.append(NoteSection(title=title, body=body))
-    return Note(sections=sections, generated_at=datetime.now(timezone.utc), verifier=result, reviewed_by=None)
+    return Note(sections=sections, generated_at=datetime.now(timezone.utc), verifier=result, reviewed_by=None,
+                writer=source)

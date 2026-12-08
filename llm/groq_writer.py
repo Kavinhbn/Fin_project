@@ -11,53 +11,23 @@ from __future__ import annotations
 
 import json
 import logging
+from typing import Any
 
 from common.schemas import Assessment
 from llm.note import Claim, NoteWriter, TemplateWriter
+from llm.writer_common import SYSTEM_PROMPT, assessment_payload, parse_claims
 
 log = logging.getLogger("llm.groq_writer")
 
-SYSTEM_PROMPT = """You are a clinical documentation assistant. You will be given a patient's \
-modelled disease-risk data as JSON. Produce a JSON object {"claims": [...]} where each item \
-is one claim about that data, using ONLY these fields and ONLY these closed vocabularies - any \
-value outside them will be discarded:
-
-- section: one of "assessment", "catalysts", "cross_disease", "next_steps"
-- kind: one of "probability", "driver", "pathway", "advice"
-- disease: one of "diabetes", "hypertension", "cvd" (omit for advice claims)
-- feature: the exact feature name as given in the input data (driver claims only)
-- direction: "raises" or "lowers" (driver claims only)
-- pathway: one of "via_diabetes", "via_hypertension", "direct" (pathway claims only)
-- percent: the exact integer percent as given in the input data (probability/pathway claims only)
-- text: short clinical advice text, no dosing/prescribing language (advice claims only)
-
-Rules:
-- Restate the given risks, drivers and pathway shares exactly - do not invent numbers, features \
-or diseases not present in the input.
-- One probability claim per disease (kind="probability", section="assessment").
-- One driver claim per listed positive/negative driver (kind="driver", section="catalysts").
-- One pathway claim per listed pathway share (kind="pathway", section="cross_disease", disease="cvd").
-- 2-3 advice claims (kind="advice", section="next_steps") suggesting confirmatory tests or \
-lifestyle discussion - never a specific drug, dose, or treatment order.
-- Output strictly the JSON object, no prose."""
-
-
-def _assessment_payload(a: Assessment) -> dict:
-    return {
-        "risks": {d: {"probability_percent": round(a.risks[d].probability * 100)} for d in a.risks},
-        "drivers": {
-            d: {
-                "positive": [x.feature for x in a.explanation[d].positive],
-                "negative": [x.feature for x in a.explanation[d].negative],
-            }
-            for d in a.explanation
-        },
-        "cvd_pathway_percent": {
-            "via_diabetes": round(a.cvd_pathways.via_diabetes * 100),
-            "via_hypertension": round(a.cvd_pathways.via_hypertension * 100),
-            "direct": round(a.cvd_pathways.direct * 100),
-        },
-    }
+# Measured (reports/note_writer_eval.json, 78 successful calls, gpt-oss-120b): median 11.6s, p95
+# 30.6s, max 54.2s. The old 10s timeout would have silently fallen back to TemplateWriter on 68% of
+# real requests. 45s covers all but the single slowest call of that sample.
+DEFAULT_TIMEOUT_S = 45.0
+# The Groq SDK's own default is 2 retries. Each retry re-waits a full timeout, so with a timeout
+# this long the worst case before falling back would be ~3x. 0 keeps the worst case bounded at
+# one timeout; the TemplateWriter fallback is the designed recovery path, not a retry loop.
+DEFAULT_MAX_RETRIES = 0
+REASONING_EFFORTS = ("low", "medium", "high")
 
 
 class GroqNoteWriter:
@@ -69,38 +39,58 @@ class GroqNoteWriter:
         api_key: str,
         model: str = "openai/gpt-oss-120b",
         fallback: NoteWriter | None = None,
-        timeout: float = 10.0,
+        timeout: float = DEFAULT_TIMEOUT_S,
+        max_retries: int = DEFAULT_MAX_RETRIES,
+        reasoning_effort: str | None = None,
     ) -> None:
+        if reasoning_effort is not None and reasoning_effort not in REASONING_EFFORTS:
+            raise ValueError(f"reasoning_effort must be one of {REASONING_EFFORTS} or None")
         self._api_key = api_key
         self._model = model
         self._fallback = fallback or TemplateWriter()
         self._timeout = timeout
+        self._max_retries = max_retries
+        self._reasoning_effort = reasoning_effort
+
+    @property
+    def source_name(self) -> str:
+        return f"groq:{self._model}"
 
     def write(self, assessment: Assessment) -> list[Claim]:
+        return self.write_traced(assessment)[0]
+
+    def write_traced(self, assessment: Assessment) -> tuple[list[Claim], str]:
+        """Claims plus who actually wrote them: "groq:<model>", or "template-fallback" when Groq
+        failed. build_note() stores this on the Note so a silent fallback is visible to the reader."""
         try:
-            return self._write_via_groq(assessment)
+            claims, _ = self.write_with_diagnostics(assessment)
+            return claims, self.source_name
         except Exception:
             log.warning("Groq note generation failed, falling back to TemplateWriter", exc_info=True)
-            return self._fallback.write(assessment)
+            return self._fallback.write(assessment), "template-fallback"
 
-    def _write_via_groq(self, assessment: Assessment) -> list[Claim]:
+    def write_with_diagnostics(self, assessment: Assessment) -> tuple[list[Claim], int]:
+        """Like write(), but never falls back: raises on any failure (network, bad JSON, no valid
+        claims) and also reports how many model-emitted items failed Claim schema validation
+        and were dropped before verification. For measuring the LLM itself, where a silent
+        fallback to TemplateWriter would be counted as the LLM's own output."""
+        return self._write_via_groq(assessment)
+
+    def _write_via_groq(self, assessment: Assessment) -> tuple[list[Claim], int]:
         from groq import Groq  # imported lazily: only needed when a Groq key is configured
 
-        client = Groq(api_key=self._api_key, timeout=self._timeout)
+        client = Groq(api_key=self._api_key, timeout=self._timeout, max_retries=self._max_retries)
+        extra: dict[str, Any] = {}
+        if self._reasoning_effort:
+            # Only sent when configured: models without reasoning support reject the parameter.
+            extra["reasoning_effort"] = self._reasoning_effort
         response = client.chat.completions.create(
             model=self._model,
             response_format={"type": "json_object"},
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": json.dumps(_assessment_payload(assessment))},
+                {"role": "user", "content": json.dumps(assessment_payload(assessment))},
             ],
+            **extra,
         )
-        content = response.choices[0].message.content or "{}"
-        payload = json.loads(content)
-        claims: list[Claim] = []
-        for item in payload.get("claims", []):
-            try:
-                claims.append(Claim.model_validate(item))
-            except Exception:  # skip one malformed claim, don't drop the whole note
-                log.debug("Skipping malformed claim from Groq: %r", item, exc_info=True)
-        return claims or self._fallback.write(assessment)
+        return parse_claims(response.choices[0].message.content or "{}", "Groq")

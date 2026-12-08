@@ -120,6 +120,7 @@ function buildNote(a: Assessment): Note {
   return {
     generated_at: new Date().toISOString(),
     reviewed_by: null,
+    writer: 'mock',
     verifier: { checked: 9, passed: 9 - flagged.length, flagged },
     sections: [
       { title: 'Primary Clinical Assessment', body: `Estimated probabilities: diabetes ${pct('diabetes')}, hypertension ${pct('hypertension')}, cardiovascular disease ${pct('cvd')}. Findings are model estimates for physician review.` },

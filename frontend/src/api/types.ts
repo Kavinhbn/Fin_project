@@ -88,6 +88,8 @@ export interface Note {
   generated_at: string
   verifier: { checked: number; passed: number; flagged: FlaggedClaim[] }
   reviewed_by: string | null
+  /** 'template' | 'groq:<model>' | 'nvidia:<model>' | 'template-fallback' | 'mock' */
+  writer: string
 }
 
 export interface Assessment {

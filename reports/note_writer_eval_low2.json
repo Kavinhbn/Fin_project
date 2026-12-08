@@ -1,0 +1,3767 @@
+{
+  "complete": true,
+  "run_at": "2026-12-07T08:48:58.765276+00:00",
+  "seed": 20261111,
+  "model_version": "xgb-cascade-nhanes-v1",
+  "model_is_placeholder": false,
+  "groq_model": "openai/gpt-oss-120b",
+  "groq_config": {
+    "timeout_s": 45.0,
+    "max_retries": 0,
+    "reasoning_effort": "low"
+  },
+  "n_patients_per_mode": 20,
+  "modes": [
+    "strict"
+  ],
+  "template_writer": {
+    "writer": "TemplateWriter",
+    "n_patients": 20,
+    "writer_failures_excluded_from_stats": 0,
+    "successful_notes": 20,
+    "notes_with_at_least_one_flagged_claim": 0,
+    "total_claims_checked": 488,
+    "total_claims_passed": 488,
+    "total_claims_flagged": 0,
+    "schema_invalid_claims_dropped_before_verification": 0,
+    "claim_pass_rate": 1.0,
+    "latency_s": {
+      "mean": 0.001,
+      "p95": 0.015
+    },
+    "flag_reason_counts": {},
+    "completeness": {
+      "structured_claims_expected": 0,
+      "structured_claims_covered": 0,
+      "structured_coverage": null,
+      "notes_with_structured_omission": 0,
+      "omitted_claim_counts": {},
+      "extra_structured_claims_not_in_template": 0,
+      "duplicate_claims": 0,
+      "advice_claims_per_note": {}
+    }
+  },
+  "groq_writer": {
+    "writer": "GroqNoteWriter(openai/gpt-oss-120b)",
+    "n_patients": 20,
+    "writer_failures_excluded_from_stats": 0,
+    "successful_notes": 20,
+    "notes_with_at_least_one_flagged_claim": 0,
+    "total_claims_checked": 487,
+    "total_claims_passed": 487,
+    "total_claims_flagged": 0,
+    "schema_invalid_claims_dropped_before_verification": 0,
+    "claim_pass_rate": 1.0,
+    "latency_s": {
+      "mean": 2.725,
+      "p95": 4.312
+    },
+    "flag_reason_counts": {},
+    "completeness": {
+      "structured_claims_expected": 428,
+      "structured_claims_covered": 428,
+      "structured_coverage": 1.0,
+      "notes_with_structured_omission": 0,
+      "omitted_claim_counts": {},
+      "extra_structured_claims_not_in_template": 0,
+      "duplicate_claims": 0,
+      "advice_claims_per_note": {
+        "2": 1,
+        "3": 19
+      }
+    }
+  },
+  "per_patient": [
+    {
+      "id": "EVAL-strict-000",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 3.578,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 37
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 50
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 17
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Total cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Systolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Diastolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "LDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Fasting glucose",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Total cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Systolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Smoking",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 6
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 23
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 70
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider confirmatory testing to refine risk estimates for diabetes and hypertension."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss lifestyle modifications such as diet, physical activity, and smoking cessation to address identified risk drivers."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 2
+      }
+    },
+    {
+      "id": "EVAL-strict-001",
+      "mode": "strict",
+      "template": {
+        "checked": 20,
+        "passed": 20,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 20,
+        "passed": 20,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.093,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 37
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 69
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 23
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Smoking",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Sex",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Smoking",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 6
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 21
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 73
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss lifestyle modifications including diet, exercise, and smoking cessation."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Order fasting glucose and lipid panel to further evaluate metabolic risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Schedule blood pressure monitoring and consider ambulatory measurement."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-002",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.891,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 30
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 77
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 23
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "HDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Diastolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Systolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 6
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 28
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 67
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider ordering fasting glucose and lipid panel to clarify metabolic contributions."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss weight management, dietary sodium reduction, and regular physical activity to address modifiable risk factors."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Schedule blood pressure monitoring and assess family history for cardiovascular risk stratification."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-003",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.625,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 34
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 75
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 35
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "HDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Systolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Diastolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Fasting glucose",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Fasting glucose",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 5
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 29
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 66
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Order fasting lipid panel and HbA1c to refine risk assessment."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss weight management and dietary modifications to address BMI and cholesterol drivers."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Encourage regular blood pressure monitoring and physical activity to mitigate hypertension risk."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-004",
+      "mode": "strict",
+      "template": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.485,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 2
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 14
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 1
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Smoking",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Smoking",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Smoking",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 8
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 21
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 72
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider ordering fasting glucose or HbA1c to evaluate diabetes risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Recommend blood pressure monitoring and lifestyle counseling for hypertension prevention."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss smoking cessation and its impact on cardiovascular risk."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-005",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.391,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 18
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 46
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 7
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Systolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "HDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Systolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Smoking",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 8
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 27
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 65
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider fasting lipid panel and glucose testing to verify metabolic risk factors."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss dietary modification and regular physical activity to address blood pressure and triglyceride levels."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Arrange smoking cessation counseling if applicable and monitor blood pressure trends."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-006",
+      "mode": "strict",
+      "template": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 21,
+        "passed": 21,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.406,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 61
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 88
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 30
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Diastolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Total cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 5
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 27
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 68
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider fasting glucose or HbA1c testing to evaluate diabetes risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Obtain blood pressure measurements and lipid panel to clarify hypertension and CVD risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss weight management, diet, and physical activity to address modifiable risk factors."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-007",
+      "mode": "strict",
+      "template": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.609,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 14
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 57
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 7
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Sex",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HbA1c",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 10
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 31
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 59
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss lifestyle modifications including diet, exercise, and weight management."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider ordering fasting lipid panel and glucose testing to confirm risk factors."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Schedule follow\u2011up to review blood pressure monitoring and cardiovascular risk assessment."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-008",
+      "mode": "strict",
+      "template": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 25,
+        "passed": 25,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.281,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 23
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 64
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 13
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Systolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 9
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 31
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 60
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss lifestyle modifications including diet, exercise, and weight management to address multiple risk factors."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider ordering fasting lipid panel and HbA1c to clarify metabolic contributions to cardiovascular risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Schedule blood pressure monitoring to evaluate hypertension control and its impact on overall risk."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-009",
+      "mode": "strict",
+      "template": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.156,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 25
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 74
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 23
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Sex",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 6
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 24
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 71
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider fasting glucose testing to evaluate diabetes risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Measure blood pressure and discuss lifestyle modifications for hypertension."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Assess cardiovascular risk factors and counsel on diet and exercise."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-010",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.329,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 44
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 83
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 32
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Diastolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Systolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Smoking",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Systolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 6
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 35
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 59
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider fasting glucose and HbA1c testing to clarify diabetes risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss weight management and dietary modifications to address BMI\u2011related risks."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Encourage regular blood pressure monitoring and lifestyle changes to reduce cardiovascular risk."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-011",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 4.203,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 21
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 64
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 12
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Systolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Diastolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Diastolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Smoking",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 10
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 26
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 65
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss lifestyle modifications including diet, exercise, and weight management."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider ordering fasting lipid panel and HbA1c to confirm metabolic risk factors."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Schedule blood pressure monitoring and smoking cessation counseling if applicable."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-012",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.735,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 30
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 64
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 17
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "HDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Diastolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 7
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 20
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 74
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Schedule fasting lipid panel and glucose testing to verify metabolic risk factors."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss weight management, diet, and physical activity to address BMI-related risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider blood pressure monitoring and lifestyle counseling for hypertension risk."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-013",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 4.312,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 27
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 64
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 9
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "LDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Diastolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "LDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Diastolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 8
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 22
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 70
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider fasting glucose and HbA1c testing to clarify diabetes and cardiovascular risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss weight management and dietary modifications to address BMI-related risk factors."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Review blood pressure monitoring and lifestyle measures to mitigate hypertension risk."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-014",
+      "mode": "strict",
+      "template": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.406,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 54
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 83
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 23
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Sex",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 5
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 30
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 65
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss weight management and physical activity to address BMI-related risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Order fasting glucose and lipid panel to confirm metabolic risk profile."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Review family history and consider blood pressure monitoring frequency."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-015",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.64,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 10
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 20
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 2
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "HDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Systolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Diastolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Sex",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Diastolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 12
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 25
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 63
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss lifestyle modifications focusing on diet, physical activity, and weight management."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider ordering fasting lipid panel and glucose testing to confirm risk factors."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Arrange follow\u2011up to review test results and refine cardiovascular risk counseling."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-016",
+      "mode": "strict",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.578,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 34
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 36
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 10
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Systolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "HDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Total cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Systolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Smoking",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 9
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 35
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 56
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider ordering fasting lipid panel and HbA1c to confirm metabolic risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss lifestyle modifications including diet, exercise, and smoking cessation."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Schedule blood pressure monitoring and weight management counseling."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-017",
+      "mode": "strict",
+      "template": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 18,
+        "passed": 18,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.031,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 44
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 74
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 23
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Sex",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Sex",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Sex",
+            "direction": "raises"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 6
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 27
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 67
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider ordering fasting glucose and HbA1c to evaluate diabetes risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Recommend blood pressure monitoring and lifestyle counseling for hypertension."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss weight management and regular physical activity to mitigate cardiovascular risk."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-018",
+      "mode": "strict",
+      "template": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 27,
+        "passed": 27,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 2.688,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 20
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 83
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 23
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Systolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Diastolic BP",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "LDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 6
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 29
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 65
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider ordering fasting glucose and HbA1c to clarify metabolic risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss weight management, dietary sodium reduction, and regular aerobic activity to address multiple risk factors."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Schedule blood pressure monitoring and lipid panel to verify current driver assessments."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    },
+    {
+      "id": "EVAL-strict-019",
+      "mode": "strict",
+      "template": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0
+      },
+      "groq": {
+        "checked": 26,
+        "passed": 26,
+        "flagged": 0,
+        "schema_invalid_dropped": 0,
+        "latency_s": 3.062,
+        "flag_reasons": [],
+        "error": null,
+        "claims": [
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "diabetes",
+            "percent": 14
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "hypertension",
+            "percent": 46
+          },
+          {
+            "section": "assessment",
+            "kind": "probability",
+            "disease": "cvd",
+            "percent": 10
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Systolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "LDL cholesterol",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "diabetes",
+            "feature": "HDL cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "HbA1c",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Fasting glucose",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "hypertension",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Triglycerides",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Smoking",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Diastolic BP",
+            "direction": "raises"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Age",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "BMI",
+            "direction": "lowers"
+          },
+          {
+            "section": "catalysts",
+            "kind": "driver",
+            "disease": "cvd",
+            "feature": "Total cholesterol",
+            "direction": "lowers"
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_diabetes",
+            "percent": 12
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "via_hypertension",
+            "percent": 30
+          },
+          {
+            "section": "cross_disease",
+            "kind": "pathway",
+            "disease": "cvd",
+            "pathway": "direct",
+            "percent": 57
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Consider ordering fasting lipid panel and HbA1c to clarify metabolic risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Discuss smoking cessation and dietary modifications to reduce cardiovascular risk."
+          },
+          {
+            "section": "next_steps",
+            "kind": "advice",
+            "text": "Schedule blood pressure monitoring and weight management counseling."
+          }
+        ],
+        "omitted_structured": [],
+        "extra_structured": [],
+        "advice_claims": 3
+      }
+    }
+  ]
+}

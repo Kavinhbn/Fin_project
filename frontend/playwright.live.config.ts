@@ -17,7 +17,7 @@ export default defineConfig({
       url: 'http://localhost:8010/health',
       reuseExistingServer: false,
       timeout: 60_000,
-      env: { AUTH_MODE: 'dev', DEV_ROLE: 'clinician', CORS_ORIGINS: 'http://localhost:5194', RATE_LIMIT_PER_MIN: '600' },
+      env: { AUTH_MODE: 'dev', DEV_ROLE: 'clinician', CORS_ORIGINS: 'http://localhost:5194', RATE_LIMIT_PER_MIN: '600', DATABASE_URL: '', GROQ_API_KEY: '' },
     },
     {
       command: 'npm run dev -- --port 5194 --strictPort',

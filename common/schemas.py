@@ -107,6 +107,9 @@ class Note(BaseModel):
     generated_at: datetime
     verifier: VerifierResult
     reviewed_by: str | None = None
+    # Who produced the claims: "template", "groq:<model>", "nvidia:<model>", or "template-fallback" when the LLM
+    # was configured but failed. Defaults keep notes stored before this field existed readable.
+    writer: str = "template"
 
 
 class Assessment(BaseModel):
