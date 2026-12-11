@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import uuid
 from collections.abc import Awaitable, Callable
+from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,6 +25,7 @@ from api.ratelimit import RateLimiter
 from api.settings import Settings
 from api.store import InMemoryRepository, Repository
 from api.users_store import PostgresUsersRepository, UsersRepository
+from api.version import build_info, load_release
 from api.writers import build_note_writer
 from common.config import DISCLAIMER
 from common.schemas import (
@@ -78,7 +80,9 @@ def create_app(
     risk_model: RiskModel = model or TrainedRiskModel.load() or PlaceholderModel()
     limiter = RateLimiter(cfg.rate_limit_per_min)
 
-    app = FastAPI(title="Triad API", version="0.1.0", docs_url="/docs" if cfg.auth_mode == "dev" else None, redoc_url=None)
+    release = load_release()
+    app = FastAPI(title="Triad API", version=release["version"],
+                  docs_url="/docs" if cfg.auth_mode == "dev" else None, redoc_url=None)
     app.add_middleware(CORSMiddleware, allow_origins=list(cfg.cors_origins), allow_credentials=True,
                        allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-Dev-Role"])
 
@@ -118,6 +122,12 @@ def create_app(
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/version")
+    def version() -> dict[str, Any]:
+        """Public (no auth), like /health: the release from version.json, the deployed git commit,
+        and whether the trained model loaded or the placeholder is serving."""
+        return build_info(risk_model.version, risk_model.is_placeholder, release=release)
 
     @app.get("/auth/config")
     def auth_config() -> dict[str, str]:

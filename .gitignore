@@ -10,7 +10,8 @@ __pycache__/
 *.tfstate.*
 .terraform/
 data/
-models/artifacts/
+# models/artifacts/ is deliberately NOT ignored: the two bundles (~6.5 MB) are what the deployed API
+# loads. Without them Render would silently serve the placeholder model. Raw NHANES data stays ignored.
 *.xpt
 *.parquet
 reports/*.log

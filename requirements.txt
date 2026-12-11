@@ -1,13 +1,17 @@
-numpy>=1.26
-pandas>=2.1
-scikit-learn>=1.4
-xgboost>=2.0
-lightgbm>=4.3
+# Pinned (==) because models/artifacts/*/bundle.joblib is a pickle of these libraries' objects, and
+# shap computes the explanations at request time: a different version can fail to unpickle or
+# change the numbers. These are the versions the committed bundles were built and tested with.
+# After a retrain on new versions, re-run `models.package`, commit the bundles and update these.
+numpy==2.4.6
+pandas==3.0.6
+scikit-learn==1.9.1
+xgboost==3.2.0
+lightgbm==4.7.0
+catboost==1.2.10
+shap==0.51.0
 imbalanced-learn>=0.12
 Boruta>=0.4.3
-catboost>=1.2
 optuna>=3.6
-shap>=0.45
 networkx>=3.2
 pydantic>=2.6
 fastapi>=0.110

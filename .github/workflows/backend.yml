@@ -23,9 +23,9 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: mypy api common llm models data_preprocessing explainability knowledge_graph
-      # models.artifacts (trained cascade) isn't checked in — tests that need it are skipped
-      # automatically (see tests/test_trained_model.py's pytestmark); everything else runs
-      # against the real NHANES-schema code paths with synthetic data.
+      # models/artifacts (the trained cascade, ~6.5 MB) IS checked in because the deployed API loads
+      # it, so tests/test_trained_model.py runs here too: this is the Linux check that the committed
+      # bundle unpickles under the versions pinned in requirements.txt (the same ones Render builds).
       - run: pytest -q
       - run: bandit -q -r api common llm models data_preprocessing explainability knowledge_graph
       - run: pip-audit -r requirements.txt --skip-editable || true # advisory: pin/patch on failure, don't block merges yet
