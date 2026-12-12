@@ -15,4 +15,5 @@ data/
 *.xpt
 *.parquet
 reports/*.log
+reports/explanation_stability_cache*/
 .claude/
