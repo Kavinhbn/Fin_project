@@ -29,7 +29,7 @@ Slide 1 (title) excluded — already prepared separately. All content below is f
 ---
 
 ## Slide 5: Literature Survey
-*(2025–2026 only. Sourced from earlier web research this session — confirm DOIs before submission.)*
+*(2025–2026 only. DOIs checked against Crossref on 2026-12-12; see the note under the reference list.)*
 
 | Author & Year | Method | Key Finding | Limitation |
 |---|---|---|---|
@@ -149,13 +149,13 @@ Patient checkup data → Data cleaning & feature selection
 ## Slide 18: References
 Use the Slide 5 table in IEEE format, with DOIs. Confirm each reference before submission.
 
-1. Vershinina, O. et al. (2025). Explainable AI model predicting mortality risk in type 2 diabetes. *Frontiers in Endocrinology*. DOI: 10.3389/fendo.2025.1689312. https://doi.org/10.3389/fendo.2025.1689312
+1. Vershinina, O. et al. (2025). Explainable artificial intelligence model predicting the risk of all-cause mortality in patients with type 2 diabetes mellitus. *Frontiers in Endocrinology*. DOI: 10.3389/fendo.2025.1689312. https://doi.org/10.3389/fendo.2025.1689312
 2. Ji, Y., Shang, H., Yi, J., Zang, W., & Cao, W. (2025). Machine learning-based models to predict type 2 diabetes combined with coronary heart disease and feature analysis based on interpretable SHAP. *Acta Diabetologica*. DOI: 10.1007/s00592-025-02496-1. https://link.springer.com/article/10.1007/s00592-025-02496-1
 3. Kim, H., Khomidov, M., & Lee, J.-H. (2025). XGBoost and SHAP-based analysis of risk factors for hypertension classification in Korean postmenopausal women. *Bioengineering*. DOI: 10.3390/bioengineering12060659. https://pmc.ncbi.nlm.nih.gov/articles/PMC12189996/
 4. Lang Zeng, Yangchun Li, Fenglin Wu, Shikang Li, Chenshi Rao, Yao Zhang, Yonghong Zhang, Xuefeng Ding, Houxiang Hu, & Rongchuan Yue (2026). Establishment and validation of a machine learning-based predictive model for in-hospital mortality risk in acute myocardial infarction patients complicated with diabetes mellitus. *Frontiers in Cardiovascular Medicine*. DOI: 10.3389/fcvm.2026.1833723. https://www.frontiersin.org/journals/cardiovascular-medicine/articles/10.3389/fcvm.2026.1833723/full
 5. Zamani et al. (2026). A stacked ensemble multi-label model for predicting co-occurring microvascular and macrovascular complications in type 2 diabetes. *Chronic Diseases and Translational Medicine*. DOI: 10.1002/cdt3.70042. https://doi.org/10.1002/cdt3.70042
 
-*(All DOIs/links to be verified before final submission — not independently re-checked in this document.)*
+*(Checked 2026-12-12: all five DOIs resolve on Crossref, and the authors, year and journal match the registry record. Reference 1's title was shortened here and has been corrected to the registered title. Re-check the volume/page details against the journal pages when you format the final reference list.)*
 
 ---
 
