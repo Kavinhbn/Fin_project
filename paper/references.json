@@ -1,0 +1,829 @@
+[
+ {
+  "key": "liu2024ehr",
+  "kind": "article",
+  "year": 2024,
+  "title": "Machine learning based prediction models for cardiovascular disease risk using electronic health records data: systematic review and meta-analysis",
+  "doi": "10.1093/ehjdh/ztae080",
+  "authors": [
+   {
+    "family": "Liu",
+    "given": "Tianyi"
+   },
+   {
+    "family": "Krentz",
+    "given": "Andrew"
+   },
+   {
+    "family": "Lu",
+    "given": "Lei"
+   },
+   {
+    "family": "Curcin",
+    "given": "Vasa"
+   }
+  ],
+  "venue": "European Heart Journal - Digital Health",
+  "volume": "6",
+  "issue": "1",
+  "pages": "7-22",
+  "publisher": ""
+ },
+ {
+  "key": "paula2022multimorbidity",
+  "kind": "article",
+  "year": 2022,
+  "title": "Comparing machine learning algorithms for multimorbidity prediction: An example from the Elsa-Brasil study",
+  "doi": "10.1371/journal.pone.0275619",
+  "authors": [
+   {
+    "family": "Polessa Paula",
+    "given": "Daniela"
+   },
+   {
+    "family": "Barbosa Aguiar",
+    "given": "Odaleia"
+   },
+   {
+    "family": "Pruner Marques",
+    "given": "Larissa"
+   },
+   {
+    "family": "Bensenor",
+    "given": "Isabela"
+   },
+   {
+    "family": "Suemoto",
+    "given": "Claudia Kimie"
+   },
+   {
+    "family": "Mendes da Fonseca",
+    "given": "Maria de Jesus"
+   },
+   {
+    "family": "Griep",
+    "given": "Rosane Härter"
+   }
+  ],
+  "venue": "PLOS ONE",
+  "volume": "17",
+  "issue": "10",
+  "pages": "e0275619",
+  "publisher": ""
+ },
+ {
+  "key": "tsai2025multitask",
+  "kind": "article",
+  "year": 2025,
+  "title": "Multitask learning multimodal network for chronic disease prediction",
+  "doi": "10.1038/s41598-025-99554-z",
+  "authors": [
+   {
+    "family": "Tsai",
+    "given": "Hsinhan"
+   },
+   {
+    "family": "Yang",
+    "given": "Ta-Wei"
+   },
+   {
+    "family": "Wu",
+    "given": "Tien-Yi"
+   },
+   {
+    "family": "Tu",
+    "given": "Ya-Chi"
+   },
+   {
+    "family": "Chen",
+    "given": "Cheng-Lung"
+   },
+   {
+    "family": "Chou",
+    "given": "Cheng-Fu"
+   }
+  ],
+  "venue": "Scientific Reports",
+  "volume": "15",
+  "issue": "1",
+  "pages": "15468",
+  "publisher": ""
+ },
+ {
+  "key": "islam2023hypertension",
+  "kind": "article",
+  "year": 2023,
+  "title": "Predicting the risk of hypertension using machine learning algorithms: A cross sectional study in Ethiopia",
+  "doi": "10.1371/journal.pone.0289613",
+  "authors": [
+   {
+    "family": "Islam",
+    "given": "Md. Merajul"
+   },
+   {
+    "family": "Alam",
+    "given": "Md. Jahangir"
+   },
+   {
+    "family": "Maniruzzaman",
+    "given": "Md"
+   },
+   {
+    "family": "Ahmed",
+    "given": "N. A. M. Faisal"
+   },
+   {
+    "family": "Ali",
+    "given": "Md Sujan"
+   },
+   {
+    "family": "Rahman",
+    "given": "Md. Jahanur"
+   },
+   {
+    "family": "Roy",
+    "given": "Dulal Chandra"
+   }
+  ],
+  "venue": "PLOS ONE",
+  "volume": "18",
+  "issue": "8",
+  "pages": "e0289613",
+  "publisher": ""
+ },
+ {
+  "key": "gong2025ses",
+  "kind": "article",
+  "year": 2025,
+  "title": "Socioeconomic status and lifestyle as factors of multimorbidity among older adults in China: results from the China Health and Retirement Longitudinal Survey",
+  "doi": "10.3389/fpubh.2025.1586091",
+  "authors": [
+   {
+    "family": "Gong",
+    "given": "Wei"
+   },
+   {
+    "family": "Hu",
+    "given": "Xiaoxiao"
+   },
+   {
+    "family": "Cui",
+    "given": "Huimin"
+   },
+   {
+    "family": "Zhao",
+    "given": "Yuxin"
+   },
+   {
+    "family": "Lin",
+    "given": "Hong"
+   },
+   {
+    "family": "Sun",
+    "given": "Peng"
+   },
+   {
+    "family": "Yang",
+    "given": "Jianjun"
+   }
+  ],
+  "venue": "Frontiers in Public Health",
+  "volume": "13",
+  "issue": "",
+  "pages": "1586091",
+  "publisher": ""
+ },
+ {
+  "key": "papangelou2025conformal",
+  "kind": "article",
+  "year": 2025,
+  "title": "Reliable machine learning models in genomic medicine using conformal prediction",
+  "doi": "10.3389/fbinf.2025.1507448",
+  "authors": [
+   {
+    "family": "Papangelou",
+    "given": "Christina"
+   },
+   {
+    "family": "Kyriakidis",
+    "given": "Konstantinos"
+   },
+   {
+    "family": "Natsiavas",
+    "given": "Pantelis"
+   },
+   {
+    "family": "Chouvarda",
+    "given": "Ioanna"
+   },
+   {
+    "family": "Malousi",
+    "given": "Andigoni"
+   }
+  ],
+  "venue": "Frontiers in Bioinformatics",
+  "volume": "5",
+  "issue": "",
+  "pages": "1507448",
+  "publisher": ""
+ },
+ {
+  "key": "kodji2026prs",
+  "kind": "article",
+  "year": 2026,
+  "title": "Improving the reliability of polygenic risk score-based prediction for cardiovascular and renal complications across ancestries in type 2 diabetes using Mondrian Cross-Conformal Prediction",
+  "doi": "10.1371/journal.pcbi.1014670",
+  "authors": [
+   {
+    "family": "Kodji",
+    "given": "Edoh"
+   },
+   {
+    "family": "Attaoua",
+    "given": "Redha"
+   },
+   {
+    "family": "Haloui",
+    "given": "Mounsif"
+   },
+   {
+    "family": "Hishmih",
+    "given": "Camil"
+   },
+   {
+    "family": "Seitz",
+    "given": "Mirjam"
+   },
+   {
+    "family": "Woodward",
+    "given": "Mark"
+   },
+   {
+    "family": "Hussin",
+    "given": "Julie G."
+   },
+   {
+    "family": "Hamet",
+    "given": "Pavel"
+   },
+   {
+    "family": "Tremblay",
+    "given": "Johanne"
+   }
+  ],
+  "venue": "PLOS Computational Biology",
+  "volume": "22",
+  "issue": "8",
+  "pages": "e1014670",
+  "publisher": ""
+ },
+ {
+  "key": "shah2025hybrid",
+  "kind": "article",
+  "year": 2025,
+  "title": "Predicting cardiovascular risk with hybrid ensemble learning and explainable AI",
+  "doi": "10.1038/s41598-025-01650-7",
+  "authors": [
+   {
+    "family": "Shah",
+    "given": "Pooja"
+   },
+   {
+    "family": "Shukla",
+    "given": "Madhu"
+   },
+   {
+    "family": "Dholakia",
+    "given": "Neel H."
+   },
+   {
+    "family": "Gupta",
+    "given": "Himanshu"
+   }
+  ],
+  "venue": "Scientific Reports",
+  "volume": "15",
+  "issue": "1",
+  "pages": "17927",
+  "publisher": ""
+ },
+ {
+  "key": "asgari2025hallucination",
+  "kind": "article",
+  "year": 2025,
+  "title": "A framework to assess clinical safety and hallucination rates of LLMs for medical text summarisation",
+  "doi": "10.1038/s41746-025-01670-7",
+  "authors": [
+   {
+    "family": "Asgari",
+    "given": "Elham"
+   },
+   {
+    "family": "Montaña-Brown",
+    "given": "Nina"
+   },
+   {
+    "family": "Dubois",
+    "given": "Magda"
+   },
+   {
+    "family": "Khalil",
+    "given": "Saleh"
+   },
+   {
+    "family": "Balloch",
+    "given": "Jasmine"
+   },
+   {
+    "family": "Yeung",
+    "given": "Joshua Au"
+   },
+   {
+    "family": "Pimenta",
+    "given": "Dominic"
+   }
+  ],
+  "venue": "npj Digital Medicine",
+  "volume": "8",
+  "issue": "1",
+  "pages": "274",
+  "publisher": ""
+ },
+ {
+  "key": "grolleau2026summaries",
+  "kind": "article",
+  "year": 2026,
+  "title": "Physician-Reported Safety Outcomes of AI-Generated Hospital Course Summaries",
+  "doi": "10.1001/jamanetworkopen.2026.16556",
+  "authors": [
+   {
+    "family": "Grolleau",
+    "given": "François"
+   },
+   {
+    "family": "Liang",
+    "given": "April S."
+   },
+   {
+    "family": "Keyes",
+    "given": "Timothy"
+   },
+   {
+    "family": "Ma",
+    "given": "Stephen P."
+   },
+   {
+    "family": "Lew",
+    "given": "Thomas"
+   },
+   {
+    "family": "Huynh",
+    "given": "Tridu R."
+   },
+   {
+    "family": "Steele",
+    "given": "Natasha"
+   },
+   {
+    "family": "Chung",
+    "given": "Philip"
+   },
+   {
+    "family": "Qin",
+    "given": "Paige"
+   },
+   {
+    "family": "Chandra",
+    "given": "Gowri"
+   },
+   {
+    "family": "Wang",
+    "given": "Stephanie F."
+   },
+   {
+    "family": "Mullen",
+    "given": "Evan"
+   },
+   {
+    "family": "Carpenter",
+    "given": "Lauren"
+   },
+   {
+    "family": "Hoppenfeld",
+    "given": "Mita"
+   },
+   {
+    "family": "Morrin",
+    "given": "Matthew"
+   },
+   {
+    "family": "Kyerematen",
+    "given": "Baffour A."
+   },
+   {
+    "family": "Ambers",
+    "given": "Nerissa"
+   },
+   {
+    "family": "Kotecha",
+    "given": "Nikesh"
+   },
+   {
+    "family": "Alsentzer",
+    "given": "Emily"
+   },
+   {
+    "family": "Hom",
+    "given": "Jason"
+   },
+   {
+    "family": "Shah",
+    "given": "Nigam H."
+   },
+   {
+    "family": "Schulman",
+    "given": "Kevin"
+   },
+   {
+    "family": "Chen",
+    "given": "Jonathan H."
+   }
+  ],
+  "venue": "JAMA Network Open",
+  "volume": "9",
+  "issue": "5",
+  "pages": "e2616556",
+  "publisher": ""
+ },
+ {
+  "key": "chen2016xgboost",
+  "kind": "inproceedings",
+  "year": 2016,
+  "title": "XGBoost: A Scalable Tree Boosting System",
+  "doi": "10.1145/2939672.2939785",
+  "authors": [
+   {
+    "family": "Chen",
+    "given": "Tianqi"
+   },
+   {
+    "family": "Guestrin",
+    "given": "Carlos"
+   }
+  ],
+  "venue": "Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining",
+  "volume": "",
+  "issue": "",
+  "pages": "785-794",
+  "publisher": ""
+ },
+ {
+  "key": "angelopoulos2023conformal",
+  "kind": "article",
+  "year": 2023,
+  "title": "Conformal Prediction: A Gentle Introduction",
+  "doi": "10.1561/2200000101",
+  "authors": [
+   {
+    "family": "Angelopoulos",
+    "given": "Anastasios N."
+   },
+   {
+    "family": "Bates",
+    "given": "Stephen"
+   }
+  ],
+  "venue": "Foundations and Trends® in Machine Learning",
+  "volume": "16",
+  "issue": "4",
+  "pages": "494-591",
+  "publisher": ""
+ },
+ {
+  "key": "vovk2005book",
+  "kind": "book",
+  "year": 2005,
+  "title": "Algorithmic Learning in a Random World",
+  "doi": "10.1007/b106715",
+  "authors": [
+   {
+    "family": "Vovk",
+    "given": "Vladimir"
+   },
+   {
+    "family": "Gammerman",
+    "given": "Alex"
+   },
+   {
+    "family": "Shafer",
+    "given": "Glenn"
+   }
+  ],
+  "venue": "",
+  "volume": "",
+  "issue": "",
+  "pages": "",
+  "publisher": "Springer-Verlag"
+ },
+ {
+  "key": "vovk2015cross",
+  "kind": "article",
+  "year": 2015,
+  "title": "Cross-conformal predictors",
+  "doi": "10.1007/s10472-013-9368-4",
+  "authors": [
+   {
+    "family": "Vovk",
+    "given": "Vladimir"
+   }
+  ],
+  "venue": "Annals of Mathematics and Artificial Intelligence",
+  "volume": "74",
+  "issue": "1-2",
+  "pages": "9-28",
+  "publisher": ""
+ },
+ {
+  "key": "zadrozny2002isotonic",
+  "kind": "inproceedings",
+  "year": 2002,
+  "title": "Transforming classifier scores into accurate multiclass probability estimates",
+  "doi": "10.1145/775047.775151",
+  "authors": [
+   {
+    "family": "Zadrozny",
+    "given": "Bianca"
+   },
+   {
+    "family": "Elkan",
+    "given": "Charles"
+   }
+  ],
+  "venue": "Proceedings of the eighth ACM SIGKDD international conference on Knowledge discovery and data mining",
+  "volume": "",
+  "issue": "",
+  "pages": "694-699",
+  "publisher": ""
+ },
+ {
+  "key": "akiba2019optuna",
+  "kind": "inproceedings",
+  "year": 2019,
+  "title": "Optuna: A Next-generation Hyperparameter Optimization Framework",
+  "doi": "10.1145/3292500.3330701",
+  "authors": [
+   {
+    "family": "Akiba",
+    "given": "Takuya"
+   },
+   {
+    "family": "Sano",
+    "given": "Shotaro"
+   },
+   {
+    "family": "Yanase",
+    "given": "Toshihiko"
+   },
+   {
+    "family": "Ohta",
+    "given": "Takeru"
+   },
+   {
+    "family": "Koyama",
+    "given": "Masanori"
+   }
+  ],
+  "venue": "Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining",
+  "volume": "",
+  "issue": "",
+  "pages": "2623-2631",
+  "publisher": ""
+ },
+ {
+  "key": "kursa2010boruta",
+  "kind": "article",
+  "year": 2010,
+  "title": "Feature Selection with the Boruta Package",
+  "doi": "10.18637/jss.v036.i11",
+  "authors": [
+   {
+    "family": "Kursa",
+    "given": "Miron B."
+   },
+   {
+    "family": "Rudnicki",
+    "given": "Witold R."
+   }
+  ],
+  "venue": "Journal of Statistical Software",
+  "volume": "36",
+  "issue": "11",
+  "pages": "",
+  "publisher": ""
+ },
+ {
+  "key": "chawla2002smote",
+  "kind": "article",
+  "year": 2002,
+  "title": "SMOTE: Synthetic Minority Over-sampling Technique",
+  "doi": "10.1613/jair.953",
+  "authors": [
+   {
+    "family": "Chawla",
+    "given": "N. V."
+   },
+   {
+    "family": "Bowyer",
+    "given": "K. W."
+   },
+   {
+    "family": "Hall",
+    "given": "L. O."
+   },
+   {
+    "family": "Kegelmeyer",
+    "given": "W. P."
+   }
+  ],
+  "venue": "Journal of Artificial Intelligence Research",
+  "volume": "16",
+  "issue": "",
+  "pages": "321-357",
+  "publisher": ""
+ },
+ {
+  "key": "lundberg2020trees",
+  "kind": "article",
+  "year": 2020,
+  "title": "From local explanations to global understanding with explainable AI for trees",
+  "doi": "10.1038/s42256-019-0138-9",
+  "authors": [
+   {
+    "family": "Lundberg",
+    "given": "Scott M."
+   },
+   {
+    "family": "Erion",
+    "given": "Gabriel"
+   },
+   {
+    "family": "Chen",
+    "given": "Hugh"
+   },
+   {
+    "family": "DeGrave",
+    "given": "Alex"
+   },
+   {
+    "family": "Prutkin",
+    "given": "Jordan M."
+   },
+   {
+    "family": "Nair",
+    "given": "Bala"
+   },
+   {
+    "family": "Katz",
+    "given": "Ronit"
+   },
+   {
+    "family": "Himmelfarb",
+    "given": "Jonathan"
+   },
+   {
+    "family": "Bansal",
+    "given": "Nisha"
+   },
+   {
+    "family": "Lee",
+    "given": "Su-In"
+   }
+  ],
+  "venue": "Nature Machine Intelligence",
+  "volume": "2",
+  "issue": "1",
+  "pages": "56-67",
+  "publisher": ""
+ },
+ {
+  "key": "lundberg2017shap",
+  "kind": "inproceedings",
+  "year": 2017,
+  "title": "A Unified Approach to Interpreting Model Predictions",
+  "authors": [
+   {
+    "family": "Lundberg",
+    "given": "Scott M."
+   },
+   {
+    "family": "Lee",
+    "given": "Su-In"
+   }
+  ],
+  "venue": "Advances in Neural Information Processing Systems 30 (NeurIPS)"
+ },
+ {
+  "key": "ke2017lightgbm",
+  "kind": "inproceedings",
+  "year": 2017,
+  "title": "LightGBM: A Highly Efficient Gradient Boosting Decision Tree",
+  "authors": [
+   {
+    "family": "Ke",
+    "given": "Guolin"
+   },
+   {
+    "family": "Meng",
+    "given": "Qi"
+   },
+   {
+    "family": "Finley",
+    "given": "Thomas"
+   },
+   {
+    "family": "Wang",
+    "given": "Taifeng"
+   },
+   {
+    "family": "Chen",
+    "given": "Wei"
+   },
+   {
+    "family": "Ma",
+    "given": "Weidong"
+   },
+   {
+    "family": "Ye",
+    "given": "Qiwei"
+   },
+   {
+    "family": "Liu",
+    "given": "Tie-Yan"
+   }
+  ],
+  "venue": "Advances in Neural Information Processing Systems 30 (NeurIPS)"
+ },
+ {
+  "key": "prokhorenkova2018catboost",
+  "kind": "inproceedings",
+  "year": 2018,
+  "title": "CatBoost: Unbiased Boosting with Categorical Features",
+  "authors": [
+   {
+    "family": "Prokhorenkova",
+    "given": "Liudmila"
+   },
+   {
+    "family": "Gusev",
+    "given": "Gleb"
+   },
+   {
+    "family": "Vorobev",
+    "given": "Aleksandr"
+   },
+   {
+    "family": "Dorogush",
+    "given": "Anna Veronika"
+   },
+   {
+    "family": "Gulin",
+    "given": "Andrey"
+   }
+  ],
+  "venue": "Advances in Neural Information Processing Systems 31 (NeurIPS)"
+ },
+ {
+  "key": "singal2024axiomatic",
+  "kind": "article",
+  "year": 2024,
+  "title": "Axiomatic Effect Propagation in Structural Causal Models",
+  "authors": [
+   {
+    "family": "Singal",
+    "given": "Raghav"
+   },
+   {
+    "family": "Michailidis",
+    "given": "George"
+   }
+  ],
+  "venue": "Journal of Machine Learning Research",
+  "volume": "25",
+  "issue": "52",
+  "pages": "1-71"
+ },
+ {
+  "key": "nhanes",
+  "kind": "web",
+  "year": null,
+  "title": "National Health and Nutrition Examination Survey (NHANES)",
+  "authors": [
+   {
+    "family": "National Center for Health Statistics",
+    "given": ""
+   }
+  ],
+  "venue": "Centers for Disease Control and Prevention",
+  "url": "https://www.cdc.gov/nchs/nhanes/"
+ }
+]

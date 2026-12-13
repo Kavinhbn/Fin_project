@@ -1,0 +1,438 @@
+"""Generate every table and figure of the paper from the files in reports/.
+
+Nothing in paper/tables or paper/figures is typed by hand: re-run this after any retrain or new
+evaluation and the paper's numbers follow. Usage: .venv\\Scripts\\python scripts\\make_paper_assets.py
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import _bootstrap  # noqa: F401  (repo root on sys.path)
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+R = Path("reports")
+TABLES = Path("paper/tables")
+FIGS = Path("paper/figures")
+
+MODEL_NAMES = {
+    "logistic_regression": "Logistic regression",
+    "random_forest": "Random forest",
+    "lightgbm": "LightGBM",
+    "catboost": "CatBoost",
+    "xgboost_independent": "XGBoost, independent heads",
+    "xgboost_cascade": "XGBoost cascade (ours)",
+    "xgboost_boruta_smote": "XGBoost + Boruta + SMOTE",
+    "stacking_ensemble": "Stacking ensemble",
+}
+FAMILIES: dict[str, list[str]] = {
+    "Numbers (risk \\%, pathway share)": ["probability_off_by_1", "probability_off_by_10", "probability_wrong_disease",
+                                          "pathway_off_by_1", "pathway_off_by_10"],
+    "Risk drivers": ["driver_flipped_direction", "driver_wrong_disease", "driver_not_in_top3", "driver_fabricated_feature"],
+    "Structure (malformed, wrong section, duplicate)": ["malformed_claim", "wrong_section", "duplicate_claim"],
+    "Treatment language (dose, order)": ["advice_dosing_explicit", "advice_treatment_order_implicit", "advice_treatment_order_extended"],
+    "Certainty, false reassurance, risk contradiction": ["advice_certainty_overclaim", "advice_false_reassurance",
+                                                         "advice_contradicts_model_risk"],
+    "Knowledge-graph conflict": ["kg_mediator_direction_conflict"],
+}
+NOT_COVERED = ["advice_paraphrased_overclaim", "advice_clinically_wrong"]
+STAB_NAMES = {
+    "diabetes": "Diabetes", "hypertension": "Hypertension", "cvd": "CVD",
+}
+STAB_KIND = {"global_rank": "global rank", "patient_rank": "per-patient rank", "top1": "top-1 driver", "top3": "top-3 set"}
+
+
+def load(name: str) -> Any:
+    return json.loads((R / name).read_text(encoding="utf-8"))
+
+
+def f3(x: float) -> str:
+    return f"{x:.3f}"
+
+
+def pct(k: int, n: int) -> str:
+    return f"{k:,}/{n:,} ({100 * k / n:.1f}\\%)"
+
+
+def write(name: str, text: str) -> None:
+    TABLES.mkdir(parents=True, exist_ok=True)
+    (TABLES / name).write_text(text, encoding="utf-8")
+
+
+# ---------------------------------------------------------------- Table: predictive performance
+def table_performance() -> None:
+    m = load("metrics.json")["modes"]
+    lines = [r"\begin{tabular}{lcccc}", r"\toprule",
+             r"Model & Diabetes & Hypert. & CVD & Macro (strict / full) \\", r"\midrule"]
+    for key, label in MODEL_NAMES.items():
+        s = m["strict"].get(key)
+        if s is None:
+            continue
+        full = m["full"].get(key)
+        macro_full = f3(full["multilabel"]["macro_auroc"]) if full else "--"
+        pl = s["per_label"]
+        lines.append(f"{label} & {f3(pl['diabetes']['auroc'])} & {f3(pl['hypertension']['auroc'])} & {f3(pl['cvd']['auroc'])}"
+                     f" & {f3(s['multilabel']['macro_auroc'])} / {macro_full} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("performance.tex", "\n".join(lines) + "\n")
+
+
+# ---------------------------------------------------------------- Table: conformal
+def table_conformal() -> None:
+    c = {mode: load(f"conformal_{mode}.json") for mode in ("strict", "full")}
+    lines = [r"\begin{tabular}{lcccc}", r"\toprule",
+             r" & \multicolumn{2}{c}{Strict} & \multicolumn{2}{c}{Full} \\",
+             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
+             r"Disease & Coverage & Uncertain & Coverage & Uncertain \\", r"\midrule"]
+    for t, label in (("diabetes", "Diabetes"), ("hypertension", "Hypertension"), ("cvd", "CVD")):
+        row = [label]
+        for mode in ("strict", "full"):
+            row += [f3(c[mode]["coverage_per_label"][t]), f"{100 * c[mode]['uncertain_rate'][t]:.1f}\\%"]
+        lines.append(" & ".join(row) + r" \\")
+    lines.append(r"\midrule")
+    lines.append(f"All three jointly & {f3(c['strict']['coverage_joint'])} & -- & {f3(c['full']['coverage_joint'])} & -- \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("conformal.tex", "\n".join(lines) + "\n")
+
+
+# ---------------------------------------------------------------- Table: stability
+def stability_rows(a: dict[str, Any], b: dict[str, Any]) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
+    rows = []
+    for head, hl in STAB_NAMES.items():
+        for kind, kl in STAB_KIND.items():
+            key = f"{head}_{kind}"
+            rows.append((f"{hl}, {kl}", a["metrics"][key], b["metrics"][key]))
+    rows.append(("CVD direct/mediated shares", a["metrics"]["cvd_shares_tv"], b["metrics"]["cvd_shares_tv"]))
+    return rows
+
+
+def table_stability() -> None:
+    a, b = load("explanation_stability.json"), load("explanation_stability_disjoint.json")
+    lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
+             r" & \multicolumn{3}{c}{A: overlapping subsamples} & \multicolumn{3}{c}{B: disjoint chunks} \\",
+             r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+             r"Distance between explanations & within & cross & $p$ & within & cross & $p$ \\", r"\midrule"]
+    for label, sa, sb in stability_rows(a, b):
+        lines.append(f"{label} & {f3(sa['within_mean'])} & {f3(sa['cross_mean'])} & {sa['p_value']:.4f}"
+                     f" & {f3(sb['within_mean'])} & {f3(sb['cross_mean'])} & {sb['p_value']:.3f} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("stability.tex", "\n".join(lines) + "\n")
+
+
+# ---------------------------------------------------------------- Tables: verifier
+def table_verifier_rounds() -> None:
+    rounds = [("Round 1 (initial rules)", load("verifier_catch.json")),
+              ("Round 2 (treatment-order fix)", load("verifier_catch_after_fix.json")),
+              ("Round 3 (final rules)", load("verifier_catch_v3.json"))]
+    lines = [r"\begin{tabular}{lccc}", r"\toprule",
+             r"Verifier version & Targeted defects flagged & Benign controls flagged & Untargeted defects unflagged \\",
+             r"\midrule"]
+    for label, v in rounds:
+        g = v["groups"]
+        lines.append(f"{label} & {pct(g['in_scope']['flagged'], g['in_scope']['n'])} & "
+                     f"{pct(g['control']['flagged'], g['control']['n'])} & "
+                     f"{pct(g['out_of_scope']['n'] - g['out_of_scope']['flagged'], g['out_of_scope']['n'])} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("verifier_rounds.tex", "\n".join(lines) + "\n")
+
+
+def table_verifier_families() -> None:
+    cats = load("verifier_catch_v3.json")["categories"]
+    lines = [r"\begin{tabular}{lc}", r"\toprule", r"Defect family (round 3) & Flagged \\", r"\midrule"]
+    covered_total = [0, 0]
+    for family, keys in FAMILIES.items():
+        n = sum(cats[k]["n"] for k in keys)
+        fl = sum(cats[k]["flagged"] for k in keys)
+        covered_total[0] += fl
+        covered_total[1] += n
+        lines.append(f"{family} & {fl:,}/{n:,} \\\\")
+    lines.append(r"\midrule")
+    lines.append(f"\\textit{{All rule-covered families}} & {covered_total[0]:,}/{covered_total[1]:,} \\\\")
+    n = sum(cats[k]["n"] for k in NOT_COVERED)
+    fl = sum(cats[k]["flagged"] for k in NOT_COVERED)
+    lines.append(f"Paraphrased overclaim; clinically wrong advice (no rule) & {fl:,}/{n:,} \\\\")
+    ctrl = [k for k in cats if k.startswith("control_")]
+    n = sum(cats[k]["n"] for k in ctrl)
+    fl = sum(cats[k]["flagged"] for k in ctrl)
+    lines.append(f"Benign controls (should not be flagged) & {fl:,}/{n:,} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("verifier_families.tex", "\n".join(lines) + "\n")
+    assert covered_total[1] == load("verifier_catch_v3.json")["groups"]["in_scope"]["n"], "family grouping missed a category"
+
+
+# ---------------------------------------------------------------- Table: LLM writers
+def table_writers() -> None:
+    base, low, nv = load("note_writer_eval.json"), load("note_writer_eval_low2.json"), load("note_writer_eval_nvidia2.json")
+    rows = [("Template (deterministic)", base["template_writer"]),
+            ("gpt-oss-120b, default effort", base["groq_writer"]),
+            ("gpt-oss-120b, low effort", low["groq_writer"]),
+            ("Nemotron 3 Ultra 550B", nv["groq_writer"])]
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
+             r"Writer & Notes ok & Claims & Flagged & Mean s & p95 s \\", r"\midrule"]
+    for label, d in rows:
+        lines.append(f"{label} & {d['successful_notes']}/{d['n_patients']} & {d['total_claims_checked']:,} & "
+                     f"{d['total_claims_flagged']} & {d['latency_s']['mean']:.1f} & {d['latency_s']['p95']:.1f} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("writers.tex", "\n".join(lines) + "\n")
+
+
+# ---------------------------------------------------------------- Figures
+def fig_calibration() -> None:
+    FIGS.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(3.3, 2.7))
+    ax.plot([0, 1], [0, 1], "--", color="0.6", lw=1, label="perfect")
+    for mode, marker, color in (("strict", "o", "#1f5fa8"), ("full", "s", "#c0562b")):
+        pts = load(f"model_card_{mode}.json")["calibration"]
+        ax.plot([p["predicted"] for p in pts], [p["observed"] for p in pts], marker=marker, ms=3.5, lw=1.2,
+                color=color, label=f"{mode} features")
+    ax.set_xlabel("Predicted probability", fontsize=8)
+    ax.set_ylabel("Observed frequency", fontsize=8)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.legend(fontsize=7, frameon=False, loc="upper left")
+    ax.tick_params(labelsize=7)
+    fig.tight_layout()
+    fig.savefig(FIGS / "calibration.pdf")
+    fig.savefig(FIGS / "calibration.png", dpi=300)  # PNG is for the Word version (scripts/build_paper_docx.py)
+    plt.close(fig)
+
+
+def fig_stability() -> None:
+    a, b = load("explanation_stability.json"), load("explanation_stability_disjoint.json")
+    names = [("diabetes_global_rank", "DM\nglobal"), ("diabetes_patient_rank", "DM\npatient"),
+             ("hypertension_global_rank", "HTN\nglobal"), ("hypertension_patient_rank", "HTN\npatient"),
+             ("cvd_global_rank", "CVD\nglobal"), ("cvd_patient_rank", "CVD\npatient"), ("cvd_shares_tv", "CVD\nshares")]
+    fig, axes = plt.subplots(2, 1, figsize=(3.4, 3.9), sharex=True, sharey=True)
+    for ax, run, title in ((axes[0], a, "A: overlapping subsamples (floor biased low)"),
+                           (axes[1], b, "B: disjoint chunks (no shared rows)")):
+        xs = range(len(names))
+        w = 0.38
+        ax.bar([x - w / 2 for x in xs], [run["metrics"][k]["within_mean"] for k, _ in names], w, color="0.65",
+               label="same window (retraining noise)")
+        ax.bar([x + w / 2 for x in xs], [run["metrics"][k]["cross_mean"] for k, _ in names], w, color="#1f5fa8",
+               label="different windows")
+        for x, (k, _) in zip(xs, names, strict=True):
+            if run["metrics"][k]["p_value"] < 0.05:
+                ax.text(x + w / 2, run["metrics"][k]["cross_mean"] + 0.012, "*", ha="center", fontsize=9)
+        ax.set_title(title, fontsize=7.5, loc="left")
+        ax.set_ylabel("distance", fontsize=8)
+        ax.tick_params(labelsize=7)
+    axes[1].set_xticks(list(range(len(names))))
+    axes[1].set_xticklabels([n for _, n in names], fontsize=6.5)
+    axes[0].set_ylim(0, 0.5)  # headroom so the legend sits above every bar and asterisk (axes share y)
+    axes[0].legend(fontsize=6.5, frameon=False, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(FIGS / "stability.pdf")
+    fig.savefig(FIGS / "stability.png", dpi=300)
+    plt.close(fig)
+
+
+def fig_architecture() -> None:
+    """Block diagram of the cascade and the note pipeline, for the Word version (the LaTeX one draws it in TikZ)."""
+    from matplotlib.patches import FancyBboxPatch
+
+    FIGS.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(6.4, 4.4))
+    ax.set_xlim(0, 13)
+    ax.set_ylim(0, 9.7)
+    ax.axis("off")
+
+    def box(x: float, y: float, w: float, h: float, text: str, fc: str = "#eaf1fb", ec: str = "#1f5fa8") -> None:
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.15", fc=fc, ec=ec, lw=1.2))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=7.5, linespacing=1.25)
+
+    def arrow(x0: float, y0: float, x1: float, y1: float, label: str = "", dx: float = 0.0, dy: float = 0.18) -> None:
+        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops={"arrowstyle": "-|>", "lw": 1.1, "color": "0.25"})
+        if label:
+            ax.text((x0 + x1) / 2 + dx, (y0 + y1) / 2 + dy, label, fontsize=7, ha="center", color="0.25")
+
+    box(0.1, 6.4, 2.6, 1.9, "Inputs\n17 clinical,\ndemographic and\nlifestyle features")
+    box(3.4, 7.6, 2.8, 1.3, "Diabetes head\nXGBoost + isotonic")
+    box(3.4, 5.5, 2.8, 1.3, "Hypertension head\nXGBoost + isotonic")
+    box(6.9, 6.4, 2.8, 1.9, "CVD head\nXGBoost + isotonic\nraw inputs +\n$p_{DM}$ + $p_{HTN}$")
+    box(10.2, 6.4, 2.7, 1.9, "Conformal sets\n{0}, {1} or\nuncertain (abstain)")
+    box(6.9, 3.3, 2.8, 1.9, "Attribution\ndirect / via diabetes /\nvia hypertension")
+    box(10.2, 3.3, 2.7, 1.9, "Claim writer\ntemplate or LLM\n(structured claims)")
+    box(6.9, 0.4, 2.8, 1.7, "Knowledge graph\n18 guideline notes\n(await clinician review)")
+    box(10.2, 0.2, 2.7, 2.1, "Verifier\nchecks every claim;\nonly verified claims\nshown; disclaimer\nadded by code", fc="#e6f4ea", ec="#2e7d32")
+    ax.add_patch(FancyBboxPatch((0.1, 1.3), 6.1, 3.9, boxstyle="round,pad=0.02,rounding_size=0.15", fc="none", ec="0.55",
+                                lw=1, ls="--"))
+    ax.text(0.4, 4.9, "Leakage control (strict mode)", fontsize=7.5, fontweight="bold", va="top")
+    ax.text(0.4, 4.3, "- HbA1c and fasting glucose are withheld\n  from the diabetes head\n"
+            "- Blood pressure is withheld from the\n  hypertension head\n"
+            "- The CVD head keeps all 17 inputs\n"
+            "- Full mode (reported separately) keeps\n  every input, to show the leakage effect",
+            fontsize=7, va="top", linespacing=1.35)
+    arrow(2.7, 7.35, 3.4, 8.25)
+    arrow(2.7, 7.35, 3.4, 6.15)
+    arrow(6.2, 8.25, 6.9, 7.9, "$p_{DM}$", dy=0.3)
+    arrow(6.2, 6.15, 6.9, 6.8, "$p_{HTN}$", dy=-0.55)
+    ax.plot([1.4, 1.4, 8.3, 8.3], [8.3, 9.4, 9.4, 8.3], color="0.25", lw=1.1)
+    ax.annotate("", xy=(8.3, 8.3), xytext=(8.3, 9.4), arrowprops={"arrowstyle": "-|>", "lw": 1.1, "color": "0.25"})
+    ax.text(4.85, 9.5, "raw inputs also reach the CVD head", fontsize=7, ha="center", color="0.25")
+    arrow(9.7, 7.35, 10.2, 7.35)
+    arrow(8.3, 6.4, 8.3, 5.2)
+    arrow(9.7, 4.25, 10.2, 4.25)
+    arrow(11.55, 6.4, 11.55, 5.2)
+    arrow(11.55, 3.3, 11.55, 2.3)
+    arrow(9.7, 1.25, 10.2, 1.25)
+    fig.tight_layout(pad=0.3)
+    fig.savefig(FIGS / "architecture.png", dpi=300)
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------- Table: subgroups
+def table_subgroups() -> None:
+    groups = load("model_card_strict.json")["subgroups"]
+    lines = [r"\begin{tabular}{lrcc}", r"\toprule", r"Subgroup (test cycle) & $n$ & Macro AUROC & ECE \\", r"\midrule"]
+    for g in groups:
+        lines.append(f"{g['group'].replace('–', '--')} & {g['n']:,} & {f3(g['auroc'])} & {f3(g['ece'])} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("subgroups.tex", "\n".join(lines) + "\n")
+
+
+# ---------------------------------------------------------------- Macros for numbers quoted in the text
+def numbers() -> None:
+    """paper/tables/numbers.tex: one \\newcommand per number the prose quotes, so the text cannot drift from reports/."""
+    macros: dict[str, str] = {}
+
+    def put(name: str, value: str) -> None:
+        assert name.isalpha(), f"LaTeX macro names must be letters only: {name}"
+        macros[name] = value
+
+    def ci(lo_hi: list[float]) -> tuple[str, str]:
+        return f3(lo_hi[0]), f3(lo_hi[1])
+
+    metrics = load("metrics.json")
+    data = metrics["data"]
+    n_rows, n_test = data["rows"], metrics["modes"]["strict"]["xgboost_cascade"]["n"]
+    put("NAdults", f"{n_rows:,}")
+    put("NTest", f"{n_test:,}")
+    put("NTrain", f"{n_rows - n_test:,}")
+    for key, name in (("diabetes", "PrevDM"), ("hypertension", "PrevHTN"), ("cvd", "PrevCVD")):
+        put(name, f"{100 * data['prevalence'][key]:.2f}\\%")
+    for key, name in (("none", "CoNone"), ("one", "CoOne"), ("two", "CoTwo"), ("three", "CoThree")):
+        put(name, f"{100 * data['comorbidity_counts'][key] / n_rows:.1f}\\%")
+    put("NCoThree", f"{data['comorbidity_counts']['three']:,}")
+    put("MissLipid", f"{100 * min(data['missing_fraction'][c] for c in ('LBXGLU', 'LBDLDL', 'LBXTR')):.0f}--"
+                     f"{100 * max(data['missing_fraction'][c] for c in ('LBXGLU', 'LBDLDL', 'LBXTR')):.0f}\\%")
+
+    short = {"logistic_regression": "LR", "random_forest": "RF", "lightgbm": "LGBM", "catboost": "Cat",
+             "xgboost_independent": "XGB", "xgboost_cascade": "Casc", "xgboost_boruta_smote": "Boruta",
+             "stacking_ensemble": "Stack"}
+    for mode, mname in (("strict", "Strict"), ("full", "Full")):
+        for key, s in short.items():
+            if key in metrics["modes"][mode]:
+                put(f"Macro{mname}{s}", f3(metrics["modes"][mode][key]["multilabel"]["macro_auroc"]))
+        casc = metrics["modes"][mode]["xgboost_cascade"]
+        boot = casc["bootstrap"]
+        put(f"Auroc{mname}", f3(casc["multilabel"]["macro_auroc"]))
+        put(f"Auroc{mname}Lo", ci(boot["macro_auroc"]["ci"])[0])
+        put(f"Auroc{mname}Hi", ci(boot["macro_auroc"]["ci"])[1])
+        put(f"FOne{mname}", f3(casc["multilabel"]["macro_f1"]))
+        put(f"FOne{mname}Lo", ci(boot["macro_f1"]["ci"])[0])
+        put(f"FOne{mname}Hi", ci(boot["macro_f1"]["ci"])[1])
+        for t, tn in (("diabetes", "DM"), ("hypertension", "HTN"), ("cvd", "CVD")):
+            put(f"{tn}{mname}", f3(casc["per_label"][t]["auroc"]))
+            put(f"{tn}{mname}Lo", ci(boot[f"{t}_auroc"]["ci"])[0])
+            put(f"{tn}{mname}Hi", ci(boot[f"{t}_auroc"]["ci"])[1])
+        card = load(f"model_card_{mode}.json")
+        ece = next(m for m in card["metrics"] if m["label"].startswith("Calibration error"))
+        put(f"Ece{mname}", f3(ece["value"]))
+        put(f"Ece{mname}Lo", ci(ece["ci"])[0])
+        put(f"Ece{mname}Hi", ci(ece["ci"])[1])
+        conf = load(f"conformal_{mode}.json")
+        for t, tn in (("diabetes", "DM"), ("hypertension", "HTN"), ("cvd", "CVD")):
+            put(f"Unc{tn}{mname}", f"{100 * conf['uncertain_rate'][t]:.1f}\\%")
+            put(f"Cov{tn}{mname}", f3(conf["coverage_per_label"][t]))
+            put(f"Size{tn}{mname}", f"{conf['mean_set_size'][t]:.2f}")
+        put(f"Joint{mname}", f3(conf["coverage_joint"]))
+        put(f"JointTarget{mname}", f"{conf['target_joint_bonferroni']:.2f}")
+    put("ConfAlpha", f"{load('conformal_strict.json')['alpha']:.1f}")
+    strict_c, full_c = metrics["modes"]["strict"]["xgboost_cascade"], metrics["modes"]["full"]["xgboost_cascade"]
+    put("LeakDM", f"{full_c['per_label']['diabetes']['auroc'] - strict_c['per_label']['diabetes']['auroc']:.2f}")
+    put("LeakMacro", f"{full_c['multilabel']['macro_auroc'] - strict_c['multilabel']['macro_auroc']:.2f}")
+
+    groups = {g["group"]: g for g in load("model_card_strict.json")["subgroups"]}
+    ages = [g for k, g in groups.items() if k.startswith("Age")]
+    put("AgeLow", f3(ages[0]["auroc"]))
+    put("AgeMid", f3(ages[1]["auroc"]))
+    put("AgeHigh", f3(ages[2]["auroc"]))
+    put("AurocFemale", f3(groups["Female"]["auroc"]))
+    put("AurocMale", f3(groups["Male"]["auroc"]))
+    races = [g["auroc"] for k, g in groups.items() if k not in ("Female", "Male") and not k.startswith("Age")]
+    put("RaceMin", f3(min(races)))
+    put("RaceMax", f3(max(races)))
+
+    runs = {"A": load("explanation_stability.json"), "B": load("explanation_stability_disjoint.json")}
+    for tag, run in runs.items():
+        cfg = run["config"]
+        put(f"StabNModel{tag}", f"{cfg['n_model']:,}")
+        put(f"StabReps{tag}", str(cfg["replicates"]))
+        put(f"StabModels{tag}", str(3 * cfg["replicates"]))
+        put(f"StabSig{tag}", str(len(run["metrics_with_p_below_0.05"])))
+    cfg = runs["B"]["config"]
+    put("StabNMetrics", str(runs["B"]["n_metrics"]))
+    put("StabBonf", f"{runs['B']['bonferroni_alpha']:.4f}")
+    put("StabNRef", str(runs["B"]["reference"]["explained"]))
+    put("StabComplete", f"{runs['B']['reference']['complete_case']:,}")
+    put("StabAdultsJ", f"{runs['B']['reference']['adults']:,}")
+    put("StabNFeat", str(len(cfg["features"])))
+    put("StabPerm", f"{cfg['n_label_permutations']:,}")
+    rows = {w: p["rows"] for w, p in runs["B"]["per_window"].items()}
+    put("StabRowsMin", f"{min(rows.values()):,}")
+    put("StabRowsMax", f"{max(rows.values()):,}")
+    aur = [v for r in runs.values() for p in r["per_window"].values() for v in p["auroc_reference_mean"].values()]
+    put("StabAurocMin", f"{min(aur):.2f}")
+    put("StabAurocMax", f"{max(aur):.2f}")
+    shares = [p["mean_cvd_shares"] for p in runs["B"]["per_window"].values()]
+    for key, name in (("direct", "Direct"), ("via_diabetes", "ViaDM"), ("via_hypertension", "ViaHTN")):
+        vals = [s[key] for s in shares]
+        put(f"Share{name}Min", f"{100 * min(vals):.0f}")
+        put(f"Share{name}Max", f"{100 * max(vals):.0f}")
+    only = runs["B"]["metrics_with_p_below_0.05"]
+    put("StabOnlyP", f"{runs['B']['metrics'][only[0]]['p_value']:.3f}" if len(only) == 1 else "n/a")
+
+    ver = load("verifier_catch_v3.json")
+    g = ver["groups"]
+    put("VerProbes", f"{ver['n_probes']:,}")
+    put("VerAssess", f"{ver['n_assessments']:,}")
+    put("VerIn", f"{g['in_scope']['n']:,}")
+    put("VerOut", f"{g['out_of_scope']['n']:,}")
+    put("VerCtrl", f"{g['control']['n']:,}")
+    put("VerCtrlHi", f"{100 * g['control']['ci95'][1]:.2f}\\%")
+    put("VerInLo", f"{100 * g['in_scope']['ci95'][0]:.1f}\\%")
+    r1 = load("verifier_catch.json")["groups"]
+    put("VerOneCatch", f"{100 * r1['in_scope']['catch_rate']:.1f}\\%")
+    put("VerOneFP", f"{100 * r1['control']['false_positive_rate']:.0f}\\%")
+
+    base, low, nv = load("note_writer_eval.json"), load("note_writer_eval_low2.json"), load("note_writer_eval_nvidia2.json")
+    put("GptMean", f"{base['groq_writer']['latency_s']['mean']:.1f}")
+    put("GptPNinetyFive", f"{base['groq_writer']['latency_s']['p95']:.1f}")
+    put("GptLowMean", f"{low['groq_writer']['latency_s']['mean']:.1f}")
+    put("GptLowPNinetyFive", f"{low['groq_writer']['latency_s']['p95']:.1f}")
+    put("NemoMean", f"{nv['groq_writer']['latency_s']['mean']:.1f}")
+    put("NemoPNinetyFive", f"{nv['groq_writer']['latency_s']['p95']:.1f}")
+    total = sum(w["groq_writer"]["total_claims_checked"] for w in (base, low, nv))
+    put("LlmClaims", f"{total:,}")
+    put("LlmNotes", str(sum(w["groq_writer"]["successful_notes"] for w in (base, low, nv))))
+    put("LlmFlagged", str(sum(w["groq_writer"]["total_claims_flagged"] for w in (base, low, nv))))
+
+    body = "% Generated by scripts/make_paper_assets.py from reports/*.json. Do not edit by hand.\n"
+    body += "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items())
+    write("numbers.tex", body)
+
+
+def main() -> None:
+    for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
+               table_writers, table_subgroups, numbers, fig_calibration, fig_stability, fig_architecture):
+        fn()
+        print("ok", fn.__name__)
+
+
+if __name__ == "__main__":
+    main()

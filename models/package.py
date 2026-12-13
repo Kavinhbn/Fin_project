@@ -106,7 +106,9 @@ def package_mode(mode: str, train: pd.DataFrame, test: pd.DataFrame, params: dic
     background = train.sample(500, random_state=SEED)
     joblib.dump({"version": MODEL_VERSION, "mode": mode, "model": model, "thresholds": thresholds, "conformal": conformal,
                  "background": background, "card": card.model_dump()}, out / "bundle.joblib")
-    (REPORTS / f"model_card_{mode}.json").write_text(card.model_dump_json(indent=1))
+    # Explicit UTF-8: group names contain an en dash ("Age 20–39"), and the Windows default (cp1252) wrote a
+    # byte that is not valid UTF-8, so the file could not be read back on Linux or by a UTF-8 reader.
+    (REPORTS / f"model_card_{mode}.json").write_text(card.model_dump_json(indent=1), encoding="utf-8")
     (REPORTS / f"conformal_{mode}.json").write_text(json.dumps(conf_eval, indent=1))
     log.info("%s: macro AUROC %.4f, conformal coverage %s, joint %.3f", mode, ml["macro_auroc"], cov, conf_eval["coverage_joint"])
 
