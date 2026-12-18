@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from common.config import DISCLAIMER
+from common.config import DISCLAIMER, percent
 from common.schemas import Assessment, PatientInput
 from llm.note import Claim, TemplateWriter, build_note, verify, verify_claim
 from models.placeholder import PlaceholderModel
@@ -23,7 +23,7 @@ def test_template_writer_claims_all_verify():
 
 def test_wrong_probability_is_flagged_and_dropped_from_text():
     a = make_assessment()
-    actual = round(a.risks["cvd"].probability * 100)
+    actual = percent(a.risks["cvd"].probability)
     bad = Claim(section="assessment", kind="probability", disease="cvd", percent=(actual + 20) % 100)
     kept, result = verify([bad], a)
     assert kept == [] and result.passed == 0
@@ -100,7 +100,7 @@ def test_pathway_claims_require_knowledge_graph_support():
     assert supports_claim_any("diabetes", "cvd") and supports_claim_any("hypertension", "cvd")
     a = make_assessment()
     claim = Claim(section="cross_disease", kind="pathway", disease="cvd", pathway="via_diabetes",
-                  percent=round(a.cvd_pathways.via_diabetes * 100))
+                  percent=percent(a.cvd_pathways.via_diabetes))
     assert verify_claim(claim, a) is None
 
 
@@ -115,3 +115,8 @@ def test_broken_bundle_degrades_to_model_only_checks(monkeypatch):
     a = make_assessment()
     note = build_note(a, TemplateWriter())
     assert note.verifier.flagged == []
+
+
+def test_percent_rounds_half_up_like_the_interface():
+    # Python's round() would give 34 for 34.5 and 48 for 48.5; the cards in the UI (Math.round) show 35 and 49.
+    assert [percent(p) for p in (0.345, 0.355, 0.485, 0.5, 0.004, 0.996, 1.0)] == [35, 36, 49, 50, 0, 100, 100]

@@ -79,7 +79,8 @@ function DetailBody({ id }: { id: string }) {
 const BOOLEAN_LABELS: Partial<Record<keyof PatientInput, [string, string]>> = {
   smoker: ['Current or former smoker', 'Never smoked'],
   vigorous_activity: ['Yes', 'No'],
-  alcohol_12plus: ['Yes', 'No'],
+  family_history_heart_attack: ['Yes', 'No'],
+  family_history_diabetes: ['Yes', 'No'],
 }
 
 const INPUT_ROWS: readonly { key: keyof PatientInput; label: string; unit: string; options?: readonly { value: number; label: string }[] }[] = [
@@ -92,12 +93,21 @@ const INPUT_ROWS: readonly { key: keyof PatientInput; label: string; unit: strin
   { key: 'education', label: 'Education', unit: '', options: EDUCATION_OPTIONS },
   { key: 'income_ratio', label: 'Income-to-poverty ratio', unit: '' },
   { key: 'vigorous_activity', label: 'Vigorous activity', unit: '' },
-  { key: 'alcohol_12plus', label: 'Regular alcohol use', unit: '' },
+  { key: 'family_history_heart_attack', label: 'Relative had a heart attack', unit: '' },
+  { key: 'family_history_diabetes', label: 'Relative has diabetes', unit: '' },
+  { key: 'pulse', label: 'Pulse rate', unit: 'bpm' }, { key: 'creatinine', label: 'Creatinine', unit: 'mg/dL' },
+  { key: 'uric_acid', label: 'Uric acid', unit: 'mg/dL' }, { key: 'alt', label: 'ALT', unit: 'U/L' },
+  { key: 'ast', label: 'AST', unit: 'U/L' }, { key: 'ggt', label: 'GGT', unit: 'U/L' },
+  { key: 'albumin', label: 'Serum albumin', unit: 'g/dL' }, { key: 'bun', label: 'Blood urea nitrogen', unit: 'mg/dL' },
+  { key: 'wbc', label: 'White blood cells', unit: '×1000/µL' }, { key: 'hemoglobin', label: 'Haemoglobin', unit: 'g/dL' },
+  { key: 'platelets', label: 'Platelets', unit: '×1000/µL' }, { key: 'rdw', label: 'RDW', unit: '%' },
+  { key: 'urine_acr', label: 'Urine albumin/creatinine', unit: 'mg/g' },
 ]
 
 const ANTHRO_KEYS: (keyof PatientInput)[] = ['age', 'sex', 'bmi', 'sbp', 'dbp']
 const METABOLIC_KEYS: (keyof PatientInput)[] = ['fasting_glucose', 'hba1c', 'total_cholesterol', 'hdl', 'ldl', 'triglycerides']
-const LIFESTYLE_KEYS: (keyof PatientInput)[] = ['smoker', 'race_ethnicity', 'education', 'income_ratio', 'vigorous_activity', 'alcohol_12plus']
+const LIFESTYLE_KEYS: (keyof PatientInput)[] = ['smoker', 'race_ethnicity', 'education', 'income_ratio', 'vigorous_activity']
+const EXTENDED_KEYS: (keyof PatientInput)[] = ['family_history_heart_attack', 'family_history_diabetes', 'pulse', 'creatinine', 'uric_acid', 'alt', 'ast', 'ggt', 'albumin', 'bun', 'wbc', 'hemoglobin', 'platelets', 'rdw', 'urine_acr']
 
 function showValue(key: keyof PatientInput, v: PatientInput[keyof PatientInput], unit: string, options?: readonly { value: number; label: string }[]): string {
   if (v === null) return 'Not provided'
@@ -152,6 +162,17 @@ function SummaryTab({ a }: { a: Assessment }) {
             <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">Lifestyle & Socioeconomic Covariates</div>
             <dl className="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-2">
               {INPUT_ROWS.filter((r) => LIFESTYLE_KEYS.includes(r.key)).map((r) => (
+                <div key={r.key} className="flex justify-between items-center gap-4 border-b border-[var(--color-border)] py-1.5 px-2 text-[12px] rounded-md transition-colors hover:bg-[var(--color-surface-2)]">
+                  <dt className="text-[var(--color-text-secondary)] font-medium">{r.label}</dt>
+                  <dd className="font-mono-fig font-semibold text-[var(--color-text-primary)]">{showValue(r.key, a.input[r.key], r.unit, r.options)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">Family History & Routine Lab Panel</div>
+            <dl className="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-2">
+              {INPUT_ROWS.filter((r) => EXTENDED_KEYS.includes(r.key)).map((r) => (
                 <div key={r.key} className="flex justify-between items-center gap-4 border-b border-[var(--color-border)] py-1.5 px-2 text-[12px] rounded-md transition-colors hover:bg-[var(--color-surface-2)]">
                   <dt className="text-[var(--color-text-secondary)] font-medium">{r.label}</dt>
                   <dd className="font-mono-fig font-semibold text-[var(--color-text-primary)]">{showValue(r.key, a.input[r.key], r.unit, r.options)}</dd>

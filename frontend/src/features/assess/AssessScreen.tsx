@@ -41,11 +41,32 @@ const OPTIONAL_SCHEMA: readonly FieldSchema[] = [
   { kind: 'radio', name: 'education', label: 'Education', help: 'Highest level of school completed. Correlates with lifestyle and healthcare-access patterns linked to risk.', options: [{ value: '', label: 'Prefer not to say' }, ...EDUCATION_OPTIONS.map((o) => ({ value: String(o.value), label: o.label }))] },
   { kind: 'number', name: 'income_ratio', label: 'Income-to-poverty ratio', hint: `${RANGES.income_ratio[0]}–${RANGES.income_ratio[1]}, higher is wealthier`, help: 'Household income compared to the poverty line — 1.0 means exactly at the line, higher means wealthier. Capped at 5.' },
   { kind: 'radio', name: 'vigorous_activity', label: 'Regular vigorous activity', help: 'Regularly doing hard exercise — the kind that gets you breathing heavily (running, heavy lifting, fast cycling).', options: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: '', label: 'Unknown' }] },
-  { kind: 'radio', name: 'alcohol_12plus', label: 'Regular alcohol use (12+ drinks/year)', help: 'Whether the patient has had 12 or more alcoholic drinks in the past year.', options: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: '', label: 'Unknown' }] },
+]
+
+// Family history and a routine lab panel (blood chemistry, blood count, urine albumin). Never required. They
+// add the largest accuracy gain of any optional input (see reports/input_ablation.json). Kidney and liver
+// markers partly reflect disease that is already present, so they help detect current status.
+const YES_NO_UNKNOWN = [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: '', label: 'Unknown' }] as const
+const EXTENDED_SCHEMA: readonly FieldSchema[] = [
+  { kind: 'radio', name: 'family_history_heart_attack', label: 'Close relative had a heart attack', help: 'A parent, brother or sister who had a heart attack.', options: YES_NO_UNKNOWN },
+  { kind: 'radio', name: 'family_history_diabetes', label: 'Close relative has diabetes', help: 'A parent, brother or sister with diabetes.', options: YES_NO_UNKNOWN },
+  { kind: 'number', name: 'pulse', label: 'Pulse rate', unit: 'bpm', hint: range('pulse'), help: 'Resting heart rate, measured with the blood pressure.' },
+  { kind: 'number', name: 'creatinine', label: 'Creatinine', unit: 'mg/dL', hint: range('creatinine'), help: 'A waste product the kidneys filter out; higher values can mean the kidneys are under strain.' },
+  { kind: 'number', name: 'uric_acid', label: 'Uric acid', unit: 'mg/dL', hint: range('uric_acid'), help: 'A blood waste product linked to gout, kidney function and blood pressure.' },
+  { kind: 'number', name: 'alt', label: 'ALT', unit: 'U/L', hint: range('alt'), help: 'A liver enzyme; raised levels are often linked to fat in the liver, which goes with diabetes.' },
+  { kind: 'number', name: 'ast', label: 'AST', unit: 'U/L', hint: range('ast'), help: 'Another liver enzyme, usually read together with ALT.' },
+  { kind: 'number', name: 'ggt', label: 'GGT', unit: 'U/L', hint: range('ggt'), help: 'A liver and bile-duct enzyme, sensitive to fat in the liver and to alcohol.' },
+  { kind: 'number', name: 'albumin', label: 'Serum albumin', unit: 'g/dL', hint: range('albumin'), help: 'The main protein in blood plasma, measured in the blood (not the urine).' },
+  { kind: 'number', name: 'bun', label: 'Blood urea nitrogen', unit: 'mg/dL', hint: range('bun'), help: 'Another kidney-filtered waste product (BUN).' },
+  { kind: 'number', name: 'wbc', label: 'White blood cells', unit: '×1000/µL', hint: range('wbc'), help: 'Infection-fighting cells; slightly raised counts go with long-term inflammation.' },
+  { kind: 'number', name: 'hemoglobin', label: 'Haemoglobin', unit: 'g/dL', hint: range('hemoglobin'), help: 'The oxygen-carrying protein in red blood cells.' },
+  { kind: 'number', name: 'platelets', label: 'Platelets', unit: '×1000/µL', hint: range('platelets'), help: 'Blood cells that help clotting.' },
+  { kind: 'number', name: 'rdw', label: 'RDW', unit: '%', hint: range('rdw'), help: 'Red cell distribution width: how much red blood cells vary in size.' },
+  { kind: 'number', name: 'urine_acr', label: 'Urine albumin/creatinine', unit: 'mg/g', hint: range('urine_acr'), help: 'Protein leaking into the urine, an early sign of kidney damage from high blood pressure or diabetes (ACR).' },
 ]
 
 type FormValues = Record<string, string>
-const ALL_SCHEMA: readonly FieldSchema[] = [...SCHEMA, ...OPTIONAL_SCHEMA]
+const ALL_SCHEMA: readonly FieldSchema[] = [...SCHEMA, ...OPTIONAL_SCHEMA, ...EXTENDED_SCHEMA]
 const EMPTY: FormValues = Object.fromEntries(ALL_SCHEMA.map((f) => [f.name, '']))
 const int = (s: string | undefined): number | null => (s === undefined || s.trim() === '' ? null : Number.parseInt(s, 10))
 const bool3 = (s: string | undefined): boolean | null => (s === 'yes' ? true : s === 'no' ? false : null)
@@ -61,7 +82,11 @@ function toInput(v: FormValues): PatientInput {
     total_cholesterol: num(v.total_cholesterol), hdl: num(v.hdl), ldl: num(v.ldl), triglycerides: num(v.triglycerides),
     smoker: bool3(v.smoker),
     race_ethnicity: int(v.race_ethnicity), education: int(v.education), income_ratio: num(v.income_ratio),
-    vigorous_activity: bool3(v.vigorous_activity), alcohol_12plus: bool3(v.alcohol_12plus),
+    vigorous_activity: bool3(v.vigorous_activity),
+    family_history_heart_attack: bool3(v.family_history_heart_attack), family_history_diabetes: bool3(v.family_history_diabetes),
+    pulse: num(v.pulse), creatinine: num(v.creatinine), uric_acid: num(v.uric_acid), alt: num(v.alt), ast: num(v.ast),
+    ggt: num(v.ggt), albumin: num(v.albumin), bun: num(v.bun), wbc: num(v.wbc), hemoglobin: num(v.hemoglobin),
+    platelets: num(v.platelets), rdw: num(v.rdw), urine_acr: num(v.urine_acr),
   }
 }
 
@@ -140,6 +165,20 @@ export function AssessScreen() {
               </div>
               <div className="grid grid-cols-1 gap-4 px-6 pb-5 sm:grid-cols-2">
                 {OPTIONAL_SCHEMA.map((f) => <Field key={f.name} schema={f} value={values[f.name] ?? ''} error={errors[f.name]} disabled={!canWrite || loading} onChange={onChange} />)}
+              </div>
+              <div className="border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/40 px-6 py-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-[13px] font-bold text-[var(--color-text-primary)]">
+                    Optional: family history and routine lab panel
+                  </h2>
+                  <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
+                    Extended inputs
+                  </span>
+                </div>
+                <p className="mt-1 text-[12px] text-[var(--color-text-secondary)]">Usually already in the chart. Each value you add makes the estimate more accurate; leave blank any you do not have. Kidney and liver markers partly reflect disease that is already present.</p>
+              </div>
+              <div className="grid grid-cols-1 gap-4 px-6 pb-5 sm:grid-cols-2">
+                {EXTENDED_SCHEMA.map((f) => <Field key={f.name} schema={f} value={values[f.name] ?? ''} error={errors[f.name]} disabled={!canWrite || loading} onChange={onChange} />)}
               </div>
               <div className="flex items-center justify-end gap-2 border-t border-[var(--color-border)] px-6 py-3">
                 <Button type="button" onClick={reset} disabled={loading}>Clear</Button>

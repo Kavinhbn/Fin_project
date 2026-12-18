@@ -6,6 +6,7 @@ import json
 import logging
 import re
 
+from common.config import percent
 from common.schemas import Assessment
 from llm.note import Claim
 
@@ -38,7 +39,7 @@ lifestyle discussion - never a specific drug, dose, or treatment order.
 
 def assessment_payload(a: Assessment) -> dict:
     return {
-        "risks": {d: {"probability_percent": round(a.risks[d].probability * 100)} for d in a.risks},
+        "risks": {d: {"probability_percent": percent(a.risks[d].probability)} for d in a.risks},
         "drivers": {
             d: {
                 "positive": [x.feature for x in a.explanation[d].positive],
@@ -47,9 +48,9 @@ def assessment_payload(a: Assessment) -> dict:
             for d in a.explanation
         },
         "cvd_pathway_percent": {
-            "via_diabetes": round(a.cvd_pathways.via_diabetes * 100),
-            "via_hypertension": round(a.cvd_pathways.via_hypertension * 100),
-            "direct": round(a.cvd_pathways.direct * 100),
+            "via_diabetes": percent(a.cvd_pathways.via_diabetes),
+            "via_hypertension": percent(a.cvd_pathways.via_hypertension),
+            "direct": percent(a.cvd_pathways.direct),
         },
     }
 

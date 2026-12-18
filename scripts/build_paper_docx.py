@@ -482,25 +482,35 @@ def write_paper(b: Builder) -> None:
     b.heading("ABSTRACT")
     b.p("**Aim:** The aim of the study is to predict diabetes, hypertension and cardiovascular disease together "
         "from routine clinical and demographic data using a classifier-chain cascade, in comparison with "
-        "independent gradient-boosted (XGBoost) models, and to produce explanations and risk notes that are "
-        "checked before they are shown. **Materials and Methods:** In this research, there are two groups. "
+        "independent gradient-boosted (XGBoost) models, to test whether more informative routine inputs raise "
+        "accuracy, and to produce explanations and risk notes that are checked before they are shown. "
+        "**Materials and Methods:** In this research, there are two groups. "
         "Group 1 refers to the cascade, in which diabetes and hypertension models feed the cardiovascular model, "
         "and Group 2 refers to independent XGBoost models, one per disease. Both were trained on [[NTrain]] adults "
         "from the NHANES 2005--2016 cycles and tested on [[NTest]] adults from the unseen 2017--2018 cycle "
-        "([[NAdults]] adults in all). Measurements that define a label were withheld from that label's model "
-        "(strict mode) and reported separately when allowed (full mode). Performance is given as AUROC with 95% "
-        "bootstrap confidence intervals; conformal prediction sets allowed the model to abstain; SHAP attributions "
+        "([[NAdults]] adults in all). The models see [[NInputsAll]] inputs: the [[NInputsCore]] original ones plus "
+        "[[NInputsNew]] optional additions that are routine in a checkup (family history, pulse, a blood-chemistry "
+        "panel, a blood count and the urine albumin/creatinine ratio). Measurements that define a label were "
+        "withheld from that label's model (strict mode) and reported separately when allowed (full mode). Performance is given as AUROC with 95% "
+        "bootstrap confidence intervals and compared with a paired bootstrap; conformal prediction sets, calibrated "
+        "for the shift between survey cycles, allowed the model to abstain; SHAP attributions "
         "were split into direct and mediated parts; and a verifier checked each claim of a generated risk note. "
         "**Result:** In strict mode the cascade reached a macro AUROC of [[AurocStrict]] (95% CI [[AurocStrictLo]]--"
-        "[[AurocStrictHi]]) and independent XGBoost [[MacroStrictXGB]]; the difference is far smaller than the "
-        "confidence interval, so the cascade is not more accurate. Allowing glucose and HbA1c raised diabetes AUROC "
-        "from [[DMStrict]] to [[DMFull]]. Conformal coverage on the unseen cycle was [[CovCVDStrict]]--[[CovHTNStrict]] "
-        "against a target of 0.90, at the cost of abstaining on [[UncCVDStrict]]--[[UncHTNStrict]] of patients. "
+        "[[AurocStrictHi]]). It was more accurate than logistic regression (paired difference [[PairLR]], 95% CI "
+        "[[PairLRLo]] to [[PairLRHi]]) and than the random forest ([[PairRF]], [[PairRFLo]] to [[PairRFHi]]), and "
+        "indistinguishable from independent XGBoost ([[PairXGB]], [[PairXGBLo]] to [[PairXGBHi]]). The gain over "
+        "the first version of the model comes from the added inputs: with identical independent XGBoost models, "
+        "the original inputs gave [[AblBase]] and all inputs [[AblAll]]. Allowing glucose and HbA1c raised diabetes "
+        "AUROC from [[DMStrict]] to [[DMFull]]. With calibration re-weighted for the shift between survey cycles, "
+        "conformal coverage on the unseen cycle was [[CovDMStrict]], [[CovHTNStrict]] and [[CovCVDStrict]] against a "
+        "target of 0.90 (plain calibration: [[ShiftPlainDM]], [[ShiftPlainHTN]] and [[ShiftPlainCVD]]), with "
+        "[[UncDMStrict]], [[UncHTNStrict]] and [[UncCVDStrict]] of patients left uncertain. "
         "Explanations of models trained on different time windows showed no detectable drift beyond the noise of "
         "retraining. The verifier flagged all [[VerIn]] defective claims it had rules for, but none of "
-        "[[VerOut]] paraphrased-overclaim and wrong-advice probes. **Conclusion:** The cascade predicts the three "
-        "diseases about as accurately as independent models and adds direct-versus-mediated explanations, checked "
-        "notes and calibrated abstention. The evidence comes from one cross-sectional US survey without external "
+        "[[VerOut]] paraphrased-overclaim and wrong-advice probes. **Conclusion:** The cascade is more accurate "
+        "than the comparison models, and more informative routine inputs, not the cascade, raised accuracy over the "
+        "first version; it predicts the three diseases about as accurately as independent boosted models and adds "
+        "direct-versus-mediated explanations, checked notes and abstention. The evidence comes from one cross-sectional US survey without external "
         "validation, so the system is a research prototype and not a clinical tool.")
     par = doc.add_paragraph()
     par.add_run("KEYWORDS: ").bold = True
@@ -580,13 +590,31 @@ def write_paper(b: Builder) -> None:
         "CatBoost <<prokhorenkova2018catboost>>, XGBoost on Boruta-selected features <<kursa2010boruta>> with SMOTE "
         "balancing <<chawla2002smote>> (strict mode only), and a logistic-regression stacking ensemble over the "
         "random forest, LightGBM, CatBoost and independent XGBoost out-of-fold probabilities. Only XGBoost was "
-        "tuned <<akiba2019optuna>>, which favours XGBoost in the comparison. There are 17 inputs: age, sex, BMI, "
-        "total, HDL and LDL cholesterol, triglycerides, smoking, race/ethnicity, education, income-to-poverty ratio, "
-        "vigorous physical activity, regular alcohol use, HbA1c, fasting glucose, and mean systolic and diastolic "
-        "blood pressure. Lipids and glucose come from a fasting subsample, so [[MissLipid]] of the values are "
-        "missing for LDL, triglycerides and glucose; some questionnaire items are absent in some cycles by design. "
-        "Missing values are handled natively by XGBoost, LightGBM and CatBoost and by median imputation in the "
-        "other models.")
+        "tuned <<akiba2019optuna>>, which favours XGBoost in the comparison. There are [[NInputsAll]] inputs. The "
+        "[[NInputsCore]] original inputs are age, sex, BMI, total, HDL and LDL cholesterol, triglycerides, smoking, "
+        "race/ethnicity, education, income-to-poverty ratio, vigorous physical activity, HbA1c, fasting glucose, and "
+        "mean systolic and diastolic blood pressure. A question about regular alcohol use was dropped, because "
+        "NHANES did not ask it in the 2017--2018 test cycle and its effect could not be tested there. The "
+        "[[NInputsNew]] additions are all "
+        "optional at prediction time and routine in a checkup: family history (a close relative with a heart "
+        "attack, or with diabetes), resting pulse, a blood-chemistry panel (creatinine, uric acid, ALT, AST, GGT, "
+        "serum albumin and blood urea nitrogen), a blood count (white cells, haemoglobin, platelets and red-cell "
+        "distribution width) and the urine albumin/creatinine ratio. Serum glucose from the same chemistry panel "
+        "is deliberately left out, because it would leak the diabetes label. In the 2017--2018 cycle the chemistry panel "
+        "was measured on a different analyzer (a Roche Cobas 6000 instead of the Beckman instrument used before), so its "
+        "seven values were converted to the earlier scale with the regression equations CDC published for this "
+        "purpose <<nhanes>>; the blood count and the urine tests had no method change. Lipids and glucose come from a "
+        "fasting subsample, so [[MissLipid]] of the values are missing for LDL, triglycerides and glucose, and "
+        "each added input is missing for [[MissExt]] of adults; some questionnaire items are absent in some "
+        "cycles by design. Missing values are handled natively by XGBoost, LightGBM and CatBoost and by median "
+        "imputation in the other models.")
+    b.p("__Choice of the added inputs.__ The groups of added inputs were chosen with leave-one-cycle-out validation "
+        "over the training cycles only: train on five cycles, score the sixth, and repeat for each cycle, using the "
+        "same independent XGBoost model and hyper-parameters for every candidate set. The test cycle played no part. "
+        "Three further candidates (waist and height, smoking status in three levels, and \u201cever told high "
+        "cholesterol\u201d) were scored the same way and are not in the model; the last is a doctor-told answer from "
+        "the questionnaire block that also holds the hypertension label, and was excluded on principle whatever its "
+        "score.")
     b.p("In __strict__ mode, HbA1c and fasting glucose are removed from the diabetes head and blood pressure from "
         "the hypertension head, because those measurements define the labels. The CVD head keeps every input, "
         "since none of them defines CVD. __Full__ mode keeps everything and is reported only to show the size of "
@@ -599,7 +627,7 @@ def write_paper(b: Builder) -> None:
         "XGBoost hyperparameters were tuned once with Optuna (20 trials, 3-fold cross-validated macro AUROC on the "
         "training cycles, seed 42) and reused wherever XGBoost appears.", after=2)
     b.equation("__p___{CVD} = __g__(__x__, __p___{DM}, __p___{HTN})", 1)
-    b.p("Here, __x__ is the vector of the 17 inputs, __p___{DM} and __p___{HTN} are the calibrated out-of-fold "
+    b.p("Here, __x__ is the vector of the inputs, __p___{DM} and __p___{HTN} are the calibrated out-of-fold "
         "probabilities of diabetes and hypertension, and __g__ is the CVD head.")
     b.p("__Conformal prediction sets.__ For each disease and each true class __c__, the nonconformity score is one minus the "
         "probability the model gives to __c__ (Equation 2). The threshold __q___{c} for class __c__ is the "
@@ -608,8 +636,15 @@ def write_paper(b: Builder) -> None:
         "class enters a patient's set when its score is at or below its threshold (Equation 3), giving {0}, {1} or "
         "{0, 1}; the last is called __uncertain__ and is treated as an abstention. Per-disease coverage is at least "
         "1 - \u03b1 under exchangeability, and joint coverage of all three diseases is at least 1 - 3\u03b1 = "
-        "[[JointTargetStrict]] by a Bonferroni argument. Because the test cycle is later than the calibration data, "
-        "exchangeability is not guaranteed, so coverage was measured on the test cycle.",
+        "[[JointTargetStrict]] by a Bonferroni argument. The test cycle is later than the calibration cycles and is not "
+        "exchangeable with them: adults are older and the three diseases are more common. Calibration is therefore "
+        "re-weighted toward the test cycle <<tibshirani2019shift>>. A small classifier that tells calibration rows "
+        "from test rows using the inputs alone (never the labels; cross-fitted, so no row scores itself) gives the "
+        "density ratio w(x) = p_{test}(x) / p_{cal}(x); the weights are clipped to 0.1--10 and rescaled to mean 1, "
+        "and the threshold becomes the weighted quantile of the calibration scores. This restores coverage when "
+        "only the distribution of the inputs changes. Labels of the test cycle are used only to report coverage. "
+        "The method has no tuned parameter (a clipping bound of 10 and of 30 gave the same result), and its "
+        "behaviour on earlier cycles is in Table 6.",
         after=2)
     b.equation("__s___{c}(__x__) = 1 - __p__(__c__ | __x__)", 2)
     b.equation("__C__(__x__) = { __c__ : __s___{c}(__x__) <= __q___{c} }", 3)
@@ -647,7 +682,8 @@ def write_paper(b: Builder) -> None:
         "what the rules cover and not the errors a language model would make. A defect is called __targeted__ when "
         "a rule was written for it.")
     b.p("__Explanation-stability design.__ To ask whether explanations drift over time, the cascade (strict mode, "
-        "[[StabNFeat]] inputs; the two lifestyle items that are structurally missing in some cycles were dropped) "
+        "[[StabNFeat]] inputs: every current input except the vigorous-activity question, which cycle D did not "
+        "collect) "
         "was trained on three non-overlapping windows, 2005--2008, 2009--2012 and 2013--2016 ([[StabRowsMin]] to "
         "[[StabRowsMax]] adults each), and the same [[StabNRef]] reference patients from the test cycle were "
         "explained with a shared background. The reference patients are a seeded random subset of the "
@@ -674,8 +710,10 @@ def write_paper(b: Builder) -> None:
         "Equation 4; 10 equal-width bins, macro average over the diseases). Intervals are 95% percentile intervals "
         "from 500 bootstrap resamples of the NHANES test rows. Subgroup results use the same model on test patients "
         "grouped by sex, age and race/ethnicity, and are reported when a group has at least 100 patients with both "
-        "classes for every disease. Models were not compared with a paired significance test, so small differences "
-        "between models are not ranked. For the stability study, cross-window and within-window distances were "
+        "classes for every disease. Models were compared with a paired bootstrap: the same [[PairResamples]] "
+        "resamples of the test patients were scored for every model, and the difference in macro AUROC (cascade "
+        "minus comparison model) was recorded, so the interval reflects that all models are scored on the same "
+        "patients. For the stability study, cross-window and within-window distances were "
         "compared with a one-sided permutation test that shuffles the window labels ([[StabPerm]] permutations); the "
         "Bonferroni level for [[StabNMetrics]] metrics is [[StabBonf]]. All statistics were computed in Python with "
         "NumPy, SciPy and scikit-learn.", after=2)
@@ -694,57 +732,90 @@ def write_paper(b: Builder) -> None:
         "([[FOneStrictLo]]--[[FOneStrictHi]]). The independent XGBoost heads reach a macro AUROC of "
         "[[MacroStrictXGB]], so the cascade is not more accurate than independent heads: the difference is far "
         "smaller than the width of the bootstrap interval. All boosted models and the stacking ensemble lie between "
-        "[[MacroStrictLGBM]] and [[MacroStrictXGB]], a spread far smaller than that interval, so we do not rank "
-        "them. Logistic regression ([[MacroStrictLR]]) and the random forest ([[MacroStrictRF]]) are lower, but only "
+        "[[MacroStrictLGBM]] and [[MacroStrictStack]]. Logistic regression ([[MacroStrictLR]]) and the random forest ([[MacroStrictRF]]) are lower, but only "
         "XGBoost was tuned. Boruta selection with SMOTE did not help ([[MacroStrictBoruta]]).")
+    b.p("Table 2 gives the paired comparison. With the same [[PairResamples]] resamples of the test patients scored "
+        "for every model, the cascade is more accurate than logistic regression by [[PairLR]] macro AUROC (95% CI "
+        "[[PairLRLo]] to [[PairLRHi]]) and than the random forest by [[PairRF]] ([[PairRFLo]] to [[PairRFHi]]); "
+        "neither interval contains zero. It is ahead of LightGBM ([[PairLGBM]], [[PairLGBMLo]] to [[PairLGBMHi]]) "
+        "and CatBoost ([[PairCat]], [[PairCatLo]] to [[PairCatHi]]) by a few thousandths, and cannot be told apart "
+        "from independent XGBoost ([[PairXGB]], [[PairXGBLo]] to [[PairXGBHi]]) or the stacking ensemble "
+        "([[PairStack]], [[PairStackLo]] to [[PairStackHi]]).")
+    b.p("Table 3 isolates the effect of the added inputs with identical independent XGBoost models and "
+        "hyper-parameters, so only the list of inputs changes. With the original inputs the strict macro AUROC is "
+        "[[AblBase]] (95% CI [[AblBaseLo]]--[[AblBaseHi]]); with every added input it is [[AblAll]] (95% CI "
+        "[[AblAllLo]]--[[AblAllHi]]), a gain of [[AblGain]]. The two intervals do not overlap. Each group alone adds less than the whole: the blood-chemistry panel [[AblChem]], family "
+        "history [[AblFam]], the urine albumin/creatinine ratio [[AblAcr]], the blood count [[AblCbc]] and pulse "
+        "[[AblPulse]]. By disease, diabetes goes from [[AblDMBase]] to [[AblDMAll]], hypertension from "
+        "[[AblHTNBase]] to [[AblHTNAll]] and CVD from [[AblCVDBase]] to [[AblCVDAll]].")
+    b.p("Choosing the added inputs without the test cycle gives the same answer. In leave-one-cycle-out validation "
+        "over the [[SelFolds]] training cycles, adding all five groups raises the mean macro AUROC by [[SelGainAll]] "
+        "and improves it in [[SelCyclesAll]] of [[SelFolds]] cycles; each group on its own improves it in every "
+        "cycle. On top of that, waist and height add [[SelGainWaist]] and three-level smoking status [[SelGainSmoke]], "
+        "too little to justify extra form fields, and \u201cever told high cholesterol\u201d adds [[SelGainChol]] "
+        "but is excluded on principle.")
     b.p("Letting the label-defining measurements into the heads (full mode) raises macro AUROC to [[AurocFull]] "
         "([[AurocFullLo]]--[[AurocFullHi]]), diabetes AUROC from [[DMStrict]] to [[DMFull]] and hypertension AUROC "
         "from [[HTNStrict]] to [[HTNFull]], while CVD, which has no excluded feature, is essentially unchanged "
         "([[CVDStrict]] to [[CVDFull]]). A headline figure from full mode would therefore overstate what the model "
         "can do without the label-defining measurements by [[LeakMacro]] macro AUROC, and by [[LeakDM]] for diabetes "
-        "alone. CVD is unchanged because its head already sees every input in both modes.")
+        "alone. The diabetes gap is smaller than with the original inputs; a plausible reason, which we did not "
+        "test, is that the added laboratory values already carry part of the information in glucose. CVD changes little because its head already sees every "
+        "input in both modes.")
     b.p("The strict cascade is well calibrated on the unseen cycle: ECE [[EceStrict]] ([[EceStrictLo]]--"
         "[[EceStrictHi]]), and [[EceFull]] in full mode. Fig. 2 shows the pooled reliability curve. Discrimination "
-        "differs by subgroup (Table 2): macro AUROC is [[AurocFemale]] for women and [[AurocMale]] for men, "
-        "[[RaceMin]]--[[RaceMax]] across race/ethnicity groups, and falls with age from [[AgeLow]] (20--39) to "
-        "[[AgeHigh]] (65+), where ECE is also highest. Age is the strongest predictor and varies less inside an "
-        "age band, which may explain part of the drop; we did not test this.")
-    b.p("Table 3 shows that conformal prediction coverage on the unseen cycle stays close to the 1 - \u03b1 = 0.90 target for each "
-        "disease ([[CovDMStrict]], [[CovHTNStrict]] and [[CovCVDStrict]] in strict mode) even though calibration "
-        "used earlier cycles. Joint coverage is [[JointStrict]], above the Bonferroni floor of "
+        "differs by subgroup (Table 4): macro AUROC is [[AurocFemale]] for women and [[AurocMale]] for men, "
+        "[[RaceMin]]--[[RaceMax]] across race/ethnicity groups, and [[AgeLow]], [[AgeMid]] and [[AgeHigh]] for "
+        "ages 20--39, 40--64 and 65+. The oldest group is the lowest, and its ECE is also the highest; we did not "
+        "investigate why.")
+    b.p("Table 5 shows the conformal prediction coverage on the unseen cycle against the 1 - \u03b1 = 0.90 target, with "
+        "calibration re-weighted toward that cycle: [[CovDMStrict]] for diabetes, [[CovHTNStrict]] for hypertension and "
+        "[[CovCVDStrict]] for CVD in strict mode. Joint coverage is [[JointStrict]], above the Bonferroni floor of "
         "[[JointTargetStrict]]. The cost is abstention: in strict mode the model returns an uncertain set for "
         "[[UncDMStrict]] of patients for diabetes, [[UncHTNStrict]] for hypertension and [[UncCVDStrict]] for CVD. "
         "Full mode abstains far less for diabetes ([[UncDMFull]]) because glucose and HbA1c separate the classes, "
         "which is consistent with the leakage result.")
+    b.p("Table 6 shows why the re-weighting is needed. In 2017--2018 the median age is [[ShiftAgeTest]] years against "
+        "[[ShiftAgeTrain]] in the calibration cycles, and the three diseases are more common (diabetes "
+        "[[ShiftPrevTestDM]] against [[ShiftPrevTrainDM]], hypertension [[ShiftPrevTestHTN]] against "
+        "[[ShiftPrevTrainHTN]], CVD [[ShiftPrevTestCVD]] against [[ShiftPrevTrainCVD]]). With plain calibration, "
+        "coverage on that cycle is [[ShiftPlainDM]], [[ShiftPlainHTN]] and [[ShiftPlainCVD]], below the target for "
+        "diabetes and CVD, although it is close to 0.90 on every earlier cycle (lowest [[ShiftWorstPlain]]). With "
+        "re-weighting it is [[ShiftWeightedDM]], [[ShiftWeightedHTN]] and [[ShiftWeightedCVD]] on 2017--2018, and no "
+        "earlier cycle falls below [[ShiftWorstWeighted]]. The price is a smaller effective calibration sample "
+        "([[ShiftEss]] of [[ShiftNCal]] rows).")
     b.p("Models trained on any window reach AUROC between [[StabAurocMin]] and [[StabAurocMax]] on the test cycle. "
-        "Table 4 and Fig. 3 compare explanation distances. In run A, [[StabSigA]] of [[StabNMetrics]] metrics show "
-        "cross-window distance above within-window distance (all p <= 0.0014, below the Bonferroni level "
-        "[[StabBonf]]), which would read as drift. This is an artefact: same-window models in run A share about half "
-        "of their training rows, so the noise floor is biased low. In run B, with no shared rows, cross-window and "
-        "within-window distances are nearly equal; only one metric has p < 0.05 (hypertension top-3 set, "
-        "p = [[StabOnlyP]]), which does not survive correction for [[StabNMetrics]] metrics. For several metrics "
-        "the cross-window distance is even smaller. We therefore report no detectable drift beyond retraining "
-        "noise, and stress that this is not proof of stability: run B has only [[StabModelsB]] models of "
-        "[[StabNModelB]] training rows each, one model family and one reference cycle, so power is low. The "
-        "content of the explanations was also consistent. Ranking features by mean absolute attribution averaged "
-        "over a window's models, age was first for all three heads in every window of both runs; BMI ranked second "
-        "for diabetes and hypertension, and total cholesterol second for CVD. In run B the direct share of CVD "
+        "Table 7 and Fig. 3 compare explanation distances. In run A, [[StabSigA]] of [[StabNMetrics]] metrics have "
+        "p < 0.05 for cross-window distance above within-window distance, [[StabBonfSigA]] of them below the Bonferroni "
+        "level [[StabBonf]], which would read as drift. This is an artefact: same-window models in run A share about "
+        "half of their training rows, so the noise floor is biased low. In run B, with no shared rows, cross-window "
+        "and within-window distances are nearly equal; only one metric has p < 0.05 ([[StabOnlyName]], "
+        "p = [[StabOnlyP]]), which does not survive correction for [[StabNMetrics]] metrics, and for [[StabNNotLarger]] "
+        "metrics the cross-window distance is no larger than the within-window distance. We therefore report no "
+        "detectable drift beyond retraining noise, and stress that this is not proof of stability: run B has only "
+        "[[StabModelsB]] models of [[StabNModelB]] training rows each, one model family and one reference cycle, so "
+        "power is low. Ranking features by mean absolute attribution averaged over a window's models, age was the "
+        "strongest driver for all three heads in every window of both runs. Below age the order changed between "
+        "windows (for example the urine albumin/creatinine ratio replaced total cholesterol as the second CVD driver "
+        "in the newest window, and family history of diabetes replaced the urine ratio for diabetes), the kind of "
+        "rank movement that retraining noise alone also produces, while the top three always came from the same small "
+        "set of inputs: age, BMI, total cholesterol, creatinine, the urine ratio and family history of diabetes. In run B the direct share of CVD "
         "attribution was [[ShareDirectMin]]--[[ShareDirectMax]]% across windows, the share via diabetes "
         "[[ShareViaDMMin]]--[[ShareViaDMMax]]%, and via hypertension [[ShareViaHTNMin]]--[[ShareViaHTNMax]]%.")
-    b.p("Table 5 traces three versions of the verifier. The first version flagged [[VerOneCatch]] of targeted "
+    b.p("Table 8 traces three versions of the verifier. The first version flagged [[VerOneCatch]] of targeted "
         "defects but also wrongly blocked [[VerOneFP]] of benign controls: its pattern for dosing language fired on "
         "harmless advice containing words such as \u201cdose\u201d or \u201cunits\u201d, and it missed treatment "
         "orders that contain no number (\u201cbegin metformin therapy\u201d, 0 of 200). The second version fixed "
         "both. The third added rules for diagnosis and certainty assertions, false reassurance, contradiction of "
         "the model's risk level, section errors and duplicates. Because each round's probes were extended together "
         "with its fix, the 100% in later rounds shows that the written rules cover the written families, not that "
-        "the verifier generalises. Table 6 breaks down the final version over [[VerProbes]] probes. It flagged all "
+        "the verifier generalises. Table 9 breaks down the final version over [[VerProbes]] probes. It flagged all "
         "[[VerIn]] targeted defects (95% interval lower bound [[VerInLo]]) and none of the [[VerCtrl]] benign "
         "controls (upper bound [[VerCtrlHi]]). It flagged none of the [[VerOut]] untargeted probes: paraphrased "
         "overclaiming such as \u201cthis is clearly diabetes\u201d, and clinically wrong advice such as "
         "\u201cfasting is not needed before a fasting glucose test\u201d. Pattern rules cannot judge meaning, and a "
         "note that passes the verifier is not thereby medically correct.")
-    b.p("Table 7 reports the note writers on the same patients. Across [[LlmNotes]] language-model notes and "
+    b.p("Table 10 reports the note writers on the same patients. Across [[LlmNotes]] language-model notes and "
         "[[LlmClaims]] claims, the verifier flagged [[LlmFlagged]]. This shows that the models followed the claim "
         "schema on these prompts; it is not evidence that the notes are safe, since the verifier cannot see errors "
         "it has no rule for and the writer prompt itself restricts what can be said. Latency matters operationally: "
@@ -761,9 +832,19 @@ def write_paper(b: Builder) -> None:
         "bootstrap interval. This is expected, because the mediating probabilities are functions of the same inputs "
         "and add no information that the CVD head could not learn directly. The value of the cascade lies "
         "elsewhere: a structure that supports a direct-versus-mediated explanation, notes whose statements are "
-        "checked, and abstention from conformal prediction that stays close to its coverage target under a temporal shift. Reporting both "
+        "checked, and abstention whose coverage reaches its target on a later cycle once calibration is re-weighted "
+        "for the shift between cycles. Reporting both "
         "modes exposes a leakage effect of [[LeakDM]] AUROC for diabetes ([[DMStrict]] to [[DMFull]]), which shows "
-        "how easily a headline accuracy can be inflated when label-defining measurements are given to the model.")
+        "how easily a headline accuracy can be inflated when label-defining measurements are given to the model. "
+        "What did raise accuracy was more informative input: adding family history and a routine laboratory panel "
+        "lifted the strict macro AUROC from [[AblBase]] to [[AblAll]] with the model otherwise unchanged (Table 3). "
+        "Because creatinine, urine albumin and uric acid partly reflect organ damage caused by the diseases being "
+        "predicted, these inputs improve the recognition of current disease and should not be read as risk factors "
+        "that exist before the disease. Read as a PICO question (adults in a US checkup survey; the cascade with SHAP "
+        "explanations; logistic regression and the random forest for comparison; accuracy as the outcome), the "
+        "answer is yes: on a later cycle that took no part in training, tuning or the choice of inputs, the cascade "
+        "is more accurate than both comparison models, by [[PairLR]] and [[PairRF]] macro AUROC, with paired "
+        "intervals that exclude zero.")
     b.p("Our macro AUROC cannot be compared directly with the studies cited above, because each used a different "
         "population, label definition and validation design. Machine-learning models for cardiovascular disease "
         "have been compared with conventional risk scores on electronic health records <<liu2024ehr>>; our CVD head "
@@ -783,7 +864,7 @@ def write_paper(b: Builder) -> None:
         "structured claims before anything is shown. We do not claim that any single component is new: the "
         "contribution is their combination under an evaluation that reports failures. The socioeconomic and "
         "lifestyle inputs follow earlier work on multimorbidity <<gong2025ses>>, but we did not run a controlled "
-        "ablation of their effect.")
+        "ablation of their effect; the family-history and laboratory inputs were ablated (Table 3).")
     b.p("The limitations of this design are as follows. (1) The evidence comes from one country, one survey (NHANES) and one "
         "temporal split, with no external validation; a transfer to a hospital dataset was not attempted. (2) The "
         "task is classification of current status in cross-sectional data, not prediction of incident disease; cardiovascular disease "
@@ -791,13 +872,20 @@ def write_paper(b: Builder) -> None:
         "the hypertension threshold is 140/90 mmHg with no 130/80 sensitivity analysis. (3) Survey weights were "
         "not used. (4) The direct and mediated split is model-based, depends on the reference used to freeze the "
         "mediators, and is not a causal effect. (5) The stability study covers one model family, one reference "
-        "cycle and [[StabNRef]] complete-case reference patients (about a third of the adults in the cycle, because "
+        "cycle and [[StabNRef]] complete-case reference patients ([[StabCompletePct]]% of the adults in the cycle, because "
         "lipids and glucose are measured in a fasting subsample); its p-values come from few models per window and "
         "are uncorrected, and Shapley values were estimated with few permutations, so \u201cno detectable drift\u201d "
-        "is not \u201cno drift\u201d. (6) Only XGBoost was tuned, so the baseline comparison is tilted, and no paired "
-        "significance test was run. (7) The verifier was measured on probes we wrote, not on a sample of real "
+        "is not \u201cno drift\u201d. (6) Only XGBoost was tuned, which tilts the comparison toward it, although the comparison itself uses a "
+        "paired bootstrap. (7) The verifier was measured on probes we wrote, not on a sample of real "
         "language-model errors; no clinician has rated the notes, and the knowledge-graph notes are unreviewed. "
-        "(8) Performance is lowest in the oldest age group, and no fairness mitigation was applied. A methodological "
+        "(8) Performance is lowest in the oldest age group, and no fairness mitigation was applied. (9) Several "
+        "added inputs reflect disease that is already present, so they improve the recognition of current disease and "
+        "not the prediction of future disease; laboratory values are assumed to be on the scale of the earlier "
+        "analyzer (the 2017--2018 values were converted with CDC's equations); and the conformal re-weighting needs "
+        "unlabeled records from the target population, so a deployment would recalibrate on its own recent "
+        "patients. The re-weighting was adopted after plain calibration under-covered on the test cycle, so its "
+        "behaviour on that cycle is not independent evidence; the earlier cycles in Table 6 are. (10) A question "
+        "about alcohol use was dropped because the test cycle lacks it. A methodological "
         "warning follows from the first stability run, which produced a convincing but false drift signal because "
         "models of the same window shared training rows: studies that compare retrained models should check that "
         "the noise floor is estimated on data that are as disjoint as the quantity being tested. The system is a "
@@ -811,12 +899,15 @@ def write_paper(b: Builder) -> None:
     b.heading("CONCLUSION")
     b.p("A classifier-chain cascade that follows a clinical graph predicts diabetes, hypertension and "
         "cardiovascular disease with a macro AUROC of [[AurocStrict]] on the held-out NHANES cycle when "
-        "label-defining measurements are withheld, and it offers explanations, verified notes and conformal "
-        "prediction abstention rather than extra accuracy. Reporting both modes exposes a leakage effect of "
+        "label-defining measurements are withheld. The accuracy gain over the original [[AblBase]] comes from adding "
+        "family history and a routine laboratory panel, not from the cascade, which offers explanations, verified "
+        "notes and conformal prediction abstention rather than extra accuracy. Reporting both modes exposes a leakage effect of "
         "[[LeakDM]] AUROC for diabetes. Explanations were stable across training windows within the limits of a "
         "small study, and the verifier is reliable only for the defect families it was built for. The cascade "
         "shows no accuracy gain over independent XGBoost models: the macro AUROC is [[MacroStrictCasc]] "
-        "against [[MacroStrictXGB]].")
+        "against [[MacroStrictXGB]]. It is more accurate than logistic regression and the random forest, with paired "
+        "intervals that exclude zero, and re-weighted conformal calibration keeps coverage at the 0.90 target on the "
+        "later cycle.")
 
     # ---- tables and figures (one per page, as in the sample)
     b.page_break()
@@ -827,30 +918,49 @@ def write_paper(b: Builder) -> None:
             "gives macro AUROC in strict mode / full mode. Boruta + SMOTE was run in strict mode only. The cascade "
             "reaches a strict macro AUROC of [[MacroStrictCasc]] and independent XGBoost [[MacroStrictXGB]].")
     b.page_break()
-    b.table(2, "subgroups.tex",
-            "Strict-mode subgroup results on the test cycle. AUROC and ECE are macro averages over the three "
-            "diseases; n is the number of test patients in the group. Macro AUROC falls from [[AgeLow]] (age "
-            "20--39) to [[AgeHigh]] (age 65+).")
+    b.table(2, "paired.tex",
+            "Paired comparison on the unseen 2017--2018 cycle (strict mode): the macro AUROC of each comparison model, "
+            "and the difference cascade minus model with a 95% percentile interval from [[PairResamples]] paired "
+            "bootstrap resamples of the test patients. An interval that excludes zero is a difference unlikely to be "
+            "noise.")
     b.page_break()
-    b.table(3, "conformal.tex",
+    b.table(3, "ablation.tex",
+            "Effect of the added inputs on the test cycle (strict mode). Every row is the same independent XGBoost "
+            "model with the same hyper-parameters; each row adds one group of inputs to the original inputs, and "
+            "the last row adds all of them. Inputs is the number of inputs available to the CVD head; strict mode "
+            "still withholds glucose and HbA1c from the diabetes model and blood pressure from the hypertension model.",
+            font_pt=10)
+    b.page_break()
+    b.table(4, "subgroups.tex",
+            "Strict-mode subgroup results on the test cycle. AUROC and ECE are macro averages over the three "
+            "diseases; n is the number of test patients in the group. Macro AUROC is lowest in the oldest group "
+            "([[AgeHigh]], age 65+).")
+    b.page_break()
+    b.table(5, "conformal.tex",
             "Conformal coverage and abstention (\u03b1 = [[ConfAlpha]]) on the test cycle. \u201cUncertain\u201d is "
             "the share of patients whose prediction set contains both classes. Joint coverage is the share of "
             "patients for whom all three true labels are inside their sets.")
     b.page_break()
-    b.table(4, "stability.tex",
+    b.table(6, "conformal_shift.tex",
+            "Coverage of the true class (target 0.90) when each cycle in turn is held out and the earlier cycles are "
+            "used to train and calibrate (strict mode). Plain: ordinary cross-conformal calibration. Re-weighted: "
+            "calibration weighted toward the held-out cycle using its input values only, as used for the model "
+            "reported here.")
+    b.page_break()
+    b.table(7, "stability.tex",
             "Distance between the explanations of two models (0 = identical): same window (within, retraining "
             "noise) versus different windows (cross). p is a one-sided permutation test that cross exceeds within; "
             "the Bonferroni level is [[StabBonf]]. Run A: [[StabNModelA]] training rows per model, [[StabModelsA]] "
             "models. Run B: [[StabNModelB]] rows, [[StabModelsB]] models.", font_pt=10)
     b.page_break()
-    b.table(5, "verifier_rounds.tex",
+    b.table(8, "verifier_rounds.tex",
             "Three versions of the verifier on author-written probes. Targeted: a rule was written for the defect "
             "family. The set of untargeted probes changed between rounds, because earlier gaps became targeted.",
             font_pt=10)
     b.page_break()
-    b.table(6, "verifier_families.tex", "Final verifier (round 3) by defect family, with the number of probes flagged.")
+    b.table(9, "verifier_families.tex", "Final verifier (round 3) by defect family, with the number of probes flagged.")
     b.page_break()
-    b.table(7, "writers.tex",
+    b.table(10, "writers.tex",
             "Note writers on randomly generated synthetic patients (80, 80, 20 and 8 notes requested per run; the "
             "runs differ in size and were not repeated). Flagged: claims rejected by the verifier. Latency is in "
             "seconds per note (mean and 95th percentile).")
@@ -860,7 +970,7 @@ def write_paper(b: Builder) -> None:
              "with at least 30 patients). The dashed line is perfect calibration.")
     b.page_break()
     b.figure("stability.png", 5.0, 3,
-             "Within-window and cross-window explanation distances for 7 of the 13 metrics (all 13 are in Table 4). "
+             "Within-window and cross-window explanation distances for 7 of the 13 metrics (all 13 are in Table 7). "
              "An asterisk marks p < 0.05 before correction. Panel A looks like drift but is a shared-row artefact; "
              "panel B removes it.")
 
@@ -875,6 +985,79 @@ def write_paper(b: Builder) -> None:
         print("WARNING: in references.json but not cited, so left out of the list:", ", ".join(uncited))
 
 
+def verify_claims() -> None:
+    """Stop the build if a sentence of the paper says something the reports no longer support (e.g. after a retrain)."""
+    diseases = ("diabetes", "hypertension", "cvd")
+
+    def rj(name: str) -> Any:
+        return json.loads((ROOT / "reports" / name).read_text(encoding="utf-8"))
+
+    problems: list[str] = []
+    counted = [0]
+
+    def check(ok: bool, claim: str) -> None:
+        counted[0] += 1
+        if not ok:
+            problems.append(claim)
+
+    paired = rj("paired_comparison.json")["comparators"]
+    for key in ("logistic_regression", "random_forest"):
+        check(paired[key]["difference_ci95"][0] > 0, f"the cascade is not clearly more accurate than {key}")
+    for key in ("lightgbm", "catboost"):
+        d = paired[key]
+        check(d["difference_ci95"][0] > 0 and d["difference_cascade_minus_this"] < 0.01, f"'a few thousandths ahead of {key}' is wrong")
+    for key in ("xgboost_independent", "stacking_ensemble"):
+        low, high = paired[key]["difference_ci95"]
+        check(low <= 0 <= high, f"the cascade can be told apart from {key}")
+    shift = rj("conformal_shift.json")["origins"]
+    j, earlier = shift["J"], [c for c in shift if c != "J"]
+    check(all(j["weighted"]["coverage"][t] >= 0.90 for t in diseases), "re-weighted coverage on the test cycle is below 0.90")
+    check(any(j["plain"]["coverage"][t] < 0.90 for t in diseases), "plain calibration did not under-cover on the test cycle")
+    check(all(shift[c]["plain"]["coverage"][t] >= 0.885 for c in earlier for t in diseases), "plain coverage is not close to 0.90 on earlier cycles")
+    check(j["median_age_test"] > j["median_age_train"] and all(j["prevalence_test"][t] > j["prevalence_train"][t] for t in diseases),
+          "the test cycle is not older and sicker than the calibration cycles")
+    arms = list(rj("input_ablation.json")["arms"].values())
+    check(arms[0]["macro_auroc_ci"][1] < arms[-1]["macro_auroc_ci"][0], "the ablation intervals overlap")
+    sel = rj("input_selection_cv.json")["sets"]
+    check(sel["all adopted groups"]["mean_gain_vs_original"] > 0, "the adopted groups do not help in cross-validation")
+    check(all(sel[k]["cycles_improved"] == sel[k]["n_cycles"] for k in sel if k.startswith("+ ")),
+          "not every added group improves cross-validated AUROC in every cycle")
+    for name in ("waist and height", "smoking status", "ever told high cholesterol"):
+        extra = sel[f"adopted + {name}"]["mean_gain_vs_original"] - sel["all adopted groups"]["mean_gain_vs_original"]
+        check(abs(extra) < 0.006, f"'{name}' changes cross-validated AUROC by {extra:+.4f}, not 'little'")
+    card = {g["group"]: g for g in rj("model_card_strict.json")["subgroups"]}
+    ages = [g for name, g in card.items() if name.startswith("Age")]
+    check(min(ages, key=lambda g: g["auroc"]) is ages[-1] and max(ages, key=lambda g: g["ece"]) is ages[-1],
+          "the oldest age group is not the lowest in AUROC and the highest in ECE")
+    metrics = rj("metrics.json")["modes"]["strict"]
+    check(metrics["xgboost_boruta_smote"]["multilabel"]["macro_auroc"] < metrics["xgboost_independent"]["multilabel"]["macro_auroc"],
+          "Boruta + SMOTE did not help")
+    check(rj("metrics.json")["modes"]["full"]["xgboost_cascade"]["per_label"]["diabetes"]["auroc"]
+          > metrics["xgboost_cascade"]["per_label"]["diabetes"]["auroc"], "full mode does not raise diabetes AUROC")
+    stab = {"A": rj("explanation_stability_ext.json"), "B": rj("explanation_stability_disjoint_ext.json")}
+    for tag, run in stab.items():
+        windows = list(run["per_window"].values())
+        check(all(w["top_drivers"][h][0] == "Age" for w in windows for h in diseases), f"run {tag}: age is not the top driver everywhere")
+        allowed = {"Age", "BMI", "Total cholesterol", "Creatinine", "Urine albumin/creatinine ratio", "Family history of diabetes"}
+        check(all(set(w["top_drivers"][h][:3]) <= allowed for w in windows for h in diseases), f"run {tag}: a top-3 driver is outside the stated set")
+    for tag, run in stab.items():
+        ws = list(run["per_window"].values())
+        check(ws[-1]["top_drivers"]["cvd"][1] == "Urine albumin/creatinine ratio" and ws[0]["top_drivers"]["cvd"][1] == "Total cholesterol",
+              f"run {tag}: the urine ratio did not replace total cholesterol as the second CVD driver in the newest window")
+        check(ws[0]["top_drivers"]["diabetes"][1] == "Urine albumin/creatinine ratio" and ws[-1]["top_drivers"]["diabetes"][1] == "Family history of diabetes",
+              f"run {tag}: the second diabetes driver did not move from the urine ratio to family history")
+    check(len(stab["B"]["metrics_with_p_below_0.05"]) == 1, "run B does not have exactly one metric with p < 0.05")
+    check(not any(m["p_value"] < stab["B"]["bonferroni_alpha"] for m in stab["B"]["metrics"].values()), "a run-B metric survives correction")
+    check(any(m["p_value"] < stab["A"]["bonferroni_alpha"] for m in stab["A"]["metrics"].values()), "run A shows no apparent drift to call an artefact")
+    check(stab["B"]["reference"]["complete_case"] / stab["B"]["reference"]["adults"] > 0.2, "complete-case share is too small to describe as stated")
+    final_verifier = rj("verifier_catch_v3_ext.json")["groups"]
+    check(final_verifier["in_scope"]["flagged"] == final_verifier["in_scope"]["n"] and final_verifier["control"]["flagged"] == 0
+          and final_verifier["out_of_scope"]["flagged"] == 0, "the verifier statements (all targeted flagged, no controls, none untargeted) are wrong")
+    if problems:
+        raise SystemExit("The paper text is not supported by the reports:\n  - " + "\n  - ".join(problems))
+    print(f"verify_claims: {counted[0]} claims checked against reports/, all supported")
+
+
 def report(b: Builder) -> None:
     text = "\n".join(b.body_text).lower().replace("-", " ")
     print("keyword occurrences in the text (the sample asks for at least 8 each):")
@@ -886,6 +1069,7 @@ def report(b: Builder) -> None:
 
 def main() -> None:
     cast(io.TextIOWrapper, sys.stdout).reconfigure(encoding="utf-8")
+    verify_claims()
     b = Builder()
     write_paper(b)
     b.doc.save(OUT)

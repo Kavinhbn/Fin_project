@@ -20,6 +20,9 @@ python_version = "3.10"
 ignore_missing_imports = true
 warn_unused_ignores = true
 
+[tool.ruff.lint.per-file-ignores]
+"*.ipynb" = ["I001"]  # notebook cells keep imports next to the code they explain
+
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
 

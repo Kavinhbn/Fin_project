@@ -12,6 +12,15 @@ from typing import Any
 import _bootstrap  # noqa: F401  (repo root on sys.path)
 import matplotlib
 
+from common.config import TARGETS
+from data_preprocessing.features import (
+    BP_FEATURES,
+    CORE_FEATURES,
+    EXTENDED_FEATURES,
+    GLUCOSE_FEATURES,
+)
+from data_preprocessing.nhanes import CYCLES
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -50,8 +59,26 @@ def load(name: str) -> Any:
     return json.loads((R / name).read_text(encoding="utf-8"))
 
 
+def final_verifier() -> Any:
+    """The final verifier rules, scored on assessments of the current model when that report exists."""
+    return load("verifier_catch_v3_ext.json" if (R / "verifier_catch_v3_ext.json").exists() else "verifier_catch_v3.json")
+
+
+def stability_runs() -> tuple[Any, Any]:
+    """(run A, run B). The extended-input runs are used when they exist; the originals are the 15-input study."""
+    if (R / "explanation_stability_ext.json").exists() and (R / "explanation_stability_disjoint_ext.json").exists():
+        return load("explanation_stability_ext.json"), load("explanation_stability_disjoint_ext.json")
+    return load("explanation_stability.json"), load("explanation_stability_disjoint.json")
+
+
 def f3(x: float) -> str:
     return f"{x:.3f}"
+
+
+def sgn(x: float) -> str:
+    """Signed 3-decimal number; a value that rounds to zero is shown as 0.000, never -0.000."""
+    t = f"{x:+.3f}"
+    return "0.000" if t in ("+0.000", "-0.000") else t
 
 
 def pct(k: int, n: int) -> str:
@@ -111,7 +138,7 @@ def stability_rows(a: dict[str, Any], b: dict[str, Any]) -> list[tuple[str, dict
 
 
 def table_stability() -> None:
-    a, b = load("explanation_stability.json"), load("explanation_stability_disjoint.json")
+    a, b = stability_runs()
     lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
              r" & \multicolumn{3}{c}{A: overlapping subsamples} & \multicolumn{3}{c}{B: disjoint chunks} \\",
              r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
@@ -127,7 +154,7 @@ def table_stability() -> None:
 def table_verifier_rounds() -> None:
     rounds = [("Round 1 (initial rules)", load("verifier_catch.json")),
               ("Round 2 (treatment-order fix)", load("verifier_catch_after_fix.json")),
-              ("Round 3 (final rules)", load("verifier_catch_v3.json"))]
+              ("Round 3 (final rules)", final_verifier())]
     lines = [r"\begin{tabular}{lccc}", r"\toprule",
              r"Verifier version & Targeted defects flagged & Benign controls flagged & Untargeted defects unflagged \\",
              r"\midrule"]
@@ -141,7 +168,7 @@ def table_verifier_rounds() -> None:
 
 
 def table_verifier_families() -> None:
-    cats = load("verifier_catch_v3.json")["categories"]
+    cats = final_verifier()["categories"]
     lines = [r"\begin{tabular}{lc}", r"\toprule", r"Defect family (round 3) & Flagged \\", r"\midrule"]
     covered_total = [0, 0]
     for family, keys in FAMILIES.items():
@@ -161,7 +188,7 @@ def table_verifier_families() -> None:
     lines.append(f"Benign controls (should not be flagged) & {fl:,}/{n:,} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("verifier_families.tex", "\n".join(lines) + "\n")
-    assert covered_total[1] == load("verifier_catch_v3.json")["groups"]["in_scope"]["n"], "family grouping missed a category"
+    assert covered_total[1] == final_verifier()["groups"]["in_scope"]["n"], "family grouping missed a category"
 
 
 # ---------------------------------------------------------------- Table: LLM writers
@@ -202,7 +229,7 @@ def fig_calibration() -> None:
 
 
 def fig_stability() -> None:
-    a, b = load("explanation_stability.json"), load("explanation_stability_disjoint.json")
+    a, b = stability_runs()
     names = [("diabetes_global_rank", "DM\nglobal"), ("diabetes_patient_rank", "DM\npatient"),
              ("hypertension_global_rank", "HTN\nglobal"), ("hypertension_patient_rank", "HTN\npatient"),
              ("cvd_global_rank", "CVD\nglobal"), ("cvd_patient_rank", "CVD\npatient"), ("cvd_shares_tv", "CVD\nshares")]
@@ -250,7 +277,8 @@ def fig_architecture() -> None:
         if label:
             ax.text((x0 + x1) / 2 + dx, (y0 + y1) / 2 + dy, label, fontsize=7, ha="center", color="0.25")
 
-    box(0.1, 6.4, 2.6, 1.9, "Inputs\n17 clinical,\ndemographic and\nlifestyle features")
+    n_inputs = len(CORE_FEATURES) + len(EXTENDED_FEATURES) + len(GLUCOSE_FEATURES) + len(BP_FEATURES)
+    box(0.1, 6.4, 2.6, 1.9, f"Inputs\n{n_inputs} clinical, demographic,\nlifestyle and\nlaboratory features")
     box(3.4, 7.6, 2.8, 1.3, "Diabetes head\nXGBoost + isotonic")
     box(3.4, 5.5, 2.8, 1.3, "Hypertension head\nXGBoost + isotonic")
     box(6.9, 6.4, 2.8, 1.9, "CVD head\nXGBoost + isotonic\nraw inputs +\n$p_{DM}$ + $p_{HTN}$")
@@ -264,7 +292,7 @@ def fig_architecture() -> None:
     ax.text(0.4, 4.9, "Leakage control (strict mode)", fontsize=7.5, fontweight="bold", va="top")
     ax.text(0.4, 4.3, "- HbA1c and fasting glucose are withheld\n  from the diabetes head\n"
             "- Blood pressure is withheld from the\n  hypertension head\n"
-            "- The CVD head keeps all 17 inputs\n"
+            f"- The CVD head keeps all {n_inputs} inputs\n"
             "- Full mode (reported separately) keeps\n  every input, to show the leakage effect",
             fontsize=7, va="top", linespacing=1.35)
     arrow(2.7, 7.35, 3.4, 8.25)
@@ -283,6 +311,58 @@ def fig_architecture() -> None:
     fig.tight_layout(pad=0.3)
     fig.savefig(FIGS / "architecture.png", dpi=300)
     plt.close(fig)
+
+
+# ---------------------------------------------------------------- Table: input ablation
+def table_ablation() -> None:
+    arms = load("input_ablation.json")["arms"]
+    base = next(iter(arms.values()))["macro_auroc"]
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
+             r"Input set (strict mode) & Inputs & Diabetes & Hypert. & CVD & Macro AUROC (change) \\", r"\midrule"]
+    for name, a in arms.items():
+        delta = a["macro_auroc"] - base
+        change = "" if a is next(iter(arms.values())) else f" ({sgn(delta)})".replace("-", "$-$")
+        lines.append(f"{name} & {a['n_inputs']} & {f3(a['per_disease']['diabetes'])} & {f3(a['per_disease']['hypertension'])} & "
+                     f"{f3(a['per_disease']['cvd'])} & {f3(a['macro_auroc'])}{change} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("ablation.tex", "\n".join(lines) + "\n")
+
+
+# ---------------------------------------------------------------- Tables: conformal under shift, paired PICO comparison, input selection
+def table_conformal_shift() -> None:
+    origins = load("conformal_shift.json")["origins"]
+    lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
+             r" & \multicolumn{3}{c}{Plain calibration} & \multicolumn{3}{c}{Re-weighted (used)} \\",
+             r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+             r"Test cycle & Diabetes & Hypert. & CVD & Diabetes & Hypert. & CVD \\", r"\midrule"]
+    for cycle, o in origins.items():
+        years = CYCLES[cycle].replace("-", "--")
+        cells = [f3(o[kind]["coverage"][t]) for kind in ("plain", "weighted") for t in ("diabetes", "hypertension", "cvd")]
+        lines.append(f"{years} ({cycle}) & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("conformal_shift.tex", "\n".join(lines) + "\n")
+
+
+def table_paired() -> None:
+    comp = load("paired_comparison.json")["comparators"]
+    lines = [r"\begin{tabular}{lcc}", r"\toprule", r"Comparison model & Macro AUROC & Cascade minus model (95\% CI) \\", r"\midrule"]
+    for c in comp.values():
+        lo, hi = c["difference_ci95"]
+        diff = f"{sgn(c['difference_cascade_minus_this'])} ({sgn(lo)}, {sgn(hi)})".replace("-", "$-$")
+        lines.append(f"{c['label']} & {f3(c['macro_auroc'])} & {diff} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("paired.tex", "\n".join(lines) + "\n")
+
+
+def table_selection() -> None:
+    sets = load("input_selection_cv.json")["sets"]
+    lines = [r"\begin{tabular}{lccc}", r"\toprule", r"Input set & Mean macro AUROC & Gain vs original & Cycles improved \\", r"\midrule"]
+    for name, r in sets.items():
+        gain = "" if name == "original inputs" else f"{sgn(r['mean_gain_vs_original'])}".replace("-", "$-$")
+        done = "" if name == "original inputs" else f"{r['cycles_improved']} of {r['n_cycles']}"
+        lines.append(f"{name.capitalize()} & {f3(r['mean_macro_auroc'])} & {gain} & {done} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("selection.tex", "\n".join(lines) + "\n")
 
 
 # ---------------------------------------------------------------- Table: subgroups
@@ -320,6 +400,9 @@ def numbers() -> None:
     put("NCoThree", f"{data['comorbidity_counts']['three']:,}")
     put("MissLipid", f"{100 * min(data['missing_fraction'][c] for c in ('LBXGLU', 'LBDLDL', 'LBXTR')):.0f}--"
                      f"{100 * max(data['missing_fraction'][c] for c in ('LBXGLU', 'LBDLDL', 'LBXTR')):.0f}\\%")
+
+    ext_missing = [data["missing_fraction"][c] for c in EXTENDED_FEATURES]
+    put("MissExt", f"{100 * min(ext_missing):.0f}--{100 * max(ext_missing):.0f}\\%")
 
     short = {"logistic_regression": "LR", "random_forest": "RF", "lightgbm": "LGBM", "catboost": "Cat",
              "xgboost_independent": "XGB", "xgboost_cascade": "Casc", "xgboost_boruta_smote": "Boruta",
@@ -368,7 +451,64 @@ def numbers() -> None:
     put("RaceMin", f3(min(races)))
     put("RaceMax", f3(max(races)))
 
-    runs = {"A": load("explanation_stability.json"), "B": load("explanation_stability_disjoint.json")}
+    abl = load("input_ablation.json")
+    abl_arms = list(abl["arms"].values())
+    first, last = abl_arms[0], abl_arms[-1]
+    put("NInputsCore", str(first["n_inputs"]))  # inputs the CVD head sees in the original set
+    put("NInputsAll", str(last["n_inputs"]))
+    put("NInputsNew", str(last["n_inputs"] - first["n_inputs"]))
+    put("AblBase", f3(first["macro_auroc"]))
+    put("AblAll", f3(last["macro_auroc"]))
+    put("AblAllLo", ci(last["macro_auroc_ci"])[0])
+    put("AblAllHi", ci(last["macro_auroc_ci"])[1])
+    put("AblBaseLo", ci(first["macro_auroc_ci"])[0])
+    put("AblBaseHi", ci(first["macro_auroc_ci"])[1])
+    put("AblGain", f"{last['macro_auroc'] - first['macro_auroc']:.3f}")
+    for key, name in (("Family", "Fam"), ("Pulse", "Pulse"), ("chemistry", "Chem"), ("count", "Cbc"), ("Urine", "Acr")):
+        arm = next(a for n, a in abl["arms"].items() if key in n)
+        put(f"Abl{name}", f"{sgn(arm['macro_auroc'] - first['macro_auroc'])}")
+    for t, tn in (("diabetes", "DM"), ("hypertension", "HTN"), ("cvd", "CVD")):
+        put(f"Abl{tn}Base", f3(first["per_disease"][t]))
+        put(f"Abl{tn}All", f3(last["per_disease"][t]))
+
+    shift = load("conformal_shift.json")["origins"]
+    for t, tn in (("diabetes", "DM"), ("hypertension", "HTN"), ("cvd", "CVD")):
+        put(f"ShiftPlain{tn}", f3(shift["J"]["plain"]["coverage"][t]))
+        put(f"ShiftWeighted{tn}", f3(shift["J"]["weighted"]["coverage"][t]))
+    earlier = [c for c in shift if c != "J"]
+    for kind, name in (("plain", "Plain"), ("weighted", "Weighted")):
+        put(f"ShiftWorst{name}", f3(min(shift[c][kind]["coverage"][t] for c in earlier for t in TARGETS)))
+    put("ShiftEss", f"{shift['J']['effective_calibration_size']:,.0f}")
+    for t, tn in (("diabetes", "DM"), ("hypertension", "HTN"), ("cvd", "CVD")):
+        put(f"ShiftPrevTrain{tn}", f"{100 * shift['J']['prevalence_train'][t]:.1f}\\%")
+        put(f"ShiftPrevTest{tn}", f"{100 * shift['J']['prevalence_test'][t]:.1f}\\%")
+    put("ShiftAgeTrain", f"{shift['J']['median_age_train']:.0f}")
+    put("ShiftAgeTest", f"{shift['J']['median_age_test']:.0f}")
+    put("ShiftNCal", f"{shift['J']['n_train']:,}")
+    put("ShiftEarlier", ", ".join(f"{CYCLES[c].replace('-', '--')}" for c in earlier))
+
+    paired = load("paired_comparison.json")["comparators"]
+    for key, name in (("logistic_regression", "LR"), ("random_forest", "RF"), ("lightgbm", "LGBM"), ("catboost", "Cat"),
+                      ("xgboost_independent", "XGB"), ("stacking_ensemble", "Stack")):
+        c = paired[key]
+        put(f"Pair{name}", f"{sgn(c['difference_cascade_minus_this'])}")
+        put(f"Pair{name}Lo", f"{sgn(c['difference_ci95'][0])}")
+        put(f"Pair{name}Hi", f"{sgn(c['difference_ci95'][1])}")
+    put("PairResamples", f"{load('paired_comparison.json')['resamples']:,}")
+
+    sel = load("input_selection_cv.json")["sets"]
+    put("SelFolds", str(sel["original inputs"]["n_cycles"]))
+    put("SelGainAll", f"{sgn(sel['all adopted groups']['mean_gain_vs_original'])}")
+    put("SelCyclesAll", str(sel["all adopted groups"]["cycles_improved"]))
+    for key, name in (("+ family history", "Fam"), ("+ pulse", "Pulse"), ("+ blood chemistry", "Chem"), ("+ blood count", "Cbc"),
+                      ("+ urine albumin/creatinine", "Acr"), ("adopted + waist and height", "Waist"),
+                      ("adopted + smoking status", "Smoke"), ("adopted + ever told high cholesterol", "Chol")):
+        gain = sel[key]["mean_gain_vs_original"] - (0.0 if name in ("Fam", "Pulse", "Chem", "Cbc", "Acr")
+                                                    else sel["all adopted groups"]["mean_gain_vs_original"])
+        put(f"SelGain{name}", f"{sgn(gain)}")
+        put(f"SelCycles{name}", str(sel[key]["cycles_improved"]))
+
+    runs = dict(zip("AB", stability_runs(), strict=True))
     for tag, run in runs.items():
         cfg = run["config"]
         put(f"StabNModel{tag}", f"{cfg['n_model']:,}")
@@ -380,6 +520,7 @@ def numbers() -> None:
     put("StabBonf", f"{runs['B']['bonferroni_alpha']:.4f}")
     put("StabNRef", str(runs["B"]["reference"]["explained"]))
     put("StabComplete", f"{runs['B']['reference']['complete_case']:,}")
+    put("StabCompletePct", f"{100 * runs['B']['reference']['complete_case'] / runs['B']['reference']['adults']:.0f}")
     put("StabAdultsJ", f"{runs['B']['reference']['adults']:,}")
     put("StabNFeat", str(len(cfg["features"])))
     put("StabPerm", f"{cfg['n_label_permutations']:,}")
@@ -396,8 +537,16 @@ def numbers() -> None:
         put(f"Share{name}Max", f"{100 * max(vals):.0f}")
     only = runs["B"]["metrics_with_p_below_0.05"]
     put("StabOnlyP", f"{runs['B']['metrics'][only[0]]['p_value']:.3f}" if len(only) == 1 else "n/a")
+    if len(only) == 1:
+        head, _, kind = only[0].partition("_")
+        put("StabOnlyName", f"{STAB_NAMES[head].lower()} {STAB_KIND.get(kind, 'direct/mediated share')}")
+    else:
+        put("StabOnlyName", "n/a")
+    put("StabNNotLarger", str(sum(m["cross_mean"] <= m["within_mean"] for m in runs["B"]["metrics"].values())))
+    for tag, run in runs.items():
+        put(f"StabBonfSig{tag}", str(sum(m["p_value"] < run["bonferroni_alpha"] for m in run["metrics"].values())))
 
-    ver = load("verifier_catch_v3.json")
+    ver = final_verifier()
     g = ver["groups"]
     put("VerProbes", f"{ver['n_probes']:,}")
     put("VerAssess", f"{ver['n_assessments']:,}")
@@ -429,7 +578,7 @@ def numbers() -> None:
 
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
-               table_writers, table_subgroups, numbers, fig_calibration, fig_stability, fig_architecture):
+               table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection, numbers, fig_calibration, fig_stability, fig_architecture):
         fn()
         print("ok", fn.__name__)
 

@@ -8,13 +8,36 @@ from __future__ import annotations
 
 import pandas as pd
 
-BASE_FEATURES: list[str] = [
+# The original inputs (the first published result, macro AUROC 0.824 in strict mode, also used the alcohol question).
+CORE_FEATURES: list[str] = [
     "RIDAGEYR", "SEX_MALE", "BMXBMI",
     "LBXTC", "LBDHDD", "LBDLDL", "LBXTR",
-    "SMOKER", "RIDRETH1", "EDUCATION", "INCOME_RATIO", "VIGOROUS_ACTIVITY", "ALCOHOL_12PLUS",
+    "SMOKER", "RIDRETH1", "EDUCATION", "INCOME_RATIO", "VIGOROUS_ACTIVITY",
 ]
+# Removed: the alcohol question (ALQ101, "12+ drinks/year"). NHANES dropped it in the 2017-2018 test cycle, so every
+# test patient had it missing; its effect could not be evaluated and the model's scores shifted for that reason alone.
+# Dropping it left test AUROC unchanged (0.8564 with, 0.8570 without) and lets calibration be re-weighted to the test cycle.
+# Extended inputs (all optional at prediction time): family history, pulse, routine blood chemistry
+# (creatinine, uric acid, ALT, AST, GGT, albumin, BUN), blood count, urine albumin/creatinine ratio.
+# None of them defines a label. Several (creatinine, albumin, ACR, uric acid) partly reflect organ
+# damage from disease that is already present, so they help to detect CURRENT status; they are not
+# pre-disease risk factors.
+EXTENDED_FEATURES: list[str] = [
+    "FAM_HEART_ATTACK", "FAM_DIABETES", "BPXPLS",
+    "LBXSCR", "LBXSUA", "LBXSATSI", "LBXSASSI", "LBXSGTSI", "LBXSAL", "LBXSBU",
+    "LBXWBCSI", "LBXHGB", "LBXPLTSI", "LBXRDW", "ACR",
+]
+BASE_FEATURES: list[str] = CORE_FEATURES + EXTENDED_FEATURES
 GLUCOSE_FEATURES: list[str] = ["LBXGH", "LBXGLU"]
 BP_FEATURES: list[str] = ["SBP_MEAN", "DBP_MEAN"]
+
+# Columns that define a label (or are a near-copy of one) and must never be inputs in ANY mode that
+# claims to be leakage-free: serum glucose from the chemistry panel (LBXSGL) is a near-copy of fasting
+# glucose; DIQ*/BPQ020/BPQ040A/MCQ160* are the doctor-told / medication / disease answers the labels use.
+NEVER_FEATURES: frozenset[str] = frozenset({
+    "LBXSGL", "DIQ010", "DIQ050", "DIQ070", "DIQ160", "BPQ020", "BPQ040A",
+    "MCQ160B", "MCQ160C", "MCQ160D", "MCQ160E", "MCQ160F",
+})
 
 # Features that define each label and must be excluded in strict mode.
 LEAKY: dict[str, list[str]] = {

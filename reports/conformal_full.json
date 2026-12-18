@@ -1,17 +1,21 @@
 {
+ "calibration": {
+  "weighted_for_covariate_shift": true,
+  "effective_calibration_size": 15672.107421875
+ },
  "alpha": 0.1,
  "target_per_label": 0.9,
  "target_joint_bonferroni": 0.7,
  "coverage_per_label": {
-  "diabetes": 0.8973755656108597,
-  "hypertension": 0.9040723981900453,
-  "cvd": 0.888868778280543
+  "diabetes": 0.9333936651583711,
+  "hypertension": 0.9113122171945701,
+  "cvd": 0.91710407239819
  },
- "coverage_joint": 0.7475113122171946,
+ "coverage_joint": 0.7931221719457013,
  "uncertain_rate": {
-  "diabetes": 0.05719457013574661,
-  "hypertension": 0.23638009049773756,
-  "cvd": 0.32361990950226244
+  "diabetes": 0.058823529411764705,
+  "hypertension": 0.2114027149321267,
+  "cvd": 0.3163800904977376
  },
  "empty_rate": {
   "diabetes": 0.0,
@@ -19,8 +23,8 @@
   "cvd": 0.0
  },
  "mean_set_size": {
-  "diabetes": 1.0571945701357466,
-  "hypertension": 1.2363800904977376,
-  "cvd": 1.3236199095022625
+  "diabetes": 1.0588235294117647,
+  "hypertension": 1.2114027149321267,
+  "cvd": 1.3163800904977376
  }
 }

@@ -25,7 +25,12 @@ FEATURE_LABEL: dict[str, str] = {
     "SMOKER": "Smoking", "LBXGH": "HbA1c", "LBXGLU": "Fasting glucose",
     "SBP_MEAN": "Systolic BP", "DBP_MEAN": "Diastolic BP",
     "RIDRETH1": "Race/ethnicity", "EDUCATION": "Education", "INCOME_RATIO": "Income-to-poverty ratio",
-    "VIGOROUS_ACTIVITY": "Vigorous physical activity", "ALCOHOL_12PLUS": "Regular alcohol use",
+    "VIGOROUS_ACTIVITY": "Vigorous physical activity",
+    "FAM_HEART_ATTACK": "Family history of heart attack", "FAM_DIABETES": "Family history of diabetes",
+    "BPXPLS": "Pulse rate", "LBXSCR": "Creatinine", "LBXSUA": "Uric acid", "LBXSATSI": "ALT (liver enzyme)",
+    "LBXSASSI": "AST (liver enzyme)", "LBXSGTSI": "GGT (liver enzyme)", "LBXSAL": "Serum albumin",
+    "LBXSBU": "Blood urea nitrogen", "LBXWBCSI": "White blood cell count", "LBXHGB": "Haemoglobin",
+    "LBXPLTSI": "Platelet count", "LBXRDW": "Red cell distribution width", "ACR": "Urine albumin/creatinine ratio",
     "p_diabetes": "Diabetes (predicted)", "p_hypertension": "Hypertension (predicted)",
 }
 

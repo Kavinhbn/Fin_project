@@ -12,6 +12,7 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel
 
+from common.config import percent
 from common.schemas import (
     Assessment,
     Disease,
@@ -209,13 +210,13 @@ class TemplateWriter:
     def write(self, a: Assessment) -> list[Claim]:
         claims: list[Claim] = []
         for d in ("diabetes", "hypertension", "cvd"):
-            claims.append(Claim(section="assessment", kind="probability", disease=d, percent=round(a.risks[d].probability * 100)))
+            claims.append(Claim(section="assessment", kind="probability", disease=d, percent=percent(a.risks[d].probability)))
             for drv in a.explanation[d].positive:
                 claims.append(Claim(section="catalysts", kind="driver", disease=d, feature=drv.feature, direction="raises"))
             for drv in a.explanation[d].negative:
                 claims.append(Claim(section="catalysts", kind="driver", disease=d, feature=drv.feature, direction="lowers"))
         for p in ("via_diabetes", "via_hypertension", "direct"):
-            claims.append(Claim(section="cross_disease", kind="pathway", disease="cvd", pathway=p, percent=round(getattr(a.cvd_pathways, p) * 100)))
+            claims.append(Claim(section="cross_disease", kind="pathway", disease="cvd", pathway=p, percent=percent(getattr(a.cvd_pathways, p))))
         claims.extend(Claim(section="next_steps", kind="advice", text=t) for t in ADVICE)
         return claims
 
@@ -239,7 +240,7 @@ def verify_claim(claim: Claim, a: Assessment) -> str | None:
     if expected and claim.section != expected:
         return f"A {claim.kind} claim belongs in the {expected} section, not {claim.section}."
     if claim.kind == "probability" and claim.disease:
-        actual = round(a.risks[claim.disease].probability * 100)
+        actual = percent(a.risks[claim.disease].probability)
         return None if claim.percent == actual else f"Model estimate is {actual}%, not {claim.percent}%."
     if claim.kind == "driver" and claim.disease and claim.feature and claim.direction:
         expl = a.explanation[claim.disease]
@@ -251,7 +252,7 @@ def verify_claim(claim: Claim, a: Assessment) -> str | None:
             return guideline_conflict(source, DISEASE_ENTITY[claim.disease], claim.direction)
         return None
     if claim.kind == "pathway" and claim.pathway:
-        actual = round(getattr(a.cvd_pathways, claim.pathway) * 100)
+        actual = percent(getattr(a.cvd_pathways, claim.pathway))
         if claim.percent != actual:
             return f"Modelled share is {actual}%, not {claim.percent}%."
         if claim.pathway in ("via_diabetes", "via_hypertension"):

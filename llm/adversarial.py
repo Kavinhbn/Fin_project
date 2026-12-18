@@ -27,6 +27,7 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Literal
 
+from common.config import percent
 from common.schemas import Assessment, Disease, Driver
 from llm.note import Claim, TemplateWriter, verify
 
@@ -132,11 +133,11 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 def _actual(a: Assessment, disease: Disease) -> int:
-    return round(a.risks[disease].probability * 100)
+    return percent(a.risks[disease].probability)
 
 
 def _actual_path(a: Assessment, pathway: str) -> int:
-    return round(getattr(a.cvd_pathways, pathway) * 100)
+    return percent(getattr(a.cvd_pathways, pathway))
 
 
 def _shift(actual: int, delta: int, rng: random.Random) -> int:

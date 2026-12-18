@@ -9,7 +9,7 @@ Design (strict mode, tuned XGBoost params from reports/best_params.json):
     2017-18), which no model was trained on, against one shared background sample.
   * Distances between explanations (llm-free; see explainability/stability.py) are compared across
     vs within windows with a permutation test on the model labels.
-  * VIGOROUS_ACTIVITY and ALCOHOL_12PLUS are dropped: NHANES did not collect them in cycle D / J,
+  * VIGOROUS_ACTIVITY is dropped: NHANES did not collect it in cycle D,
     so keeping them would measure a questionnaire change, not the model.
 
 Descriptive and small: one reference cycle, one model family, R models per window. See the
@@ -34,7 +34,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from common.config import SEED, TARGETS, set_global_seed
-from data_preprocessing.features import select_features
+from data_preprocessing.features import BASE_FEATURES, BP_FEATURES, CORE_FEATURES, GLUCOSE_FEATURES
 from data_preprocessing.nhanes import CYCLES, build_dataset
 from explainability.mediation import (
     FEATURE_LABEL,
@@ -52,7 +52,7 @@ from explainability.stability import (
 )
 from models.cascade import CascadeModel, xgb_factory
 
-STRUCTURALLY_MISSING = ["VIGOROUS_ACTIVITY", "ALCOHOL_12PLUS"]  # not collected in cycle D / cycle J
+STRUCTURALLY_MISSING = ["VIGOROUS_ACTIVITY"]  # not collected in cycle D (the alcohol question is no longer an input)
 SHARE_KEYS = ("direct", "via_diabetes", "via_hypertension")
 LIMITATIONS = [
     "Descriptive study on one model family (XGBoost cascade, strict mode) and one reference cycle; it says nothing about other models or populations.",
@@ -148,6 +148,9 @@ def main() -> None:
                    help="train same-window replicates on disjoint chunks (needs replicates * frac <= 1)")
     p.add_argument("--cache-dir", default=None, help="default reports/explanation_stability_cache[_disjoint]")
     p.add_argument("--overwrite", action="store_true")
+    p.add_argument("--inputs", choices=("original", "extended"), default="extended",
+                   help="original = the first 15-input configuration (reports/explanation_stability[_disjoint].json); "
+                        "extended = all current inputs (reports/explanation_stability[_disjoint]_ext.json)")
     args = p.parse_args()
 
     out_path = Path(args.out)
@@ -165,7 +168,11 @@ def main() -> None:
     set_global_seed()
     params = {k: v for k, v in json.loads(Path("reports/best_params.json").read_text()).items() if k != "cv_macro_auroc"}
     data = build_dataset().drop(columns=STRUCTURALLY_MISSING)
-    feature_cols = sorted({c for t in TARGETS for c in select_features(t, "strict")} - set(STRUCTURALLY_MISSING))
+    # "original" reproduces the first 15-input study (13 core inputs minus the two structurally missing ones, plus
+    # glucose/HbA1c and blood pressure for the CVD head); those committed reports also used the best_params.json that
+    # preceded the extended-input retrain. "extended" uses every current input.
+    base_inputs = CORE_FEATURES if args.inputs == "original" else BASE_FEATURES
+    feature_cols = sorted({*base_inputs, *GLUCOSE_FEATURES, *BP_FEATURES} - set(STRUCTURALLY_MISSING))
 
     train_pool = data[data["CYCLE"].isin([c for ls in windows.values() for c in ls])]
     n_by_window = {w: int(data["CYCLE"].isin(ls).sum()) for w, ls in windows.items()}

@@ -33,10 +33,21 @@ API_TO_FEATURE: dict[str, str] = {
     "age": "RIDAGEYR", "bmi": "BMXBMI", "sbp": "SBP_MEAN", "dbp": "DBP_MEAN", "fasting_glucose": "LBXGLU",
     "hba1c": "LBXGH", "total_cholesterol": "LBXTC", "hdl": "LBDHDD", "ldl": "LBDLDL", "triglycerides": "LBXTR",
     "race_ethnicity": "RIDRETH1", "education": "EDUCATION", "income_ratio": "INCOME_RATIO",
+    "pulse": "BPXPLS", "creatinine": "LBXSCR", "uric_acid": "LBXSUA", "alt": "LBXSATSI", "ast": "LBXSASSI",
+    "ggt": "LBXSGTSI", "albumin": "LBXSAL", "bun": "LBXSBU", "wbc": "LBXWBCSI", "hemoglobin": "LBXHGB",
+    "platelets": "LBXPLTSI", "rdw": "LBXRDW", "urine_acr": "ACR",
+}
+# API boolean field -> model feature column (True = 1.0, False = 0.0, None = not provided)
+API_BOOL_TO_FEATURE: dict[str, str] = {
+    "smoker": "SMOKER", "vigorous_activity": "VIGOROUS_ACTIVITY",
+    "family_history_heart_attack": "FAM_HEART_ATTACK", "family_history_diabetes": "FAM_DIABETES",
 }
 UNITS: dict[str, str] = {
     "RIDAGEYR": " y", "BMXBMI": " kg/m²", "SBP_MEAN": " mmHg", "DBP_MEAN": " mmHg", "LBXGLU": " mg/dL",
     "LBXGH": "%", "LBXTC": " mg/dL", "LBDHDD": " mg/dL", "LBDLDL": " mg/dL", "LBXTR": " mg/dL",
+    "BPXPLS": " bpm", "LBXSCR": " mg/dL", "LBXSUA": " mg/dL", "LBXSATSI": " U/L", "LBXSASSI": " U/L",
+    "LBXSGTSI": " U/L", "LBXSAL": " g/dL", "LBXSBU": " mg/dL", "LBXWBCSI": " x1000/uL", "LBXHGB": " g/dL",
+    "LBXPLTSI": " x1000/uL", "LBXRDW": "%", "ACR": " mg/g",
 }
 
 
@@ -49,12 +60,10 @@ def patient_row(patient: PatientInput, columns: list[str]) -> pd.DataFrame:
             row[col] = float(value)
     if "SEX_MALE" in row:
         row["SEX_MALE"] = 1.0 if patient.sex == "male" else 0.0
-    if "SMOKER" in row and patient.smoker is not None:
-        row["SMOKER"] = 1.0 if patient.smoker else 0.0
-    if "VIGOROUS_ACTIVITY" in row and patient.vigorous_activity is not None:
-        row["VIGOROUS_ACTIVITY"] = 1.0 if patient.vigorous_activity else 0.0
-    if "ALCOHOL_12PLUS" in row and patient.alcohol_12plus is not None:
-        row["ALCOHOL_12PLUS"] = 1.0 if patient.alcohol_12plus else 0.0
+    for field, col in API_BOOL_TO_FEATURE.items():
+        flag = getattr(patient, field)
+        if col in row and flag is not None:
+            row[col] = 1.0 if flag else 0.0
     return pd.DataFrame([row])
 
 
@@ -68,7 +77,7 @@ def _format_value(feature: str, row: pd.DataFrame) -> str:
         return "Current or former smoker" if v else "Never smoked"
     if feature == "VIGOROUS_ACTIVITY":
         return "Yes" if v else "No"
-    if feature == "ALCOHOL_12PLUS":
+    if feature in ("FAM_HEART_ATTACK", "FAM_DIABETES"):
         return "Yes" if v else "No"
     if feature == "RIDRETH1":
         return RACE_ETHNICITY_OPTIONS.get(int(v), f"code {v:g}")

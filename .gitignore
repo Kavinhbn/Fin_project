@@ -17,3 +17,8 @@ data/
 reports/*.log
 reports/explanation_stability_cache*/
 .claude/
+# Paper outputs are regenerated from reports/*.json (scripts/make_paper_assets.py, scripts/build_paper_docx.py),
+# so they are not committed. paper/README.md and paper/references.json stay tracked.
+paper/Paper_Sample_Format.docx
+paper/figures/
+paper/tables/

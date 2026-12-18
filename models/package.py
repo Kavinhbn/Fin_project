@@ -17,9 +17,10 @@ from sklearn.metrics import roc_auc_score
 
 from common.config import SEED, TARGETS, set_global_seed
 from common.schemas import BaselineRow, CalibrationPoint, Metric, ModelCard, SubgroupRow
+from data_preprocessing.features import select_features
 from data_preprocessing.nhanes import build_dataset
 from models.cascade import CascadeModel, xgb_factory
-from models.conformal import ConformalSets
+from models.conformal import ConformalSets, covariate_shift_weights
 from models.evaluate import (
     bootstrap_ci,
     choose_thresholds,
@@ -78,7 +79,11 @@ def package_mode(mode: str, train: pd.DataFrame, test: pd.DataFrame, params: dic
     Ytr, Yte = train[list(TARGETS)].astype(int), test[list(TARGETS)].astype(int)
     model = CascadeModel(xgb_factory(params), mode).fit(train, Ytr)
     thresholds = choose_thresholds(Ytr, model.oof_)
-    conformal = ConformalSets(ALPHA).fit(model.oof_, Ytr)
+    # Conformal calibration is re-weighted toward the newest cycle using ONLY its unlabeled features (see
+    # models/conformal.py); the cycle's labels are used below to report coverage, never to calibrate.
+    used = sorted({c for t in TARGETS for c in select_features(t, mode)} & set(train.columns))
+    weights, new_weight = covariate_shift_weights(train[used], test[used])
+    conformal = ConformalSets(ALPHA).fit(model.oof_, Ytr, weights, new_weight)
     P = model.predict_proba(test)
     ml = multilabel_metrics(Yte, P, thresholds)
     boot = bootstrap_ci(Yte, P, thresholds, 500)

@@ -1,6 +1,7 @@
 """Project-wide constants: seeds, target names and plausible clinical ranges."""
 from __future__ import annotations
 
+import math
 import random
 
 import numpy as np
@@ -22,6 +23,20 @@ CLINICAL_RANGES: dict[str, tuple[float, float]] = {
     "ldl": (10, 400),
     "triglycerides": (20, 2000),
     "income_ratio": (0, 5),  # ratio of family income to the federal poverty line, NHANES caps at 5
+    # Extended inputs (all optional). Bounds are wide on purpose: the NHANES 2005-2018 extremes sit inside them.
+    "pulse": (30, 220),            # beats/min
+    "creatinine": (0.1, 20),       # mg/dL
+    "uric_acid": (0.5, 20),        # mg/dL
+    "alt": (1, 2000),              # U/L
+    "ast": (1, 2000),              # U/L
+    "ggt": (1, 3000),              # U/L
+    "albumin": (1.0, 6.5),         # g/dL (serum)
+    "bun": (1, 150),               # mg/dL (blood urea nitrogen)
+    "wbc": (0.5, 500),             # 1000 cells/uL
+    "hemoglobin": (4, 25),         # g/dL
+    "platelets": (2, 1500),        # 1000 cells/uL
+    "rdw": (8, 40),                # % (red cell distribution width)
+    "urine_acr": (0, 50000),       # mg/g (urine albumin/creatinine ratio)
 }
 
 # NHANES-coded categorical fields (kept as small integer codes to match the training data).
@@ -38,6 +53,15 @@ DISCLAIMER: str = (
     "This output comes from an assistive Decision Support Tool. It is not a diagnosis and "
     "requires review and sign-off by a licensed physician."
 )
+
+
+def percent(probability: float) -> int:
+    """Whole-number percent with .5 rounded UP, exactly like the UI's Math.round.
+
+    Python's round() sends .5 to the nearest even number (0.345 -> 34 but 0.355 -> 36), while the React cards round
+    .5 up (0.345 -> 35), so a card and the note about the same assessment could differ by one point.
+    """
+    return math.floor(probability * 100 + 0.5)
 
 
 def set_global_seed(seed: int = SEED) -> None:

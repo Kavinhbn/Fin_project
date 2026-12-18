@@ -45,12 +45,20 @@ pip install python-docx                                    # once; not in requir
 .venv\Scripts\python scripts\build_paper_docx.py
 ```
 
+The numbers come from `reports/` (`metrics.json`, `input_ablation.json`, `input_selection_cv.json`,
+`paired_comparison.json`, `conformal_shift.json`, `explanation_stability_ext.json`,
+`explanation_stability_disjoint_ext.json`, `verifier_catch*.json`). Before writing the file, the script also
+**checks that each qualitative sentence is still true** (for example "the cascade is more accurate than logistic
+regression, paired interval excludes zero", "plain calibration under-covers on the test cycle", "age is the top
+driver in every window") and stops with a list of the sentences the reports no longer support. After a retrain,
+fix those sentences first; never silence the check.
+
 The script prints how often each keyword occurs (the sample asks for at least 8) and how many red
 "author must fill in" markers remain. Those are the three `[N]` counts in Related works (papers found in
 IEEE Xplore, Google Scholar and academia.edu over the last five years: run the searches yourself and type
 the numbers). The sample has no author block, acknowledgement or AI-disclosure section, so none is included;
 add your institution's or the venue's AI-use declaration if one is required. The Word file was opened and
-exported to PDF with Microsoft Word to check the layout (22 pages); other Word versions may paginate slightly
+exported to PDF with Microsoft Word to check the layout (29 pages, 10 tables, 3 figures); other Word versions may paginate slightly
 differently.
 
 ## How to compile (easiest way: Overleaf)
@@ -128,8 +136,10 @@ Rules that keep you out of trouble:
 2. **Literature list 2, entry 2** in `LITERATURE_REVIEW.md` mixes two different papers (a 2024 Laplacian
    graph neural network paper and a 2025 generative-framework paper). Decide which one you mean.
    Neither is cited in this paper.
-3. **The socioeconomic-features sentence** in the Discussion (0.816 to 0.825) comes from an earlier run of the
-   pipeline and is marked TODO. Either re-run it as a controlled ablation or delete the sentence.
+3. **Extended inputs.** The Word paper now reports a controlled ablation (`reports/input_ablation.json`, Table 2)
+   instead of the old socioeconomic sentence. `main.tex` and `references.bib` were no longer in this folder on
+   2026-12-18 and were never committed, so the IEEE LaTeX version is not maintained; ask for it to be rebuilt
+   from the Word text if you still need it.
 4. **Push to GitHub.** The two earlier local commits and these files are not pushed. Nothing has been
    committed for the paper yet.
 

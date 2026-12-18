@@ -132,16 +132,23 @@ function buildNote(a: Assessment): Note {
 }
 
 // ─── In-memory state ───
-const SEED_INPUTS: PatientInput[] = [
-  { age: 62, sex: 'male', bmi: 31.2, sbp: 148, dbp: 92, fasting_glucose: 132, hba1c: 6.9, total_cholesterol: 232, hdl: 38, ldl: 150, triglycerides: 210, smoker: true, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null, alcohol_12plus: null },
-  { age: 34, sex: 'female', bmi: 22.4, sbp: 112, dbp: 72, fasting_glucose: 86, hba1c: 5.1, total_cholesterol: 170, hdl: 62, ldl: 92, triglycerides: 90, smoker: false, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null, alcohol_12plus: null },
-  { age: 55, sex: 'female', bmi: 29.8, sbp: 138, dbp: 86, fasting_glucose: 108, hba1c: 5.9, total_cholesterol: 205, hdl: 46, ldl: 128, triglycerides: 165, smoker: false, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null, alcohol_12plus: null },
-  { age: 71, sex: 'male', bmi: 27.5, sbp: 156, dbp: 88, fasting_glucose: 101, hba1c: 5.7, total_cholesterol: 198, hdl: 44, ldl: 122, triglycerides: 150, smoker: true, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null, alcohol_12plus: null },
-  { age: 47, sex: 'male', bmi: 34.6, sbp: 130, dbp: 84, fasting_glucose: 118, hba1c: 6.2, total_cholesterol: 215, hdl: 36, ldl: 138, triglycerides: 240, smoker: false, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null, alcohol_12plus: null },
-  { age: 29, sex: 'female', bmi: 24.1, sbp: 108, dbp: 68, fasting_glucose: 84, hba1c: 5.0, total_cholesterol: 160, hdl: 66, ldl: 84, triglycerides: 80, smoker: false, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null, alcohol_12plus: null },
-  { age: 66, sex: 'female', bmi: 26.9, sbp: 142, dbp: 82, fasting_glucose: 99, hba1c: 5.6, total_cholesterol: 224, hdl: 52, ldl: 140, triglycerides: 140, smoker: null, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null, alcohol_12plus: null },
-  { age: 58, sex: 'male', bmi: 30.4, sbp: 126, dbp: 80, fasting_glucose: 124, hba1c: 6.4, total_cholesterol: 240, hdl: 40, ldl: 160, triglycerides: 260, smoker: true, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null, alcohol_12plus: null },
+// Extended inputs (family history + lab panel) are absent from the demo patients.
+const EXTENDED_NULL = {
+  family_history_heart_attack: null, family_history_diabetes: null, pulse: null, creatinine: null, uric_acid: null,
+  alt: null, ast: null, ggt: null, albumin: null, bun: null, wbc: null, hemoglobin: null, platelets: null, rdw: null,
+  urine_acr: null,
+} as const
+const SEED_BASE: Omit<PatientInput, keyof typeof EXTENDED_NULL>[] = [
+  { age: 62, sex: 'male', bmi: 31.2, sbp: 148, dbp: 92, fasting_glucose: 132, hba1c: 6.9, total_cholesterol: 232, hdl: 38, ldl: 150, triglycerides: 210, smoker: true, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null },
+  { age: 34, sex: 'female', bmi: 22.4, sbp: 112, dbp: 72, fasting_glucose: 86, hba1c: 5.1, total_cholesterol: 170, hdl: 62, ldl: 92, triglycerides: 90, smoker: false, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null },
+  { age: 55, sex: 'female', bmi: 29.8, sbp: 138, dbp: 86, fasting_glucose: 108, hba1c: 5.9, total_cholesterol: 205, hdl: 46, ldl: 128, triglycerides: 165, smoker: false, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null },
+  { age: 71, sex: 'male', bmi: 27.5, sbp: 156, dbp: 88, fasting_glucose: 101, hba1c: 5.7, total_cholesterol: 198, hdl: 44, ldl: 122, triglycerides: 150, smoker: true, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null },
+  { age: 47, sex: 'male', bmi: 34.6, sbp: 130, dbp: 84, fasting_glucose: 118, hba1c: 6.2, total_cholesterol: 215, hdl: 36, ldl: 138, triglycerides: 240, smoker: false, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null },
+  { age: 29, sex: 'female', bmi: 24.1, sbp: 108, dbp: 68, fasting_glucose: 84, hba1c: 5.0, total_cholesterol: 160, hdl: 66, ldl: 84, triglycerides: 80, smoker: false, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null },
+  { age: 66, sex: 'female', bmi: 26.9, sbp: 142, dbp: 82, fasting_glucose: 99, hba1c: 5.6, total_cholesterol: 224, hdl: 52, ldl: 140, triglycerides: 140, smoker: null, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null },
+  { age: 58, sex: 'male', bmi: 30.4, sbp: 126, dbp: 80, fasting_glucose: 124, hba1c: 6.4, total_cholesterol: 240, hdl: 40, ldl: 160, triglycerides: 260, smoker: true, race_ethnicity: null, education: null, income_ratio: null, vigorous_activity: null },
 ]
+const SEED_INPUTS: PatientInput[] = SEED_BASE.map((i) => ({ ...i, ...EXTENDED_NULL }))
 
 let counter = 0
 const nextId = (): string => `A-${String(1000 + ++counter)}`

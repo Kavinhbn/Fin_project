@@ -45,7 +45,23 @@ class PatientInput(BaseModel):
     education: int | None = _cat(EDUCATION_OPTIONS)
     income_ratio: float | None = _f("income_ratio")
     vigorous_activity: bool | None = None
-    alcohol_12plus: bool | None = None
+    # Extended inputs: family history and a routine lab panel. All optional; each one measurably improves
+    # accuracy when available (see PROJECT_PLAN.md) and none of them defines a label.
+    family_history_heart_attack: bool | None = None
+    family_history_diabetes: bool | None = None
+    pulse: float | None = _f("pulse")
+    creatinine: float | None = _f("creatinine")
+    uric_acid: float | None = _f("uric_acid")
+    alt: float | None = _f("alt")
+    ast: float | None = _f("ast")
+    ggt: float | None = _f("ggt")
+    albumin: float | None = _f("albumin")
+    bun: float | None = _f("bun")
+    wbc: float | None = _f("wbc")
+    hemoglobin: float | None = _f("hemoglobin")
+    platelets: float | None = _f("platelets")
+    rdw: float | None = _f("rdw")
+    urine_acr: float | None = _f("urine_acr")
 
     @field_validator("dbp")
     @classmethod

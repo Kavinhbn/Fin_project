@@ -21,20 +21,22 @@ final-year project:
 - Nothing in sections 1, 8 (phases 1-8, the actual ML/explainability/verifier work) changes -
   all of that was always cloud-agnostic.
 
-## PICO check (updated 2026-09-27, after adding socioeconomic/lifestyle features + more baselines)
+## PICO check (updated 2026-12-18, after adding family history + routine lab-panel inputs, CDC lab harmonisation, alcohol input removed; retrained and re-tuned)
 P: NHANES adults, routine checkup data. I: XGBoost MultiOutput/cascade + SHAP. C: Linear/Logistic Regression, Random Forest. O: higher accuracy than C.
 Satisfied on real held-out data (`reports/metrics.json`, cycle 2017-18, n=5,525), strict mode (leakage-free) macro AUROC:
 
 | Model | Strict | Full |
 |---|---|---|
-| Logistic Regression (C) | 0.809 | 0.881 |
-| Random Forest (C) | 0.818 | 0.897 |
-| LightGBM | 0.822 | 0.899 |
-| CatBoost | 0.824 | 0.899 |
-| XGBoost independent | 0.825 | **0.900** |
-| XGBoost cascade (I) | 0.824 | 0.900 |
-| XGBoost + Boruta + SMOTE | 0.819 (strict only; did not beat plain XGBoost) | — |
-| **Stacking ensemble (best)** | **0.825** | **0.900** |
+| Logistic Regression (C) | 0.836 | 0.895 |
+| Random Forest (C) | 0.846 | 0.907 |
+| LightGBM | 0.854 | 0.909 |
+| CatBoost | 0.854 | 0.911 |
+| XGBoost independent | 0.856 | 0.911 |
+| XGBoost cascade (I) | 0.856 | 0.911 |
+| XGBoost + Boruta + SMOTE | 0.844 (strict only; did not beat plain XGBoost) | — |
+| Stacking ensemble (nominally highest; paired CI vs cascade includes 0) | 0.856 | 0.912 |
+
+**2026-12-18 update.** Before this retrain the same table read: LR 0.809/0.881, RF 0.818/0.897, LightGBM 0.822/0.899, CatBoost 0.824/0.899, XGBoost 0.825/0.900, cascade 0.824/0.900, stacking 0.825/0.900. PICO's O, tested with a paired bootstrap on the untouched 2017-18 cycle (`reports/paired_comparison.json`): the cascade beats logistic regression by +0.020 macro AUROC (95% CI +0.017 to +0.024) and random forest by +0.010 (+0.008 to +0.013); it cannot be told apart from independent XGBoost (+0.001, -0.000 to +0.002) or stacking. The gain over the first version comes from 15 added optional inputs, chosen by leave-one-cycle-out CV on the training cycles only (all five groups improve 6/6 cycles): with identical independent XGBoost models, strict macro AUROC is 0.823 with the original inputs and 0.856 with all (`reports/input_ablation.json`). Conformal coverage on 2017-18 is 0.908/0.917/0.940 after covariate-shift re-weighting (plain calibration: 0.882/0.910/0.890; `reports/conformal_shift.json`).
 
 XGBoost beats both comparison baselines by a wider, more defensible margin than the first pass (was 0.816 vs 0.805/0.810; now 0.825 vs 0.809/0.818) — the gain came from adding race/ethnicity, education, income-to-poverty ratio, physical activity and alcohol use as features (`data_preprocessing/nhanes.py`), not from a smarter algorithm. Report this honestly: the accuracy lever that worked was **more features**, not the cascade architecture or SMOTE/Boruta (both tested, neither beat plain XGBoost). The paper's real strength stays explainability + verification + abstention, not raw accuracy — 0.82-0.90 AUROC is good, not exceptional.
 
@@ -139,6 +141,7 @@ Knowledge layer: OKF bundle (markdown + YAML) of guideline facts with source lin
 | 1b | Boruta feature selection + SMOTE balancing (`data_preprocessing/selection.py`), added as an extra comparison model `xgboost_boruta_smote` in strict mode | spec (Phase 1) | done — did not beat plain XGBoost; reported honestly, not hidden |
 | 1c | Expanded feature set: race/ethnicity, education, income-to-poverty ratio, vigorous physical activity, alcohol use (new NHANES components PAQ/ALQ + DEMO fields; `nhanes.py` recode(), `features.py`). Genuinely raised strict-mode macro AUROC 0.816→0.825. Also added CatBoost and a logistic-regression stacking ensemble (`stack_ensemble` in `train.py`) as further comparisons — stacking is now (marginally) the best model | accuracy | done |
 | 1d | Live product extended to match: `PatientInput` gained 5 optional fields (`common/schemas.py`), mapped through `models/trained.py`, exposed in the React form as an "Optional: socioeconomic and lifestyle" section (`AssessScreen.tsx`) — so real users, not just the offline research comparison, benefit from the accuracy gain | product | done |
+| 1e | Extended inputs (2026-12-18): family history (2), pulse, blood chemistry (7), blood count (4), urine albumin/creatinine ratio (alcohol input removed, CDC chemistry harmonisation for 2017-18, weighted conformal calibration, paired PICO comparison, training-only input selection); `data_preprocessing/nhanes.py` + `features.py` (`CORE_FEATURES`, `EXTENDED_FEATURES`, `NEVER_FEATURES` incl. serum glucose), schema/API/React form/Help glossary, retrain + repackage, `scripts/evaluate_input_ablation.py`, Colab notebook. Strict macro AUROC 0.824→0.856. | gain request | done — stability study and verifier probes re-run with the final model |
 | 0-ux | Settings screen (identity, mode, dev-mode role switch via `POST /auth/dev-login` cookie, no more `?role=` URL hack) + Help & glossary screen (plain-language explanation of every patient field, risk badge, explanation term and evidence metric, for non-clinical readers) + info tooltips on jargon-heavy form fields (BMI, HbA1c, LDL, ...). Found and fixed 2 real bugs while building this: a strict-mode a11y ambiguity from an over-specific tooltip label, and a genuine keyboard-accessibility gap in `TabShell`'s scrollable region (axe `scrollable-region-focusable`) that also affects the assessment detail drawer. 66 pytest (was 60) + 17 mock e2e (was 13) + 2 live e2e (was 1), all green | must | done |
 | 0-git | GitHub repo (private, Kavinhbn/Fin_project) initialized, pushed, CI added (.github/workflows/backend.yml, frontend.yml — ruff/mypy/pytest/bandit/pip-audit + npm build/playwright), README.md written. First CI run green on both workflows (2026-09-27) | must | done |
 | 0a | ~~GCP project, billing alerts, Terraform base~~ — superseded, see Infrastructure pivot above | must | dropped |

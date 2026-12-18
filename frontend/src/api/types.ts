@@ -30,7 +30,22 @@ export interface PatientInput {
   education: number | null
   income_ratio: number | null
   vigorous_activity: boolean | null
-  alcohol_12plus: boolean | null
+  // Extended optional inputs (family history + routine lab panel): improve accuracy when provided.
+  family_history_heart_attack: boolean | null
+  family_history_diabetes: boolean | null
+  pulse: number | null
+  creatinine: number | null
+  uric_acid: number | null
+  alt: number | null
+  ast: number | null
+  ggt: number | null
+  albumin: number | null
+  bun: number | null
+  wbc: number | null
+  hemoglobin: number | null
+  platelets: number | null
+  rdw: number | null
+  urine_acr: number | null
 }
 
 export const RACE_ETHNICITY_OPTIONS: readonly { value: number; label: string }[] = [

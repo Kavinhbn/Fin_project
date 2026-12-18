@@ -1,0 +1,187 @@
+{
+ "alpha": 0.1,
+ "mode": "strict",
+ "targets": [
+  "diabetes",
+  "hypertension",
+  "cvd"
+ ],
+ "origins": {
+  "G": {
+   "train_cycles": "DEF",
+   "n_train": 17004,
+   "n_test": 5532,
+   "prevalence_train": {
+    "diabetes": 0.15708068689720067,
+    "hypertension": 0.4083745001176194,
+    "cvd": 0.11414961185603388
+   },
+   "prevalence_test": {
+    "diabetes": 0.17208966015907448,
+    "hypertension": 0.4168474331164136,
+    "cvd": 0.10484454085321765
+   },
+   "median_age_train": 49.0,
+   "median_age_test": 49.0,
+   "plain": {
+    "coverage": {
+     "diabetes": 0.9032899493853941,
+     "hypertension": 0.9092552422270427,
+     "cvd": 0.8931670281995662
+    },
+    "uncertain": {
+     "diabetes": 0.2650036153289949,
+     "hypertension": 0.37762111352133043,
+     "cvd": 0.28308026030368766
+    },
+    "joint_coverage": 0.7528922631959508
+   },
+   "weighted": {
+    "coverage": {
+     "diabetes": 0.9007592190889371,
+     "hypertension": 0.9092552422270427,
+     "cvd": 0.9023861171366594
+    },
+    "uncertain": {
+     "diabetes": 0.24041937816341288,
+     "hypertension": 0.37762111352133043,
+     "cvd": 0.2955531453362256
+    },
+    "joint_coverage": 0.7568691250903832
+   },
+   "effective_calibration_size": 8208.7099609375
+  },
+  "H": {
+   "train_cycles": "DEFG",
+   "n_train": 22536,
+   "n_test": 5746,
+   "prevalence_train": {
+    "diabetes": 0.16076499822506213,
+    "hypertension": 0.4104543840965566,
+    "cvd": 0.1118654597089102
+   },
+   "prevalence_test": {
+    "diabetes": 0.16620257570483815,
+    "hypertension": 0.422554820744866,
+    "cvd": 0.10337626174730247
+   },
+   "median_age_train": 49.0,
+   "median_age_test": 48.0,
+   "plain": {
+    "coverage": {
+     "diabetes": 0.890706578489384,
+     "hypertension": 0.8994082840236687,
+     "cvd": 0.8964497041420119
+    },
+    "uncertain": {
+     "diabetes": 0.2711451444483119,
+     "hypertension": 0.35920640445527324,
+     "cvd": 0.34876435781413156
+    },
+    "joint_coverage": 0.7427775844065437
+   },
+   "weighted": {
+    "coverage": {
+     "diabetes": 0.9034110685694396,
+     "hypertension": 0.9068917507831535,
+     "cvd": 0.9272537417333797
+    },
+    "uncertain": {
+     "diabetes": 0.2450400278454577,
+     "hypertension": 0.37417333797424296,
+     "cvd": 0.29707622694048036
+    },
+    "joint_coverage": 0.7758440654368256
+   },
+   "effective_calibration_size": 8468.0087890625
+  },
+  "I": {
+   "train_cycles": "DEFGH",
+   "n_train": 28282,
+   "n_test": 5685,
+   "prevalence_train": {
+    "diabetes": 0.16186974047097094,
+    "hypertension": 0.41291280673219716,
+    "cvd": 0.11014072554981967
+   },
+   "prevalence_test": {
+    "diabetes": 0.19525065963060687,
+    "hypertension": 0.42216358839050133,
+    "cvd": 0.11169744942832015
+   },
+   "median_age_train": 49.0,
+   "median_age_test": 49.0,
+   "plain": {
+    "coverage": {
+     "diabetes": 0.9044854881266491,
+     "hypertension": 0.9032541776605101,
+     "cvd": 0.9030782761653474
+    },
+    "uncertain": {
+     "diabetes": 0.3148636763412489,
+     "hypertension": 0.3644678979771328,
+     "cvd": 0.2775725593667546
+    },
+    "joint_coverage": 0.7539138082673703
+   },
+   "weighted": {
+    "coverage": {
+     "diabetes": 0.9007915567282322,
+     "hypertension": 0.9127528583992964,
+     "cvd": 0.9206684256816183
+    },
+    "uncertain": {
+     "diabetes": 0.27440633245382584,
+     "hypertension": 0.3780123131046614,
+     "cvd": 0.30360598065083555
+    },
+    "joint_coverage": 0.7697449428320141
+   },
+   "effective_calibration_size": 12540.001953125
+  },
+  "J": {
+   "train_cycles": "DEFGHI",
+   "n_train": 33967,
+   "n_test": 5525,
+   "prevalence_train": {
+    "diabetes": 0.16745664910059763,
+    "hypertension": 0.4144610945918097,
+    "cvd": 0.1104012718226514
+   },
+   "prevalence_test": {
+    "diabetes": 0.21122171945701357,
+    "hypertension": 0.4604524886877828,
+    "cvd": 0.12506787330316743
+   },
+   "median_age_train": 49.0,
+   "median_age_test": 53.0,
+   "plain": {
+    "coverage": {
+     "diabetes": 0.8816289592760181,
+     "hypertension": 0.9100452488687782,
+     "cvd": 0.8901357466063349
+    },
+    "uncertain": {
+     "diabetes": 0.2986425339366516,
+     "hypertension": 0.37411764705882355,
+     "cvd": 0.311131221719457
+    },
+    "joint_coverage": 0.7323076923076923
+   },
+   "weighted": {
+    "coverage": {
+     "diabetes": 0.9076923076923077,
+     "hypertension": 0.916923076923077,
+     "cvd": 0.9402714932126697
+    },
+    "uncertain": {
+     "diabetes": 0.30081447963800906,
+     "hypertension": 0.39565610859728506,
+     "cvd": 0.35058823529411764
+    },
+    "joint_coverage": 0.7891402714932126
+   },
+   "effective_calibration_size": 15672.107421875
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "mode": "strict",
+ "test_cycle": "J",
+ "n_test": 5525,
+ "resamples": 1000,
+ "cascade_macro_auroc": 0.8563269947027573,
+ "comparators": {
+  "logistic_regression": {
+   "label": "Logistic regression",
+   "macro_auroc": 0.8361506537208386,
+   "difference_cascade_minus_this": 0.020176340981918672,
+   "difference_ci95": [
+    0.01654464008910355,
+    0.024160728553112968
+   ],
+   "share_of_resamples_cascade_not_better": 0.0
+  },
+  "random_forest": {
+   "label": "Random forest",
+   "macro_auroc": 0.8458966468561792,
+   "difference_cascade_minus_this": 0.010430347846578147,
+   "difference_ci95": [
+    0.008113376899045682,
+    0.012885847354262774
+   ],
+   "share_of_resamples_cascade_not_better": 0.0
+  },
+  "lightgbm": {
+   "label": "LightGBM",
+   "macro_auroc": 0.853559437437765,
+   "difference_cascade_minus_this": 0.0027675572649923375,
+   "difference_ci95": [
+    0.0011973802155320317,
+    0.004514207266718723
+   ],
+   "share_of_resamples_cascade_not_better": 0.001
+  },
+  "catboost": {
+   "label": "CatBoost",
+   "macro_auroc": 0.8536612134115763,
+   "difference_cascade_minus_this": 0.002665781291181002,
+   "difference_ci95": [
+    0.0007322669218650241,
+    0.004800923252525202
+   ],
+   "share_of_resamples_cascade_not_better": 0.005
+  },
+  "xgboost_independent": {
+   "label": "XGBoost, independent heads",
+   "macro_auroc": 0.8557787395691273,
+   "difference_cascade_minus_this": 0.0005482551336299935,
+   "difference_ci95": [
+    -0.00033645933381613034,
+    0.001509556361486988
+   ],
+   "share_of_resamples_cascade_not_better": 0.111
+  },
+  "stacking_ensemble": {
+   "label": "Stacking ensemble",
+   "macro_auroc": 0.8564696653358338,
+   "difference_cascade_minus_this": -0.00014267063307649153,
+   "difference_ci95": [
+    -0.0011978625632072914,
+    0.0011001819296661884
+   ],
+   "share_of_resamples_cascade_not_better": 0.581
+  }
+ }
+}

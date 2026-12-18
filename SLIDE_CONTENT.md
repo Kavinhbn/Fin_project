@@ -52,8 +52,8 @@ Slide 1 (title) excluded — already prepared separately. All content below is f
 ## Slide 7: PICO Framework
 - Parameter : Prediction accuracy (AUROC score, 0 to 1) for diabetes, hypertension and CVD — currently around 0.80–0.82 with standard methods.
 - Intervention : XGBoost Multi-Output Classifier with SHAP explanations.
-- Comparison : Linear Regression (0.809 AUROC) and Random Forest (0.818 AUROC).
-- Outcome : 0.825 AUROC achieved — higher than both comparison models, confirmed on real health-survey data.
+- Comparison : Logistic Regression (0.836 AUROC) and Random Forest (0.846 AUROC).
+- Outcome : 0.856 AUROC achieved — higher than both comparison models, confirmed on real health-survey data.
 
 ---
 
@@ -117,7 +117,7 @@ Patient checkup data → Data cleaning & feature selection
 ---
 
 ## Slide 14: Expected Outcome
-- Accuracy : 0.825 AUROC (this model) vs. 0.809 (Linear Regression) vs. 0.818 (Random Forest).
+- Accuracy : 0.856 AUROC (this model) vs. 0.836 (Logistic Regression) vs. 0.846 (Random Forest).
 - Calibration : Predicted risk percentages closely match real outcomes.
 - Response Time : About one second per patient, prediction and explanation included.
 - Efficiency : Top contributing factors shown in plain language for every prediction.
@@ -139,7 +139,7 @@ Patient checkup data → Data cleaning & feature selection
 
 ## Slide 17: Conclusion
 - Problem Addressed : Replaced separate, low-accuracy, unexplained single-disease prediction with one cascade model covering diabetes, hypertension and CVD together, with SHAP-based explanations.
-- Result Achieved : 0.825 AUROC, higher than Linear Regression (0.809) and Random Forest (0.818), measured on 2017–2018 data the model never saw during training.
+- Result Achieved : 0.856 AUROC, higher than Logistic Regression (0.836) and Random Forest (0.846), measured on 2017–2018 data the model never saw during training.
 - Contribution : Direct-vs-mediated cross-disease explanation, a conformal confidence check that flags uncertain predictions, and a clinical note that is verified against the model's own numbers before display.
 - Current Status : The prediction model, explanations, baseline comparison, confidence check and web dashboard are all built and working together as one system, verified by 66 backend and 17 frontend automated tests, all passing.
 - Next Phase : Replace the template-based note writer with a large language model; test whether explanations stay stable across different survey years; deploy the system on cloud infrastructure; prepare and submit the manuscript for publication.

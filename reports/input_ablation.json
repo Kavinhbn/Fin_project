@@ -1,0 +1,108 @@
+{
+ "test_cycle": "J",
+ "n_train": 33967,
+ "n_test": 5525,
+ "mode": "strict",
+ "model": "independent XGBoost heads, reports/best_params.json (identical for every arm)",
+ "bootstrap_resamples": 500,
+ "arms": {
+  "Original inputs": {
+   "n_inputs": 16,
+   "macro_auroc": 0.8233589467576635,
+   "macro_auroc_ci": [
+    0.8155918758788077,
+    0.8305710435340927
+   ],
+   "per_disease": {
+    "diabetes": 0.8192014960912629,
+    "hypertension": 0.8188851061966881,
+    "cvd": 0.8319902379850397
+   },
+   "macro_f1": 0.5787819384531446
+  },
+  "+ Family history (heart attack, diabetes)": {
+   "n_inputs": 18,
+   "macro_auroc": 0.8342414902758657,
+   "macro_auroc_ci": [
+    0.8262682851607182,
+    0.8409948809615513
+   ],
+   "per_disease": {
+    "diabetes": 0.8387129344412054,
+    "hypertension": 0.8198972159104095,
+    "cvd": 0.844114320475982
+   },
+   "macro_f1": 0.5891306528240956
+  },
+  "+ Pulse rate": {
+   "n_inputs": 17,
+   "macro_auroc": 0.8280727331339605,
+   "macro_auroc_ci": [
+    0.8201208254103074,
+    0.8352375403879239
+   ],
+   "per_disease": {
+    "diabetes": 0.8296054926416487,
+    "hypertension": 0.8215761536903534,
+    "cvd": 0.8330365530698794
+   },
+   "macro_f1": 0.5845216105252669
+  },
+  "+ Blood chemistry (creatinine, uric acid, ALT, AST, GGT, albumin, BUN)": {
+   "n_inputs": 23,
+   "macro_auroc": 0.8360081164961715,
+   "macro_auroc_ci": [
+    0.8284128084412885,
+    0.8431079715122051
+   ],
+   "per_disease": {
+    "diabetes": 0.8423024484317665,
+    "hypertension": 0.8303229810814403,
+    "cvd": 0.8353989199753075
+   },
+   "macro_f1": 0.5919335709488286
+  },
+  "+ Blood count (WBC, haemoglobin, platelets, RDW)": {
+   "n_inputs": 20,
+   "macro_auroc": 0.8289926265681961,
+   "macro_auroc_ci": [
+    0.8208855003156073,
+    0.836000086707282
+   ],
+   "per_disease": {
+    "diabetes": 0.8263889790093408,
+    "hypertension": 0.8228124953848166,
+    "cvd": 0.8377764053104307
+   },
+   "macro_f1": 0.5857016344435279
+  },
+  "+ Urine albumin/creatinine ratio": {
+   "n_inputs": 17,
+   "macro_auroc": 0.8350780010358939,
+   "macro_auroc_ci": [
+    0.8275721543847162,
+    0.842262493159602
+   ],
+   "per_disease": {
+    "diabetes": 0.8409635206829386,
+    "hypertension": 0.8307695989695746,
+    "cvd": 0.8335008834551689
+   },
+   "macro_f1": 0.5847595556083361
+  },
+  "All inputs (original + every group above)": {
+   "n_inputs": 31,
+   "macro_auroc": 0.8557787395691273,
+   "macro_auroc_ci": [
+    0.8492445091184102,
+    0.8622444379257749
+   ],
+   "per_disease": {
+    "diabetes": 0.8734583995472873,
+    "hypertension": 0.8429037731629461,
+    "cvd": 0.8509740459971487
+   },
+   "macro_f1": 0.6170441369148407
+  }
+ }
+}

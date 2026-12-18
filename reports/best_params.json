@@ -1,9 +1,9 @@
 {
- "max_depth": 5,
- "learning_rate": 0.016666983286066417,
- "subsample": 0.5325257964926398,
- "colsample_bytree": 0.9744427686266666,
- "n_estimators": 487,
- "min_child_weight": 17,
- "cv_macro_auroc": 0.8353714630960082
+ "max_depth": 6,
+ "learning_rate": 0.01781398683003677,
+ "subsample": 0.5198667476780582,
+ "colsample_bytree": 0.8886185629157466,
+ "n_estimators": 456,
+ "min_child_weight": 9,
+ "cv_macro_auroc": 0.8584486068291008
 }

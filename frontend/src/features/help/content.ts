@@ -25,7 +25,12 @@ export const FIELD_GLOSSARY: readonly Term[] = [
   { name: 'Education', plain: 'Highest level of school completed.', why: 'Correlates with lifestyle and healthcare-access patterns that affect risk; adding it improved the model\'s accuracy in testing.' },
   { name: 'Income-to-poverty ratio', plain: 'A number showing how a household\'s income compares to the official poverty line for its size — 1.0 means exactly at the line, higher means wealthier.', why: 'Financial stress is linked to worse health outcomes; this is capped at 5 in the data (anything 5x the poverty line or above is just recorded as 5).' },
   { name: 'Regular vigorous activity', plain: 'Whether the patient regularly does hard exercise — the kind that gets you breathing heavily (running, heavy lifting, fast cycling).' },
-  { name: 'Regular alcohol use', plain: 'Whether the patient has had 12 or more alcoholic drinks in the past year.' },
+  { name: 'Close relative had a heart attack / has diabetes', plain: 'Whether a parent, brother or sister has had a heart attack, or has diabetes.', why: 'Family history is one of the strongest signals that is cheap to collect: in testing it raised accuracy more than any lifestyle question.' },
+  { name: 'Pulse rate', plain: 'The resting heart rate, in beats per minute, usually taken together with the blood pressure.', why: 'A higher resting pulse goes with higher blood pressure and heart risk.', technical: 'beats per minute' },
+  { name: 'Creatinine, uric acid, BUN, serum albumin', plain: 'Routine blood-chemistry values, mostly waste products the kidneys clear from the blood and the main blood protein.', why: 'They show how well the kidneys are working. Kidney strain is both a result and a warning sign of high blood pressure and diabetes, so these values help the model recognise disease that is already present.', technical: 'mg/dL (albumin in g/dL)' },
+  { name: 'ALT, AST, GGT', plain: 'Liver enzymes from a routine blood panel.', why: 'Raised values often go with fat in the liver, which is closely linked to diabetes and to metabolic problems.', technical: 'U/L' },
+  { name: 'White blood cells, haemoglobin, platelets, RDW', plain: 'The standard "complete blood count": infection-fighting cells, oxygen-carrying protein, clotting cells, and how much red blood cells vary in size.', why: 'Small shifts in these go with long-term inflammation, which is common in diabetes, high blood pressure and heart disease.' },
+  { name: 'Urine albumin/creatinine', plain: 'A urine test that measures a small amount of protein (albumin) leaking from the kidneys, compared with the urine concentration.', why: 'One of the earliest signs of kidney damage caused by high blood pressure or diabetes, so it is a strong clue for both.', technical: 'mg/g (ACR)' },
 ]
 
 export const BADGE_GLOSSARY: readonly Term[] = [
@@ -47,7 +52,7 @@ export const EXPLANATION_GLOSSARY: readonly Term[] = [
 ]
 
 export const METRIC_GLOSSARY: readonly Term[] = [
-  { name: 'Macro AUROC', plain: 'How well the model can tell apart people who truly have a condition from people who don\'t, averaged across all three diseases.', why: '0.50 = no better than a coin flip. 1.00 = perfect. This model scores around 0.82–0.90 depending on the mode — solidly useful, not perfect.' },
+  { name: 'Macro AUROC', plain: 'How well the model can tell apart people who truly have a condition from people who don\'t, averaged across all three diseases.', why: '0.50 = no better than a coin flip. 1.00 = perfect. This model scores around 0.86–0.91 depending on the mode — solidly useful, not perfect.' },
   { name: 'Macro F1', plain: 'A single score balancing two things: when the model says "at risk", how often is it right, and out of everyone truly at risk, how many did it actually catch. Averaged across the three diseases.' },
   { name: 'Calibration error (ECE)', plain: 'Whether "70% risk" really means about 70 out of 100 similar patients turn out to have the condition. A lower number is better — it means the percentages can be trusted at face value.' },
   { name: 'Conformal coverage', plain: 'How often the model\'s "confident" answers (Low/Moderate/High, not Uncertain) actually turn out correct, measured on real patients the model never trained on. This is set up so it should be right about 90% of the time when it is confident.' },

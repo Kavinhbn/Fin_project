@@ -15,6 +15,19 @@ export const RANGES = {
   ldl: [10, 400],
   triglycerides: [20, 2000],
   income_ratio: [0, 5],
+  pulse: [30, 220],
+  creatinine: [0.1, 20],
+  uric_acid: [0.5, 20],
+  alt: [1, 2000],
+  ast: [1, 2000],
+  ggt: [1, 3000],
+  albumin: [1.0, 6.5],
+  bun: [1, 150],
+  wbc: [0.5, 500],
+  hemoglobin: [4, 25],
+  platelets: [2, 1500],
+  rdw: [8, 40],
+  urine_acr: [0, 50000],
 } as const satisfies Record<string, readonly [number, number]>
 
 export type RangedField = keyof typeof RANGES
@@ -26,6 +39,9 @@ export function validateInput(input: PatientInput): Record<string, string> {
     fasting_glucose: input.fasting_glucose, hba1c: input.hba1c,
     total_cholesterol: input.total_cholesterol, hdl: input.hdl, ldl: input.ldl,
     triglycerides: input.triglycerides, income_ratio: input.income_ratio,
+    pulse: input.pulse, creatinine: input.creatinine, uric_acid: input.uric_acid, alt: input.alt, ast: input.ast,
+    ggt: input.ggt, albumin: input.albumin, bun: input.bun, wbc: input.wbc, hemoglobin: input.hemoglobin,
+    platelets: input.platelets, rdw: input.rdw, urine_acr: input.urine_acr,
   }
   for (const key of Object.keys(RANGES) as RangedField[]) {
     const value = values[key]
