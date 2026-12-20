@@ -375,6 +375,237 @@ def table_subgroups() -> None:
     write("subgroups.tex", "\n".join(lines) + "\n")
 
 
+# ---------------------------------------------------------------- Further validation: untouched cycle, undiagnosed, coverage, deaths
+def sgn4(x: float) -> str:
+    """Signed 4-decimal number for small paired differences; a value that rounds to zero is shown without a sign."""
+    t = f"{x:+.4f}"
+    return "0.0000" if t in ("+0.0000", "-0.0000") else t
+
+
+def pct0(x: float) -> str:
+    return f"{100 * x:.0f}\\%"
+
+
+def pct1(x: float) -> str:
+    return f"{100 * x:.1f}\\%"
+
+
+def newest_run(prefix: str, needs: str) -> dict[str, Any]:
+    """The newest complete run reports/<prefix>_<timestamp>.json whose `results` contain the key `needs`."""
+    for path in sorted(R.glob(f"{prefix}_*.json"), reverse=True):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not data.get("quick_mode") and needs in data["results"]:
+            return data
+    raise FileNotFoundError(f"no complete reports/{prefix}_*.json with '{needs}'")
+
+
+def newest(prefix: str, needs: str) -> dict[str, Any]:
+    return newest_run(prefix, needs)["results"]
+
+
+DISEASES = (("diabetes", "DM"), ("hypertension", "HTN"), ("cvd", "CVD"))
+LC_PAIRS = (("LR", "cascade V1 minus logistic V1"), ("RF", "cascade V1 minus random forest V1"),
+            ("XGB", "cascade V1 minus xgboost independent V1"), ("Inputs", "cascade V1 minus cascade ORIGINAL"))
+MO_OUTCOMES = (("", "death from any cause"), ("Cv", "death from heart disease or stroke"))
+MO_MODELS = (("AgeSex", "age + sex"), ("Risks", "predicted risks only"), ("AgeSexRisks", "age + sex + predicted risks"),
+             ("BmiSmoke", "age + sex + BMI + smoking"), ("All", "all 27 inputs (boosted Cox)"),
+             ("AllRisks", "all 27 inputs + predicted risks (boosted Cox)"))
+MO_DIFFS = (("Gain", "age + sex + predicted risks minus age + sex"),
+            ("GainBmi", "age + sex + predicted risks minus age + sex + BMI + smoking"),
+            ("BelowAll", "age + sex + predicted risks minus all 27 inputs (boosted Cox)"),
+            ("AddToAll", "all 27 inputs + predicted risks (boosted Cox) minus all 27 inputs (boosted Cox)"))
+
+
+def validation_numbers(put: Any) -> None:
+    """Macros for the four further validation analyses (cycle 2021-23, undiagnosed adults, subgroup coverage, linked deaths)."""
+    res = newest("untouched_cycle_L", "L")
+    cycles = (("Lc", res["L"]), ("LcJ", res["J"]))
+    for prefix, c in cycles:
+        put(f"{prefix}N", f"{c['n']:,}")
+        macro = c["models"]["cascade V1"]["macro"]
+        put(f"{prefix}Macro", f3(macro["auroc"]))
+        put(f"{prefix}MacroLo", f3(macro["ci95"][0]))
+        put(f"{prefix}MacroHi", f3(macro["ci95"][1]))
+        for t, tn in DISEASES:
+            put(f"{prefix}{tn}", f3(c["models"]["cascade V1"][t]["auroc"]))
+        for name, key in LC_PAIRS:
+            p = c["paired"][key]
+            put(f"{prefix}Pair{name}", sgn4(p["difference"]))
+            put(f"{prefix}Pair{name}Lo", sgn4(p["ci95"][0]))
+            put(f"{prefix}Pair{name}Hi", sgn4(p["ci95"][1]))
+        sub = c["complete_exam_subset"]
+        put(f"{prefix}CompN", f"{sub['n']:,}")
+        put(f"{prefix}CompShare", pct0(sub["share_of_adults"]))
+        put(f"{prefix}CompMacro", f3(sub["models"]["cascade V1"]["macro"]["auroc"]))
+        w = c["survey_weighted"]["cascade V1 minus logistic V1"]
+        put(f"{prefix}WPair", sgn4(w["difference"]))
+        put(f"{prefix}WPairLo", sgn4(w["ci95"][0]))
+        put(f"{prefix}WPairHi", sgn4(w["ci95"][1]))
+    L = res["L"]
+    for t, tn in DISEASES:
+        put(f"LcEce{tn}", f3(L["calibration_cascade_V1"][t]["ece"]))
+        for key, name in (("plain", "Plain"), ("reweighted_to_this_cycle", "Rew")):
+            conf = L["conformal_cascade_V1"][key]
+            put(f"LcCov{name}{tn}", f3(conf["coverage_per_label"][t]))
+            put(f"LcUnc{name}{tn}", pct0(conf["uncertain_rate"][t]))
+    put("LcWeightedMacro", f3(L["survey_weighted"]["cascade V1"]["weighted_macro_auroc"]))
+
+    scr = newest("screening_reliability", "age_calibration")
+    for t, tn in DISEASES[:2]:
+        u = scr["undiagnosed"][t]
+        put(f"ScCases{tn}", f"{u['cases']:,}")
+        put(f"ScShare{tn}", pct0(u["undiagnosed_share_of_cases"]))
+        for who, key in (("Undx", "undiagnosed"), ("Dx", "already diagnosed")):
+            v = u[key]
+            put(f"Sc{who}N{tn}", f"{v['n_cases']:,}")
+            put(f"Sc{who}Auc{tn}", f3(v["auroc_vs_healthy"]))
+            put(f"Sc{who}AucLo{tn}", f3(v["ci95"][0]))
+            put(f"Sc{who}AucHi{tn}", f3(v["ci95"][1]))
+            put(f"Sc{who}Catch{tn}", pct0(v["caught_when_flagging_top_20pct"]))
+        put(f"ScFlagged{tn}", pct1(u["undiagnosed"]["share_of_flagged_adults"]))
+    put("ScFlagShare", pct0(next(iter(scr["undiagnosed"].values()))["flagged_share"]))
+    ac = scr["age_calibration"]
+    for t, tn in DISEASES:
+        for group, key in (("age: 60+", "Old"), ("age: 20-39", "Young")):
+            put(f"ScCov{key}{tn}", f3(ac[group][t]["shipped (re-weighted)"]["coverage"]))
+        put(f"ScBandOld{tn}", f3(ac["age: 60+"][t]["age-band calibration"]["coverage"]))
+        put(f"ScUncShip{tn}", pct0(ac["all adults"][t]["shipped (re-weighted)"]["uncertain"]))
+        put(f"ScUncBand{tn}", pct0(ac["all adults"][t]["age-band calibration"]["uncertain"]))
+        put(f"ScUncUnion{tn}", pct0(ac["all adults"][t]["safe union"]["uncertain"]))
+        put(f"ScUncYoungShip{tn}", pct0(ac["age: 20-39"][t]["shipped (re-weighted)"]["uncertain"]))
+        put(f"ScUncYoungBand{tn}", pct0(ac["age: 20-39"][t]["age-band calibration"]["uncertain"]))
+        buckets = scr["abstention"][t]["buckets"]
+        put(f"ScPrev{tn}", pct1(scr["abstention"][t]["overall_prevalence"]))
+        put(f"ScIllNo{tn}", pct1(buckets["confident no"]["disease_rate"]))
+        put(f"ScIllUnc{tn}", pct1(buckets["uncertain"]["disease_rate"]))
+        put(f"ScIllYes{tn}", pct1(buckets["confident yes"]["disease_rate"]))
+        put(f"ScShareUnc{tn}", pct0(buckets["uncertain"]["share"]))
+    put("ScCovBmiDM", f3(ac["BMI: 30+"]["diabetes"]["shipped (re-weighted)"]["coverage"]))
+    put("ScBandBmiDM", f3(ac["BMI: 30+"]["diabetes"]["age-band calibration"]["coverage"]))
+
+    mort_run = newest_run("mortality_validation", "outcomes")
+    put("MoBoot", f"{mort_run['bootstrap_resamples']:,}")
+    mort = mort_run["results"]
+    cohort = mort["cohort"]
+    put("MoN", f"{cohort['adults']:,}")
+    put("MoDeaths", f"{cohort['deaths_all']:,}")
+    put("MoCvdDeaths", f"{cohort['deaths_cvd']:,}")
+    put("MoFollow", f"{cohort['median_followup_years']:.1f}")
+    for tag, outcome in MO_OUTCOMES:
+        o = mort["outcomes"][outcome]
+        for name, key in MO_MODELS:
+            put(f"Mo{tag}{name}", f3(o["models"][key]["c_index"]))
+            put(f"Mo{tag}{name}Lo", f3(o["models"][key]["ci95"][0]))
+            put(f"Mo{tag}{name}Hi", f3(o["models"][key]["ci95"][1]))
+        for name, key in MO_DIFFS:
+            d = o["differences"][key]
+            put(f"Mo{tag}{name}", sgn4(d["difference"]))
+            put(f"Mo{tag}{name}Lo", sgn4(d["ci95"][0]))
+            put(f"Mo{tag}{name}Hi", sgn4(d["ci95"][1]))
+        g = o["gradient_within_5y_age_bands"]
+        put(f"Mo{tag}Ratio", f"{g['rate_ratio_top_vs_bottom']['value']:.2f}")
+        put(f"Mo{tag}RatioLo", f"{g['rate_ratio_top_vs_bottom']['ci95'][0]:.2f}")
+        put(f"Mo{tag}RatioHi", f"{g['rate_ratio_top_vs_bottom']['ci95'][1]:.2f}")
+        put(f"Mo{tag}RateLow", f"{g['bottom third']['rate_per_1000_py']:.1f}")
+        put(f"Mo{tag}RateHigh", f"{g['top third']['rate_per_1000_py']:.1f}")
+        for t, tn in DISEASES:
+            put(f"Mo{tag}HR{tn}", f"{o['hazard_ratios_per_sd_each_risk_alone'][f'risk_{t}']['hazard_ratio']:.2f}")
+            put(f"Mo{tag}HRJoint{tn}", f"{o['hazard_ratios_per_sd'][f'risk_{t}']['hazard_ratio']:.2f}")
+
+
+def table_untouched() -> None:
+    res = newest("untouched_cycle_L", "L")
+    cyc = (res["J"], res["L"])
+
+    def cell(a: float, lo: float, hi: float, signed: bool = False) -> str:
+        fmt = sgn4 if signed else f3
+        return f"{fmt(a)} ({fmt(lo)}, {fmt(hi)})".replace("-", "$-$")
+
+    def model_row(label: str, path: tuple[str, ...]) -> str:
+        cells = []
+        for c in cyc:
+            m = c["models"]["cascade V1"]
+            for k in path:
+                m = m[k]
+            cells.append(cell(m["auroc"], m["ci95"][0], m["ci95"][1]))
+        return f"{label} & " + " & ".join(cells) + r" \\"
+
+    def pair_row(label: str, key: str) -> str:
+        return f"{label} & " + " & ".join(cell(c["paired"][key]["difference"], *c["paired"][key]["ci95"], signed=True) for c in cyc) + r" \\"
+
+    lines = [r"\begin{tabular}{lcc}", r"\toprule", r"Cascade (24 inputs, trained on 2005--2016) & 2017--2018 (J) & 2021--2023 (L) \\", r"\midrule",
+             "Adults scored & " + " & ".join(f"{c['n']:,}" for c in cyc) + r" \\",
+             model_row("Macro AUROC", ("macro",)), model_row("Diabetes", ("diabetes",)),
+             model_row("Hypertension", ("hypertension",)), model_row("CVD", ("cvd",)),
+             pair_row("Cascade minus logistic regression", "cascade V1 minus logistic V1"),
+             pair_row("Cascade minus random forest", "cascade V1 minus random forest V1"),
+             pair_row("Cascade minus independent XGBoost", "cascade V1 minus xgboost independent V1"),
+             pair_row("24 inputs minus the original 11", "cascade V1 minus cascade ORIGINAL"),
+             "Survey-weighted: cascade minus logistic regression & " + " & ".join(
+                 cell(c["survey_weighted"]["cascade V1 minus logistic V1"]["difference"], *c["survey_weighted"]["cascade V1 minus logistic V1"]["ci95"],
+                      signed=True) for c in cyc) + r" \\",
+             "Macro AUROC, adults with all three exam measures & " + " & ".join(
+                 cell(c["complete_exam_subset"]["models"]["cascade V1"]["macro"]["auroc"],
+                      *c["complete_exam_subset"]["models"]["cascade V1"]["macro"]["ci95"]) for c in cyc) + r" \\",
+             r"\bottomrule", r"\end{tabular}"]
+    write("untouched.tex", "\n".join(lines) + "\n")
+
+
+def table_undiagnosed() -> None:
+    u = newest("screening_reliability", "age_calibration")["undiagnosed"]
+    lines = [r"\begin{tabular}{llccc}", r"\toprule",
+             r"Disease & Cases & Number & AUROC against healthy adults (95\% CI) & Cases found in the top 20\% of scores \\", r"\midrule"]
+    for t, name in (("diabetes", "Diabetes"), ("hypertension", "Hypertension")):
+        for key, label in (("already diagnosed", "Already diagnosed"), ("undiagnosed", "Undiagnosed")):
+            v = u[t][key]
+            lines.append(f"{name} & {label} & {v['n_cases']:,} & {f3(v['auroc_vs_healthy'])} ({f3(v['ci95'][0])}, {f3(v['ci95'][1])}) & "
+                         f"{pct0(v['caught_when_flagging_top_20pct'])} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("undiagnosed.tex", "\n".join(lines) + "\n")
+
+
+def table_age_coverage() -> None:
+    ac = newest("screening_reliability", "age_calibration")["age_calibration"]
+    lines = [r"\begin{tabular}{llcccc}", r"\toprule",
+             r" & & \multicolumn{2}{c}{Shipped (re-weighted) sets} & \multicolumn{2}{c}{One set per age band} \\",
+             r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}",
+             r"Disease & Age & Coverage & Uncertain & Coverage & Uncertain \\", r"\midrule"]
+    for t, name in (("diabetes", "Diabetes"), ("hypertension", "Hypertension"), ("cvd", "CVD")):
+        for band in ("20-39", "40-59", "60+", None):
+            row = ac["all adults" if band is None else f"age: {band}"][t]
+            s, b = row["shipped (re-weighted)"], row["age-band calibration"]
+            label = "All adults" if band is None else band.replace("-", "--")
+            lines.append(f"{name if band == '20-39' else ''} & {label} & {f3(s['coverage'])} & {pct0(s['uncertain'])} & "
+                         f"{f3(b['coverage'])} & {pct0(b['uncertain'])} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("age_coverage.tex", "\n".join(lines) + "\n")
+
+
+def table_mortality() -> None:
+    o = newest("mortality_validation", "outcomes")["outcomes"]
+    any_, cvd = (o[k] for k in ("death from any cause", "death from heart disease or stroke"))
+
+    def ci_cell(m: dict[str, Any]) -> str:
+        return f"{f3(m['c_index'])} ({f3(m['ci95'][0])}, {f3(m['ci95'][1])})"
+
+    lines = [r"\begin{tabular}{lcc}", r"\toprule",
+             r"Inputs to the survival model & Death from any cause & Death from heart disease or stroke \\", r"\midrule"]
+    for label, key in (("Age and sex", "age + sex"), ("Age, sex, BMI and smoking", "age + sex + BMI + smoking"),
+                       ("The three predicted risks only", "predicted risks only"),
+                       ("Age, sex and the three predicted risks", "age + sex + predicted risks"),
+                       ("All 27 inputs (boosted survival model)", "all 27 inputs (boosted Cox)"),
+                       ("All 27 inputs and the three predicted risks", "all 27 inputs + predicted risks (boosted Cox)")):
+        lines.append(f"{label} & {ci_cell(any_['models'][key])} & {ci_cell(cvd['models'][key])} \\\\")
+    lines.append(r"\midrule")
+    for label, key in (("Gain from adding the risks to age and sex", MO_DIFFS[0][1]),
+                       ("Gain from adding the risks to all 27 inputs", MO_DIFFS[3][1])):
+        cells = [f"{sgn4(o_[ 'differences'][key]['difference'])} ({sgn4(o_['differences'][key]['ci95'][0])}, "
+                 f"{sgn4(o_['differences'][key]['ci95'][1])})".replace("-", "$-$") for o_ in (any_, cvd)]
+        lines.append(f"{label} & {cells[0]} & {cells[1]} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("mortality.tex", "\n".join(lines) + "\n")
+
+
 # ---------------------------------------------------------------- Macros for numbers quoted in the text
 def numbers() -> None:
     """paper/tables/numbers.tex: one \\newcommand per number the prose quotes, so the text cannot drift from reports/."""
@@ -571,6 +802,8 @@ def numbers() -> None:
     put("LlmNotes", str(sum(w["groq_writer"]["successful_notes"] for w in (base, low, nv))))
     put("LlmFlagged", str(sum(w["groq_writer"]["total_claims_flagged"] for w in (base, low, nv))))
 
+    validation_numbers(put)
+
     body = "% Generated by scripts/make_paper_assets.py from reports/*.json. Do not edit by hand.\n"
     body += "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items())
     write("numbers.tex", body)
@@ -578,7 +811,9 @@ def numbers() -> None:
 
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
-               table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection, numbers, fig_calibration, fig_stability, fig_architecture):
+               table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection,
+               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, numbers, fig_calibration, fig_stability,
+               fig_architecture):
         fn()
         print("ok", fn.__name__)
 

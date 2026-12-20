@@ -1,0 +1,377 @@
+{
+ "run_at": "2026-12-20T14:06:56.593156+00:00",
+ "quick_mode": false,
+ "bootstrap_resamples": 200,
+ "results": {
+  "cohort": {
+   "adults": 32663,
+   "deaths_all": 4023,
+   "deaths_cvd": 1218,
+   "median_followup_years": 8.166666666666666
+  },
+  "outcomes": {
+   "death from any cause": {
+    "events": 4023,
+    "models": {
+     "age + sex": {
+      "c_index": 0.8394016118662088,
+      "ci95": [
+       0.834113839824467,
+       0.8451084868283143
+      ]
+     },
+     "predicted risks only": {
+      "c_index": 0.8602232269303431,
+      "ci95": [
+       0.854861661502355,
+       0.865894071116813
+      ]
+     },
+     "age + sex + predicted risks": {
+      "c_index": 0.8663910022632527,
+      "ci95": [
+       0.8610680790225907,
+       0.8716435759225644
+      ]
+     },
+     "age + sex + BMI + smoking": {
+      "c_index": 0.8441273745609102,
+      "ci95": [
+       0.8386074601040807,
+       0.8499391180313488
+      ]
+     },
+     "all 27 inputs (boosted Cox)": {
+      "c_index": 0.8827352241678246,
+      "ci95": [
+       0.8774145332006166,
+       0.8884402971825918
+      ]
+     },
+     "all 27 inputs + predicted risks (boosted Cox)": {
+      "c_index": 0.8833670751186278,
+      "ci95": [
+       0.8780216353663534,
+       0.8889913159921731
+      ]
+     }
+    },
+    "differences": {
+     "age + sex + predicted risks minus age + sex": {
+      "difference": 0.026989390397043955,
+      "ci95": [
+       0.02438043276678227,
+       0.029778656558176433
+      ],
+      "interval_excludes_zero": true
+     },
+     "age + sex + predicted risks minus age + sex + BMI + smoking": {
+      "difference": 0.02226362770234247,
+      "ci95": [
+       0.019615000709460803,
+       0.024868402107010603
+      ],
+      "interval_excludes_zero": true
+     },
+     "age + sex + predicted risks minus all 27 inputs (boosted Cox)": {
+      "difference": -0.016344221904571854,
+      "ci95": [
+       -0.018540767478548936,
+       -0.014301240146155034
+      ],
+      "interval_excludes_zero": true
+     },
+     "all 27 inputs + predicted risks (boosted Cox) minus all 27 inputs (boosted Cox)": {
+      "difference": 0.0006318509508032033,
+      "ci95": [
+       -0.000451251162017488,
+       0.001990202319012902
+      ],
+      "interval_excludes_zero": false
+     }
+    },
+    "hazard_ratios_per_sd": {
+     "risk_diabetes": {
+      "hazard_ratio": 0.856386359075585,
+      "ci95": [
+       0.8068247052086641,
+       0.9089924878057158
+      ]
+     },
+     "risk_hypertension": {
+      "hazard_ratio": 1.2589706206673956,
+      "ci95": [
+       1.1563051901909371,
+       1.3707514565786219
+      ]
+     },
+     "risk_cvd": {
+      "hazard_ratio": 2.6594270826137776,
+      "ci95": [
+       2.473149828172971,
+       2.8597347104378414
+      ]
+     }
+    },
+    "hazard_ratios_per_sd_each_risk_alone": {
+     "risk_diabetes": {
+      "hazard_ratio": 1.524531400814878,
+      "ci95": [
+       1.4640452622461464,
+       1.5875164873692362
+      ]
+     },
+     "risk_hypertension": {
+      "hazard_ratio": 2.135319367421938,
+      "ci95": [
+       2.0125989552497856,
+       2.2655227903173243
+      ]
+     },
+     "risk_cvd": {
+      "hazard_ratio": 2.660286456124066,
+      "ci95": [
+       2.5230953295701717,
+       2.8049372315404284
+      ]
+     }
+    },
+    "gradient_within_age_bands": {
+     "bottom third": {
+      "adults": 10888,
+      "deaths": 756,
+      "person_years": 95208.08333333333,
+      "rate_per_1000_py": 7.940502250771775
+     },
+     "middle third": {
+      "adults": 10886,
+      "deaths": 1236,
+      "person_years": 91456.5,
+      "rate_per_1000_py": 13.514621705400927
+     },
+     "top third": {
+      "adults": 10889,
+      "deaths": 2031,
+      "person_years": 84602.0,
+      "rate_per_1000_py": 24.006524668447554
+     },
+     "rate_ratio_top_vs_bottom": {
+      "value": 3.0233005306577736,
+      "ci95": [
+       2.7810953284870314,
+       3.2865993499216355
+      ]
+     }
+    },
+    "gradient_within_5y_age_bands": {
+     "bottom third": {
+      "adults": 10888,
+      "deaths": 782,
+      "person_years": 95059.91666666667,
+      "rate_per_1000_py": 8.22639054841727
+     },
+     "middle third": {
+      "adults": 10884,
+      "deaths": 1236,
+      "person_years": 91641.75,
+      "rate_per_1000_py": 13.487302457668038
+     },
+     "top third": {
+      "adults": 10891,
+      "deaths": 2005,
+      "person_years": 84564.91666666667,
+      "rate_per_1000_py": 23.709595882453222
+     },
+     "rate_ratio_top_vs_bottom": {
+      "value": 2.8821383744070928,
+      "ci95": [
+       2.653547748076867,
+       3.1304210053315136
+      ]
+     }
+    }
+   },
+   "death from heart disease or stroke": {
+    "events": 1218,
+    "models": {
+     "age + sex": {
+      "c_index": 0.8695060412403884,
+      "ci95": [
+       0.8611337094738021,
+       0.8790132929628435
+      ]
+     },
+     "predicted risks only": {
+      "c_index": 0.8923373351944159,
+      "ci95": [
+       0.8842897069969333,
+       0.9006549625981707
+      ]
+     },
+     "age + sex + predicted risks": {
+      "c_index": 0.899207798870859,
+      "ci95": [
+       0.8908935765708932,
+       0.907352962389417
+      ]
+     },
+     "age + sex + BMI + smoking": {
+      "c_index": 0.871916952756211,
+      "ci95": [
+       0.8629815702059552,
+       0.881284003789137
+      ]
+     },
+     "all 27 inputs (boosted Cox)": {
+      "c_index": 0.9053937005613694,
+      "ci95": [
+       0.8973644047692698,
+       0.9144331723930285
+      ]
+     },
+     "all 27 inputs + predicted risks (boosted Cox)": {
+      "c_index": 0.9097834012333876,
+      "ci95": [
+       0.9015435939927497,
+       0.9176017896344953
+      ]
+     }
+    },
+    "differences": {
+     "age + sex + predicted risks minus age + sex": {
+      "difference": 0.02970175763047056,
+      "ci95": [
+       0.02572676977347404,
+       0.03449289943661527
+      ],
+      "interval_excludes_zero": true
+     },
+     "age + sex + predicted risks minus age + sex + BMI + smoking": {
+      "difference": 0.02729084611464805,
+      "ci95": [
+       0.024119265017793226,
+       0.031434326855314144
+      ],
+      "interval_excludes_zero": true
+     },
+     "age + sex + predicted risks minus all 27 inputs (boosted Cox)": {
+      "difference": -0.006185901690510365,
+      "ci95": [
+       -0.009510119838471224,
+       -0.0027619136973025785
+      ],
+      "interval_excludes_zero": true
+     },
+     "all 27 inputs + predicted risks (boosted Cox) minus all 27 inputs (boosted Cox)": {
+      "difference": 0.004389700672018271,
+      "ci95": [
+       0.0020621562931303376,
+       0.006692202768186872
+      ],
+      "interval_excludes_zero": true
+     }
+    },
+    "hazard_ratios_per_sd": {
+     "risk_diabetes": {
+      "hazard_ratio": 0.8748121623856684,
+      "ci95": [
+       0.7857775408979141,
+       0.9739350892917847
+      ]
+     },
+     "risk_hypertension": {
+      "hazard_ratio": 1.5892936035903975,
+      "ci95": [
+       1.3622282405162878,
+       1.854207748222902
+      ]
+     },
+     "risk_cvd": {
+      "hazard_ratio": 2.605662705614189,
+      "ci95": [
+       2.2811032456220097,
+       2.9764010675357686
+      ]
+     }
+    },
+    "hazard_ratios_per_sd_each_risk_alone": {
+     "risk_diabetes": {
+      "hazard_ratio": 1.7135353843880041,
+      "ci95": [
+       1.5931802442452596,
+       1.8429826280834398
+      ]
+     },
+     "risk_hypertension": {
+      "hazard_ratio": 2.7375084108799124,
+      "ci95": [
+       2.4592174452503492,
+       3.047291452047818
+      ]
+     },
+     "risk_cvd": {
+      "hazard_ratio": 3.0204422165285085,
+      "ci95": [
+       2.744282999706771,
+       3.324391538468321
+      ]
+     }
+    },
+    "gradient_within_age_bands": {
+     "bottom third": {
+      "adults": 10888,
+      "deaths": 221,
+      "person_years": 95142.66666666667,
+      "rate_per_1000_py": 2.322827473128074
+     },
+     "middle third": {
+      "adults": 10886,
+      "deaths": 342,
+      "person_years": 91367.16666666667,
+      "rate_per_1000_py": 3.7431389467040495
+     },
+     "top third": {
+      "adults": 10889,
+      "deaths": 655,
+      "person_years": 84756.75,
+      "rate_per_1000_py": 7.727998065050866
+     },
+     "rate_ratio_top_vs_bottom": {
+      "value": 3.326978931691311,
+      "ci95": [
+       2.85648608823636,
+       3.874966819373486
+      ]
+     }
+    },
+    "gradient_within_5y_age_bands": {
+     "bottom third": {
+      "adults": 10888,
+      "deaths": 223,
+      "person_years": 94862.83333333333,
+      "rate_per_1000_py": 2.3507625923043274
+     },
+     "middle third": {
+      "adults": 10884,
+      "deaths": 349,
+      "person_years": 91651.5,
+      "rate_per_1000_py": 3.8079027620933648
+     },
+     "top third": {
+      "adults": 10891,
+      "deaths": 646,
+      "person_years": 84752.25,
+      "rate_per_1000_py": 7.622216519325446
+     },
+     "rate_ratio_top_vs_bottom": {
+      "value": 3.242444194185425,
+      "ci95": [
+       2.784583943471948,
+       3.775588944644319
+      ]
+     }
+    }
+   }
+  }
+ }
+}

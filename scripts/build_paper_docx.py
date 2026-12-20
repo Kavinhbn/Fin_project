@@ -507,11 +507,19 @@ def write_paper(b: Builder) -> None:
         "[[UncDMStrict]], [[UncHTNStrict]] and [[UncCVDStrict]] of patients left uncertain. "
         "Explanations of models trained on different time windows showed no detectable drift beyond the noise of "
         "retraining. The verifier flagged all [[VerIn]] defective claims it had rules for, but none of "
-        "[[VerOut]] paraphrased-overclaim and wrong-advice probes. **Conclusion:** The cascade is more accurate "
+        "[[VerOut]] paraphrased-overclaim and wrong-advice probes. On a later cycle that took no part in model "
+        "development (2021--2023, scored once under a protocol written beforehand) the cascade again beat logistic "
+        "regression ([[LcPairLR]], 95% CI [[LcPairLRLo]] to [[LcPairLRHi]]) and the random forest, again did not beat "
+        "independent XGBoost, and was less accurate overall ([[LcMacro]] against [[LcJMacro]]). It found adults who "
+        "did not know they were ill less well than diagnosed adults (AUROC [[ScUndxAucDM]] for diabetes, "
+        "[[ScUndxAucHTN]] for hypertension), missed its 90% coverage target for adults aged 60 and over, and its "
+        "scores tracked later death but added little to the inputs they summarise. "
+        "**Conclusion:** The cascade is more accurate "
         "than the comparison models, and more informative routine inputs, not the cascade, raised accuracy over the "
         "first version; it predicts the three diseases about as accurately as independent boosted models and adds "
-        "direct-versus-mediated explanations, checked notes and abstention. The evidence comes from one cross-sectional US survey without external "
-        "validation, so the system is a research prototype and not a clinical tool.")
+        "direct-versus-mediated explanations, checked notes and abstention. The evidence comes from one "
+        "cross-sectional US survey, with one later cycle as a check but no external health system, so the system is a "
+        "research prototype and not a clinical tool.")
     par = doc.add_paragraph()
     par.add_run("KEYWORDS: ").bold = True
     par.add_run(", ".join(KEYWORDS) + ".")
@@ -697,10 +705,39 @@ def write_paper(b: Builder) -> None:
         "rows while cross-window pairs share none. In run B, same-window models are trained on disjoint chunks (25% "
         "of the smallest window each), so there is no shared-row bias, at the price of smaller models. Run A has "
         "[[StabModelsA]] models ([[StabRepsA]] per window) and run B has [[StabModelsB]] ([[StabRepsB]] per window).")
+    b.p("__Further validation.__ Four analyses were added after the main results, all with models trained on the "
+        "2005--2016 cycles only. (1) __A later cycle.__ NHANES 2021--2023 ([[LcN]] adults) was scored once. The "
+        "protocol, which fixed the models, input sets, comparisons and decision rules, was committed to the public "
+        "code repository before any model was scored on that cycle; it has one amendment, also made before scoring, "
+        "about missing examination data. Family history of heart attack and of diabetes and the vigorous-activity "
+        "question were not collected in 2021--2023, so the primary model used the remaining 24 inputs, and the "
+        "2017--2018 cycle was scored with the same code as a reference. Blood pressure, triglycerides, LDL and pulse "
+        "are measured differently in 2021--2023 and the chemistry panel ran on a different analyzer; CDC's published "
+        "conversions were applied where CDC recommends them, and calibration was not refitted. Comparisons used a "
+        "paired bootstrap of 1,000 resamples, and a survey-weighted AUROC used the examination weights with a "
+        "Rao--Wu bootstrap. Because many more adults in 2021--2023 lack an examination measurement that defines a "
+        "label, the comparisons were repeated among adults with a measured BMI, glucose or HbA1c, and blood "
+        "pressure, a sensitivity analysis declared in the protocol. (2) __Adults who do not know they are ill.__ "
+        "In leave-one-cycle-out predictions on 2005--2016 (each cycle scored by a model trained on the other five, "
+        "strict mode), cases of diabetes or hypertension were split into those who reported having been told of the "
+        "disease or taking its medication and those who had not (found only by measurement). Each group of cases "
+        "was compared with adults without the disease by AUROC with a bootstrap interval, and the share of each "
+        "group among the [[ScFlagShare]] of adults with the highest scores was computed. (3) __Coverage inside "
+        "groups.__ Conformal coverage and the share of uncertain answers were computed within sex, age, ethnicity "
+        "and BMI groups for the calibration used in the model, for one calibration per age band, and for the wider "
+        "of the two sets for each adult. (4) __Linked deaths.__ Adults examined in 2005--2016 were linked to the "
+        "public-use mortality files of the National Center for Health Statistics (deaths to 31 December 2019). The "
+        "leave-one-cycle-out scores entered Cox models with age and sex, and models were compared by Harrell's "
+        "C-index in 5-fold cross-validation, with bootstrap intervals for paired differences. A boosted survival model "
+        "on all 27 inputs was the ceiling against which the three scores had to be judged. Death rates were compared "
+        "between the highest and lowest third of the scores drawn within five-year age bands.")
     b.p("The testing setup is as follows. All experiments were run in Python 3.11 on Windows 11 with NumPy 2.4.6, "
         "pandas 3.0.6, scikit-learn 1.9.1, XGBoost 3.2.0, LightGBM 4.7.0, CatBoost 1.2.10, SHAP 0.51.0 and Optuna. "
-        "Random seeds were fixed (seed 42) for NumPy, scikit-learn and XGBoost. No survey weights, patient "
-        "identifiers or external data were used.")
+        "Random seeds were fixed (seed 42) for NumPy, scikit-learn and XGBoost. The main analyses used no survey "
+        "weights, patient identifiers or external data. The further validation used the examination weights of the "
+        "2021--2023 cycle and the public-use linked mortality files, and was run in Google Colab (the undiagnosed, "
+        "coverage and mortality analyses with Python 3.13, NumPy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, XGBoost "
+        "3.4.1 and, for the survival models, lifelines 0.30.3).")
 
     # ---- statistical analysis
     b.heading("STATISTICAL ANALYSIS")
@@ -823,6 +860,70 @@ def write_paper(b: Builder) -> None:
         "[[GptPNinetyFive]] s, so a 10 s time-out would have forced a fallback to the template on most calls. With "
         "low reasoning effort it averaged [[GptLowMean]] s (95th percentile [[GptLowPNinetyFive]] s), and Nemotron "
         "3 Ultra averaged [[NemoMean]] s ([[NemoPNinetyFive]] s).")
+    b.p("Table 11 gives the later cycle. With the 24 inputs available in both cycles, the cascade reached a macro "
+        "AUROC of [[LcMacro]] (95% CI [[LcMacroLo]]--[[LcMacroHi]]) on the [[LcN]] adults of 2021--2023, against "
+        "[[LcJMacro]] on 2017--2018. The fall comes mostly from hypertension ([[LcJHTN]] to [[LcHTN]]); diabetes "
+        "([[LcJDM]] to [[LcDM]]) and CVD ([[LcJCVD]] to [[LcCVD]]) changed little. The two accuracy results of the "
+        "main analysis repeated: the cascade was more accurate than logistic regression ([[LcPairLR]], 95% CI "
+        "[[LcPairLRLo]] to [[LcPairLRHi]]) and than the random forest ([[LcPairRF]], [[LcPairRFLo]] to "
+        "[[LcPairRFHi]]), and the added inputs raised accuracy over the original inputs ([[LcPairInputs]], "
+        "[[LcPairInputsLo]] to [[LcPairInputsHi]]). The cascade was again not more accurate than independent XGBoost: "
+        "the difference was [[LcPairXGB]] ([[LcPairXGBLo]] to [[LcPairXGBHi]]), so the independent model was "
+        "marginally better. The comparison with logistic regression was the same with survey weights ([[LcWPair]], "
+        "[[LcWPairLo]] to [[LcWPairHi]]). Without refitting, calibration stayed good (ECE [[LcEceDM]] for diabetes, "
+        "[[LcEceHTN]] for hypertension and [[LcEceCVD]] for CVD). The lower hypertension accuracy may reflect "
+        "missing measurements: only [[LcCompShare]] of adults in 2021--2023 have BMI, glucose or HbA1c, and blood "
+        "pressure all measured, against [[LcJCompShare]] in 2017--2018, and an undiagnosed adult with no measurement "
+        "is labelled negative. Among adults who do have all three, the macro AUROC was [[LcCompMacro]] against "
+        "[[LcJCompMacro]] in 2017--2018. This restriction also changes who the negatives are, so we read it as "
+        "consistent with label noise and not as proof of it. With plain calibration, conformal coverage was "
+        "[[LcCovPlainDM]], [[LcCovPlainHTN]] and [[LcCovPlainCVD]]; with the calibration re-weighted toward the new "
+        "cycle from its inputs alone it was [[LcCovRewDM]], [[LcCovRewHTN]] and [[LcCovRewCVD]], and "
+        "[[LcUncRewDM]], [[LcUncRewHTN]] and [[LcUncRewCVD]] of adults were left uncertain. Hypertension coverage "
+        "stayed just under the 0.90 target.")
+    b.p("Table 12 asks whether the model finds adults who do not yet know they are ill, which is what a screening "
+        "tool is for. In 2005--2016, [[ScShareDM]] of the [[ScCasesDM]] diabetes cases and [[ScShareHTN]] of the "
+        "[[ScCasesHTN]] hypertension cases had not been told of the disease and were found only by measurement. "
+        "Without the measurement that defines each label as input (glucose and HbA1c for diabetes, blood pressure "
+        "for hypertension), their AUROC against adults without the disease was "
+        "[[ScUndxAucDM]] (95% CI [[ScUndxAucLoDM]]--[[ScUndxAucHiDM]]) for diabetes and [[ScUndxAucHTN]] "
+        "([[ScUndxAucLoHTN]]--[[ScUndxAucHiHTN]]) for hypertension, lower than for adults already diagnosed "
+        "([[ScDxAucDM]] and [[ScDxAucHTN]]). The headline AUROC therefore flatters the model as a finder of new cases. "
+        "Flagging the [[ScFlagShare]] of adults with the highest scores found [[ScUndxCatchDM]] of the undiagnosed "
+        "diabetes cases but only [[ScUndxCatchHTN]] of the undiagnosed hypertension cases, against [[ScFlagShare]] "
+        "expected by chance, and only [[ScFlaggedDM]] (diabetes) and [[ScFlaggedHTN]] (hypertension) of the flagged "
+        "adults were undiagnosed cases.")
+    b.p("The 90% coverage target holds on average but not in every group (Table 13). With the calibration used in the "
+        "model, coverage for adults aged 60 and over was [[ScCovOldDM]] for diabetes, [[ScCovOldHTN]] for "
+        "hypertension and [[ScCovOldCVD]] for CVD, each with a 95% interval wholly below 0.90, while at ages "
+        "20--39 it was [[ScCovYoungDM]], [[ScCovYoungHTN]] and [[ScCovYoungCVD]]; coverage for adults with BMI 30 or "
+        "more was also short for diabetes ([[ScCovBmiDM]]). One calibration per age band lifted coverage at 60 and "
+        "over to [[ScBandOldDM]], [[ScBandOldHTN]] and [[ScBandOldCVD]], but it raised the share of adults left "
+        "uncertain from [[ScUncShipDM]], [[ScUncShipHTN]] and [[ScUncShipCVD]] to [[ScUncBandDM]], [[ScUncBandHTN]] "
+        "and [[ScUncBandCVD]], and it did not remove the shortfall in every group (diabetes with BMI 30 or more: "
+        "[[ScBandBmiDM]]). Taking the wider of the two sets for each adult kept coverage but left [[ScUncUnionDM]], "
+        "[[ScUncUnionHTN]] and [[ScUncUnionCVD]] uncertain. An uncertain answer carries no information about the "
+        "adult: the disease rate among adults answered \u201cuncertain\u201d was [[ScIllUncDM]] for diabetes (overall "
+        "[[ScPrevDM]]), [[ScIllUncHTN]] for hypertension ([[ScPrevHTN]]) and [[ScIllUncCVD]] for CVD ([[ScPrevCVD]]), "
+        "whereas the confident answers separated well (diabetes: [[ScIllNoDM]] ill among \u201cno\u201d answers and "
+        "[[ScIllYesDM]] among \u201cyes\u201d answers).")
+    b.p("Table 14 links the scores to later deaths. Of [[MoN]] adults examined in 2005--2016, [[MoDeaths]] died by "
+        "the end of 2019 ([[MoCvdDeaths]] from heart disease or stroke) after a median follow-up of [[MoFollow]] "
+        "years. Adding the three scores to age and sex raised the C-index for death from any cause from "
+        "[[MoAgeSex]] to [[MoAgeSexRisks]] (difference [[MoGain]], 95% CI [[MoGainLo]] to [[MoGainHi]]) and for "
+        "death from heart disease or stroke from [[MoCvAgeSex]] to [[MoCvAgeSexRisks]] ([[MoCvGain]], "
+        "[[MoCvGainLo]] to [[MoCvGainHi]]). Within five-year age bands, adults in the highest third of the scores "
+        "died [[MoRatio]] times as often as those in the lowest third (95% CI [[MoRatioLo]]--[[MoRatioHi]]; "
+        "[[MoRateHigh]] against [[MoRateLow]] deaths per 1,000 person-years) and [[MoCvRatio]] times as often from "
+        "heart disease or stroke. Each score on its own, adjusted for age and sex, had a hazard ratio per standard "
+        "deviation of [[MoHRDM]] (diabetes), [[MoHRHTN]] (hypertension) and [[MoHRCVD]] (CVD); entered together, "
+        "the diabetes ratio fell to [[MoHRJointDM]] because the three scores overlap, which is not a protective "
+        "effect. This does not show that the scores carry information beyond their inputs. A boosted survival model "
+        "given all 27 inputs reached [[MoAll]] for any death, higher than age, sex and the scores ([[MoAgeSexRisks]]), "
+        "and adding the scores to it changed nothing for any death ([[MoAddToAll]], [[MoAddToAllLo]] to "
+        "[[MoAddToAllHi]]) and little for heart or stroke death ([[MoCvAddToAll]], [[MoCvAddToAllLo]] to "
+        "[[MoCvAddToAllHi]]). The scores summarise inputs, among them kidney and blood measurements that predict "
+        "death by themselves; they are not a better predictor of death than those inputs.")
     b.in_result = False
 
     # ---- discussion
@@ -865,12 +966,30 @@ def write_paper(b: Builder) -> None:
         "contribution is their combination under an evaluation that reports failures. The socioeconomic and "
         "lifestyle inputs follow earlier work on multimorbidity <<gong2025ses>>, but we did not run a controlled "
         "ablation of their effect; the family-history and laboratory inputs were ablated (Table 3).")
-    b.p("The limitations of this design are as follows. (1) The evidence comes from one country, one survey (NHANES) and one "
-        "temporal split, with no external validation; a transfer to a hospital dataset was not attempted. (2) The "
+    b.p("The later cycle and the follow-up analyses sharpen what the model is. The accuracy advantage over logistic "
+        "regression and the random forest repeated on data that took no part in any decision, so the main comparison "
+        "is not an accident of one test cycle. But accuracy was lower on the later cycle, hypertension most of all, "
+        "and the cascade again gave no gain over independent XGBoost. As a screening tool its value is smaller than the "
+        "headline AUROC suggests: it picks out adults who do not know they are ill less well than adults already "
+        "diagnosed (AUROC [[ScUndxAucDM]] and [[ScUndxAucHTN]]), and flagging the top fifth of scores finds only "
+        "[[ScUndxCatchHTN]] of undiagnosed hypertension. Its statements of uncertainty are honest on average and not "
+        "in every group: the 90% target is missed for older adults, and the fixes we tried trade that shortfall for "
+        "many more uncertain answers (Table 13). A plausible reading, which we did not test, is that inside a "
+        "narrower group the inputs carry less information, so a guarantee that holds there needs wider sets. The link "
+        "to later deaths shows that the scores follow real health status, but the comparison with all 27 inputs shows "
+        "that they summarise those inputs and do not add knowledge beyond them. Because the later cycle was scored "
+        "once, any further choice of models, inputs or calibration that used it would need a new untouched cycle; the "
+        "age-band calibration was examined on the 2005--2016 cycles only and has not been adopted.")
+    b.p("The limitations of this design are as follows. (1) The evidence comes from one country and one survey "
+        "(NHANES). The main claims were scored once on a later cycle (2021--2023) under a protocol written "
+        "beforehand, but that is a later sample of the same survey, with changed measurements and more missing "
+        "examination data, not an independent health system; a transfer to a hospital dataset was not attempted. (2) The "
         "task is classification of current status in cross-sectional data, not prediction of incident disease; cardiovascular disease "
         "is self-reported, diabetes and hypertension mix self-report, medication and one-time measurements, and "
-        "the hypertension threshold is 140/90 mmHg with no 130/80 sensitivity analysis. (3) Survey weights were "
-        "not used. (4) The direct and mediated split is model-based, depends on the reference used to freeze the "
+        "the hypertension threshold is 140/90 mmHg with no 130/80 sensitivity analysis. (3) The main analyses used no "
+        "survey weights, so they describe this sample and not the US population; a weighted comparison of the cascade "
+        "with logistic regression gave the same difference on both 2017--2018 and 2021--2023 (Table 11). (4) The direct "
+        "and mediated split is model-based, depends on the reference used to freeze the "
         "mediators, and is not a causal effect. (5) The stability study covers one model family, one reference "
         "cycle and [[StabNRef]] complete-case reference patients ([[StabCompletePct]]% of the adults in the cycle, because "
         "lipids and glucose are measured in a fasting subsample); its p-values come from few models per window and "
@@ -878,14 +997,22 @@ def write_paper(b: Builder) -> None:
         "is not \u201cno drift\u201d. (6) Only XGBoost was tuned, which tilts the comparison toward it, although the comparison itself uses a "
         "paired bootstrap. (7) The verifier was measured on probes we wrote, not on a sample of real "
         "language-model errors; no clinician has rated the notes, and the knowledge-graph notes are unreviewed. "
-        "(8) Performance is lowest in the oldest age group, and no fairness mitigation was applied. (9) Several "
+        "(8) Performance is lowest in the oldest age group, conformal coverage is below target for adults aged 60 and "
+        "over ([[ScCovOldDM]], [[ScCovOldHTN]] and [[ScCovOldCVD]]) and for diabetes in adults with BMI 30 or more, "
+        "and no fairness mitigation was applied. (9) Several "
         "added inputs reflect disease that is already present, so they improve the recognition of current disease and "
         "not the prediction of future disease; laboratory values are assumed to be on the scale of the earlier "
         "analyzer (the 2017--2018 values were converted with CDC's equations); and the conformal re-weighting needs "
         "unlabeled records from the target population, so a deployment would recalibrate on its own recent "
         "patients. The re-weighting was adopted after plain calibration under-covered on the test cycle, so its "
-        "behaviour on that cycle is not independent evidence; the earlier cycles in Table 6 are. (10) A question "
-        "about alcohol use was dropped because the test cycle lacks it. A methodological "
+        "behaviour on that cycle is not independent evidence; the earlier cycles in Table 6 are, and so is the "
+        "2021--2023 cycle, where re-weighting raised CVD coverage from [[LcCovPlainCVD]] to [[LcCovRewCVD]] while "
+        "hypertension stayed at [[LcCovRewHTN]], just under the target. (10) A question "
+        "about alcohol use was dropped because the test cycle lacks it. (11) In the analysis of adults who do not "
+        "know they are ill, \u201cundiagnosed\u201d rests on what adults reported and on one measurement, and the "
+        "death analysis uses CDC's public-use linked files without survey weights; the three scores are built from "
+        "inputs that predict death on their own, so that analysis says nothing about whether the model would change "
+        "care. A methodological "
         "warning follows from the first stability run, which produced a convincing but false drift signal because "
         "models of the same window shared training rows: studies that compare retrained models should check that "
         "the noise floor is estimated on data that are as disjoint as the quantity being tested. The system is a "
@@ -907,7 +1034,11 @@ def write_paper(b: Builder) -> None:
         "shows no accuracy gain over independent XGBoost models: the macro AUROC is [[MacroStrictCasc]] "
         "against [[MacroStrictXGB]]. It is more accurate than logistic regression and the random forest, with paired "
         "intervals that exclude zero, and re-weighted conformal calibration keeps coverage at the 0.90 target on the "
-        "later cycle.")
+        "later cycle. These results held on a second, later survey cycle that was scored once under a written "
+        "protocol, with lower absolute accuracy ([[LcMacro]] against [[LcJMacro]]). Two limits matter for use: the "
+        "model finds adults who do not know they are ill less well than adults already diagnosed, and its "
+        "90% coverage target is missed for adults aged 60 and over, where the available fixes cost many more "
+        "uncertain answers. Its scores follow later deaths but add little to the inputs they summarise.")
 
     # ---- tables and figures (one per page, as in the sample)
     b.page_break()
@@ -964,6 +1095,33 @@ def write_paper(b: Builder) -> None:
             "Note writers on randomly generated synthetic patients (80, 80, 20 and 8 notes requested per run; the "
             "runs differ in size and were not repeated). Flagged: claims rejected by the verifier. Latency is in "
             "seconds per note (mean and 95th percentile).")
+    b.page_break()
+    b.table(11, "untouched.tex",
+            "The cascade on 2017--2018 and on 2021--2023, a later cycle that took no part in model development and was "
+            "scored once under a protocol written beforehand. Both columns use the 24 inputs that exist in both cycles, "
+            "models trained on 2005--2016 only, and the same code. Differences are paired bootstrap estimates of macro "
+            "AUROC (1,000 resamples) with 95% intervals; a negative difference for independent XGBoost means that "
+            "model was the more accurate. The last row repeats the macro AUROC among adults with a measured BMI, "
+            "glucose or HbA1c, and blood pressure ([[LcJCompShare]] of adults in 2017--2018, [[LcCompShare]] in "
+            "2021--2023).", font_pt=10)
+    b.page_break()
+    b.table(12, "undiagnosed.tex",
+            "Finding adults who had not been told of their disease (undiagnosed, found only by measurement) compared "
+            "with adults already diagnosed, in 2005--2016 predictions from models trained on the other cycles. Each "
+            "head leaves out the measurement that defines its label. AUROC compares each group of cases with adults "
+            "who do not have the disease. The last column is the share of the group's cases among the [[ScFlagShare]] "
+            "of all adults with the highest scores; chance would give [[ScFlagShare]].", font_pt=10)
+    b.page_break()
+    b.table(13, "age_coverage.tex",
+            "Conformal coverage (target 0.90) and share of adults with an uncertain answer (a set containing both "
+            "classes) by age group, for the calibration used in the model (re-weighted) and for one calibration per "
+            "age band. Predictions for 2005--2016 from models trained on the other cycles.", font_pt=10)
+    b.page_break()
+    b.table(14, "mortality.tex",
+            "Concordance (Harrell's C, 95% interval from [[MoBoot]] bootstrap resamples) of survival models for death "
+            "by the end of 2019 among adults examined in 2005--2016, from 5-fold cross-validation. The three predicted "
+            "risks are the leave-one-cycle-out diabetes, hypertension and CVD probabilities. The last two rows give the "
+            "paired difference made by adding them.", font_pt=10)
     b.page_break()
     b.figure("calibration.png", 4.9, 2,
              "Reliability of the cascade on the test cycle, pooled over the three diseases (10 equal-width bins "
@@ -1053,6 +1211,73 @@ def verify_claims() -> None:
     final_verifier = rj("verifier_catch_v3_ext.json")["groups"]
     check(final_verifier["in_scope"]["flagged"] == final_verifier["in_scope"]["n"] and final_verifier["control"]["flagged"] == 0
           and final_verifier["out_of_scope"]["flagged"] == 0, "the verifier statements (all targeted flagged, no controls, none untargeted) are wrong")
+    def newest_report(prefix: str, needs: str) -> Any:
+        for path in sorted((ROOT / "reports").glob(f"{prefix}_*.json"), reverse=True):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if not data.get("quick_mode") and needs in data["results"]:
+                return data["results"]
+        raise FileNotFoundError(f"no complete reports/{prefix}_*.json with '{needs}'")
+
+    check((ROOT / "paper" / "PROTOCOL_UNTOUCHED_CYCLE_2021_23.md").exists(), "the written protocol for the 2021-2023 cycle is not in the repository")
+    cyc = newest_report("untouched_cycle_L", "L")
+    later, earlier_cycle = cyc["L"], cyc["J"]
+    for key in ("cascade V1 minus logistic V1", "cascade V1 minus random forest V1", "cascade V1 minus cascade ORIGINAL"):
+        check(later["paired"][key]["ci95"][0] > 0, f"on 2021-2023, '{key}' does not exclude zero")
+    check(later["paired"]["cascade V1 minus xgboost independent V1"]["ci95"][1] < 0.001, "on 2021-2023 the cascade is more accurate than independent XGBoost")
+    macro = {k: c["models"]["cascade V1"]["macro"]["auroc"] for k, c in (("L", later), ("J", earlier_cycle))}
+    check(macro["L"] < macro["J"], "macro AUROC is not lower on 2021-2023 than on 2017-2018")
+    drop = {t: earlier_cycle["models"]["cascade V1"][t]["auroc"] - later["models"]["cascade V1"][t]["auroc"] for t in diseases}
+    check(drop["hypertension"] > max(drop["diabetes"], drop["cvd"]), "the fall in AUROC is not mostly in hypertension")
+    comp = {k: c["complete_exam_subset"] for k, c in (("L", later), ("J", earlier_cycle))}
+    check(comp["L"]["share_of_adults"] < comp["J"]["share_of_adults"], "complete examination data are not rarer in 2021-2023")
+    check(comp["J"]["models"]["cascade V1"]["macro"]["auroc"] - comp["L"]["models"]["cascade V1"]["macro"]["auroc"] < 0.5 * (macro["J"] - macro["L"]),
+          "restricting to complete examinations does not shrink the fall in macro AUROC by at least half")
+    check(all(c["survey_weighted"]["cascade V1 minus logistic V1"]["ci95"][0] > 0 for c in (later, earlier_cycle)),
+          "the survey-weighted cascade-minus-logistic difference does not exclude zero in both cycles")
+    conf = later["conformal_cascade_V1"]
+    check(conf["plain"]["coverage_per_label"]["cvd"] < 0.90 <= conf["reweighted_to_this_cycle"]["coverage_per_label"]["cvd"],
+          "re-weighting did not lift CVD coverage on 2021-2023 from below to at least 0.90")
+    check(0.89 <= conf["reweighted_to_this_cycle"]["coverage_per_label"]["hypertension"] < 0.90, "hypertension coverage on 2021-2023 is not 'just under' 0.90")
+    check(all(later["calibration_cascade_V1"][t]["ece"] < 0.03 for t in diseases), "calibration on 2021-2023 is not 'good' (ECE under 0.03)")
+
+    scr = newest_report("screening_reliability", "age_calibration")
+    for t in ("diabetes", "hypertension"):
+        u = scr["undiagnosed"][t]
+        check(u["undiagnosed"]["ci95"][1] < u["already diagnosed"]["ci95"][0], f"{t}: undiagnosed AUROC is not clearly below already-diagnosed")
+    check(scr["undiagnosed"]["diabetes"]["undiagnosed"]["caught_when_flagging_top_20pct"]
+          > scr["undiagnosed"]["hypertension"]["undiagnosed"]["caught_when_flagging_top_20pct"] > 0.20, "flagging catches are not ordered as stated")
+    ages = scr["age_calibration"]
+    for t in diseases:
+        old, young, everyone = ages["age: 60+"][t], ages["age: 20-39"][t], ages["all adults"][t]
+        check(old["shipped (re-weighted)"]["ci95"][1] < 0.90, f"{t}: coverage for adults 60+ is not wholly below 0.90")
+        check(old["age-band calibration"]["coverage"] >= 0.90, f"{t}: the age-band calibration does not reach 0.90 at 60+")
+        check(young["shipped (re-weighted)"]["coverage"] > 0.90, f"{t}: coverage at ages 20-39 is not above 0.90")
+        check(everyone["age-band calibration"]["uncertain"] > everyone["shipped (re-weighted)"]["uncertain"] + 0.05,
+              f"{t}: the age-band calibration does not cost more than 5 points of uncertain answers")
+        check(everyone["safe union"]["coverage"] >= 0.90 and everyone["safe union"]["uncertain"] > everyone["age-band calibration"]["uncertain"],
+              f"{t}: the combined set does not keep coverage with more uncertain answers")
+        bucket = scr["abstention"][t]["buckets"]
+        prevalence = scr["abstention"][t]["overall_prevalence"]
+        check(bucket["confident no"]["disease_rate"] < prevalence < bucket["confident yes"]["disease_rate"]
+              and abs(bucket["uncertain"]["disease_rate"] - prevalence) < 0.05, f"{t}: 'uncertain' is not close to the overall disease rate")
+    bmi = ages["BMI: 30+"]["diabetes"]
+    check(bmi["shipped (re-weighted)"]["ci95"][1] < 0.90 and bmi["age-band calibration"]["coverage"] < 0.90,
+          "diabetes coverage for BMI 30+ is not short under both rules")
+
+    mort = newest_report("mortality_validation", "outcomes")["outcomes"]
+    for name, o in mort.items():
+        gain = o["differences"]["age + sex + predicted risks minus age + sex"]
+        check(gain["ci95"][0] > 0, f"{name}: adding the scores to age and sex does not clearly raise the C-index")
+        check(o["gradient_within_5y_age_bands"]["rate_ratio_top_vs_bottom"]["ci95"][0] > 1, f"{name}: the death-rate ratio does not exclude 1")
+        check(all(h["hazard_ratio"] > 1 for h in o["hazard_ratios_per_sd_each_risk_alone"].values()), f"{name}: a score alone has a hazard ratio at or below 1")
+        check(o["hazard_ratios_per_sd"]["risk_diabetes"]["hazard_ratio"] < 1, f"{name}: the joint diabetes hazard ratio is not below 1")
+    any_death, cvd_death = mort["death from any cause"], mort["death from heart disease or stroke"]
+    ceiling = "all 27 inputs + predicted risks (boosted Cox) minus all 27 inputs (boosted Cox)"
+    lo, hi = any_death["differences"][ceiling]["ci95"]
+    check(lo <= 0 <= hi, "adding the scores to all inputs changes the C-index for any death")
+    check(cvd_death["differences"][ceiling]["difference"] < 0.01, "adding the scores to all inputs changes the C-index for heart or stroke death by 0.01 or more")
+    check(any_death["differences"]["age + sex + predicted risks minus all 27 inputs (boosted Cox)"]["ci95"][1] < 0,
+          "age, sex and the scores are not below the all-inputs model for any death")
     if problems:
         raise SystemExit("The paper text is not supported by the reports:\n  - " + "\n  - ".join(problems))
     print(f"verify_claims: {counted[0]} claims checked against reports/, all supported")
