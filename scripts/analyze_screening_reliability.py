@@ -189,6 +189,36 @@ def coverage_tables(df: pd.DataFrame, run: dict[str, Any]) -> dict[str, Any]:
     return res
 
 
+def age_calibration_table(df: pd.DataFrame, run: dict[str, Any]) -> dict[str, Any]:
+    """Coverage and share 'uncertain' in EVERY group for three rules: the shipped re-weighted sets; one threshold set per age band;
+    and the 'safe union' (a set is the shipped set OR the age-band set), which only widens a set and so can never cover less than either."""
+    methods: dict[str, dict[str, np.ndarray]] = {}
+    for t in TARGETS:
+        shipped = run["reweighted"][t]
+        age = run["mondrian"]["age"][t]
+        applied = age[:, 0] >= 0
+        banded = np.where(applied[:, None], age.astype(bool), shipped)
+        methods[t] = {"shipped (re-weighted)": shipped, "age-band calibration": banded, "safe union": shipped | banded}
+    masks = {"all adults": np.ones(len(df), bool)}
+    for fam, labels in group_labels(df).items():
+        for level in sorted(labels.dropna().unique()):
+            m = (labels == level).to_numpy()
+            if m.sum() >= MIN_GROUP:
+                masks[f"{fam}: {level}"] = m
+    res: dict[str, Any] = {}
+    for name, m in masks.items():
+        row: dict[str, Any] = {"n": int(m.sum())}
+        for t in TARGETS:
+            y = df[t].astype(int).to_numpy()[m]
+            cell = {}
+            for method, sets in methods[t].items():
+                cov, unc = covered_and_uncertain(sets[m], y, np.ones(len(y), bool))
+                cell[method] = {"coverage": float(cov.mean()), "ci95": wilson(cov.sum(), len(cov)), "uncertain": float(unc.mean())}
+            row[t] = cell
+        res[name] = row
+    return res
+
+
 def abstention_table(df: pd.DataFrame, run: dict[str, Any]) -> dict[str, Any]:
     res: dict[str, Any] = {}
     for t in TARGETS:
@@ -241,6 +271,17 @@ def show(res: dict[str, Any]) -> list[str]:
         a, c = r["decide_for_everyone"], r["decide_only_when_confident"]
         out.append(f"      decide for everyone     : sensitivity {a['sensitivity']:.1%}, specificity {a['specificity']:.1%}")
         out.append(f"      only when confident     : sensitivity {c['sensitivity']:.1%}, specificity {c['specificity']:.1%} (on {c['n'] / a['n']:.0%} of adults)")
+    out += ["", "[4] Fixing the coverage gap: coverage / share 'uncertain' for the shipped sets, one set per age band, and the safe union",
+            "    (safe union = the shipped set OR the age-band set; * = coverage interval below 0.90)"]
+    for t in TARGETS:
+        out.append(f"    {LABEL[t]}")
+        for name, row in res["age_calibration"].items():
+            cells = []
+            for method in ("shipped (re-weighted)", "age-band calibration", "safe union"):
+                c = row[t][method]
+                mark = "*" if c["ci95"][1] < 0.90 else " "
+                cells.append(f"{c['coverage']:.3f}{mark}/{c['uncertain']:5.1%}")
+            out.append(f"      {name:30s} n={row['n']:6,d}   shipped {cells[0]}   age-band {cells[1]}   safe union {cells[2]}")
     return out
 
 
@@ -263,7 +304,8 @@ def main() -> None:
     print(f"adults in cycles D-I: {len(df):,}", flush=True)
     run = run_folds(df, params)
     res = {"undiagnosed": undiagnosed_table(df, run["P"], 20 if args.quick else args.boot),
-           "coverage": coverage_tables(df, run), "abstention": abstention_table(df, run)}
+           "coverage": coverage_tables(df, run), "abstention": abstention_table(df, run),
+           "age_calibration": age_calibration_table(df, run)}
     env = (f"python {platform.python_version()}, numpy {np.__version__}, pandas {pd.__version__}, "
            f"scikit-learn {sklearn.__version__}, xgboost {xgboost.__version__}")
     lines = ["=== PASTE FROM HERE ===", f"screening and reliability analysis, cycles D-I only | {env}"]

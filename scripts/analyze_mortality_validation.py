@@ -73,6 +73,7 @@ from data_preprocessing import nhanes
 RAW_MORT = ROOT / "data" / "raw_mortality"
 LABEL = {"diabetes": "Diabetes", "hypertension": "Hypertension", "cvd": "CVD"}
 AGE_BANDS = (20, 30, 40, 50, 60, 70, 80, 200)
+AGE_BANDS_5Y = (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 200)
 
 
 # ------------------------------------------------------------------------------------------------ data
@@ -156,6 +157,18 @@ def cv_cox_scores(X: pd.DataFrame, t: np.ndarray, e: np.ndarray, folds: int = 5)
     return score
 
 
+def cv_boosted_cox_scores(X: pd.DataFrame, t: np.ndarray, e: np.ndarray, folds: int = 5) -> np.ndarray:
+    """Out-of-fold log hazards from boosted Cox models (XGBoost survival:cox; shallow, untuned; handles missing values natively)."""
+    score = np.zeros(len(X))
+    label = np.where(e == 1, t, -t)  # XGBoost convention: a negative time marks a censored person
+    for tr, te in KFold(folds, shuffle=True, random_state=SEED).split(X):
+        model = xgboost.XGBRegressor(objective="survival:cox", n_estimators=300, max_depth=3, learning_rate=0.03, subsample=0.8,
+                                     colsample_bytree=0.8, min_child_weight=20, tree_method="hist", n_jobs=-1, random_state=SEED)
+        model.fit(X.iloc[tr], label[tr])
+        score[te] = model.predict(X.iloc[te], output_margin=True)
+    return score
+
+
 def c_index(t: np.ndarray, e: np.ndarray, score: np.ndarray) -> float:
     from lifelines.utils import concordance_index
 
@@ -174,9 +187,10 @@ def hazard_ratios(X: pd.DataFrame, t: np.ndarray, e: np.ndarray) -> dict[str, An
             for c in X.columns if c.startswith("risk_")}
 
 
-def gradient(age: np.ndarray, score: np.ndarray, t_months: np.ndarray, e: np.ndarray) -> dict[str, Any]:
+def gradient(age: np.ndarray, score: np.ndarray, t_months: np.ndarray, e: np.ndarray,
+             bands: tuple[int, ...] = AGE_BANDS) -> dict[str, Any]:
     """Death rate per 1,000 person-years in the bottom, middle and top third of `score`, with thirds drawn WITHIN each age band."""
-    band = pd.cut(pd.Series(age), AGE_BANDS, right=False)
+    band = pd.cut(pd.Series(age), bands, right=False)
     third = pd.Series(np.nan, index=range(len(age)))
     for b in band.cat.categories:
         m = (band == b).to_numpy()
@@ -197,21 +211,45 @@ def gradient(age: np.ndarray, score: np.ndarray, t_months: np.ndarray, e: np.nda
     return out
 
 
-def analyse_outcome(name: str, cohort: pd.DataFrame, frames: dict[str, pd.DataFrame], event: str, boot: int) -> dict[str, Any]:
+def hazard_ratios_alone(base: pd.DataFrame, risks: pd.DataFrame, t: np.ndarray, e: np.ndarray) -> dict[str, Any]:
+    """Hazard ratio per 1 SD of each predicted risk fitted ON ITS OWN (with age, age squared, sex), so the three correlated risks do not compete."""
+    out: dict[str, Any] = {}
+    for c in risks.columns:
+        out.update(hazard_ratios(pd.concat([base, risks[[c]]], axis=1), t, e))
+    return out
+
+
+def boosted_frames(cohort: pd.DataFrame, risks: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """A 'ceiling' for mortality: a boosted Cox model on ALL 27 inputs, with and without the three predicted risks added."""
+    inputs = cohort[FULL].astype(float)
+    risk = pd.DataFrame({f"risk_{t}": logit(risks[t]) for t in TARGETS})
+    return {"all 27 inputs (boosted Cox)": inputs, "all 27 inputs + predicted risks (boosted Cox)": pd.concat([inputs, risk], axis=1)}
+
+
+def analyse_outcome(name: str, cohort: pd.DataFrame, frames: dict[str, pd.DataFrame], boosted: dict[str, pd.DataFrame], event: str,
+                    boot: int) -> dict[str, Any]:
     t, e = cohort["T_MONTHS"].to_numpy(), cohort[event].to_numpy()
     scores = {m: cv_cox_scores(X, t, e) for m, X in frames.items()}
+    scores.update({m: cv_boosted_cox_scores(X, t, e) for m, X in boosted.items()})
     rng = np.random.default_rng(SEED)
     draws = [rng.integers(0, len(t), len(t)) for _ in range(boot)]
     boots = {m: np.array([c_index(t[d], e[d], s[d]) for d in draws]) for m, s in scores.items()}
     res: dict[str, Any] = {"events": int(e.sum()), "models": {}, "differences": {}}
     for m, s in scores.items():
         res["models"][m] = {"c_index": c_index(t, e, s), "ci95": ci95(boots[m])}
-    for a, b in (("age + sex + predicted risks", "age + sex"), ("age + sex + predicted risks", "age + sex + BMI + smoking")):
+    full, ceiling = "all 27 inputs (boosted Cox)", "all 27 inputs + predicted risks (boosted Cox)"
+    pairs = [("age + sex + predicted risks", "age + sex"), ("age + sex + predicted risks", "age + sex + BMI + smoking"),
+             ("age + sex + predicted risks", full), (ceiling, full)]
+    for a, b in pairs:
         lo, hi = ci95(boots[a] - boots[b])
         res["differences"][f"{a} minus {b}"] = {"difference": res["models"][a]["c_index"] - res["models"][b]["c_index"], "ci95": [lo, hi],
                                                  "interval_excludes_zero": bool(lo > 0 or hi < 0)}
+    base, risks = frames["age + sex"], frames["predicted risks only"]
     res["hazard_ratios_per_sd"] = hazard_ratios(frames["age + sex + predicted risks"], t, e)
-    res["gradient_within_age_bands"] = gradient(cohort["RIDAGEYR"].to_numpy(float), scores["predicted risks only"], t, e)
+    res["hazard_ratios_per_sd_each_risk_alone"] = hazard_ratios_alone(base, risks, t, e)
+    age = cohort["RIDAGEYR"].to_numpy(float)
+    res["gradient_within_age_bands"] = gradient(age, scores["predicted risks only"], t, e)
+    res["gradient_within_5y_age_bands"] = gradient(age, scores["predicted risks only"], t, e, AGE_BANDS_5Y)
     return res
 
 
@@ -223,20 +261,23 @@ def show(res: dict[str, Any]) -> list[str]:
     out = [head, ""]
     for name, r in res["outcomes"].items():
         out.append(f"[{name}] ({r['events']:,} events) discrimination, Harrell's C [95% CI] (0.5 = chance, 1 = perfect)")
-        out += [f"    {m:30s} {v['c_index']:.3f} [{v['ci95'][0]:.3f}, {v['ci95'][1]:.3f}]" for m, v in r["models"].items()]
+        out += [f"    {m:46s} {v['c_index']:.3f} [{v['ci95'][0]:.3f}, {v['ci95'][1]:.3f}]" for m, v in r["models"].items()]
         out.append("    does adding the three predicted risks help? (paired 95% CI; * = interval excludes 0)")
         out += [f"    {v['difference']:+.4f} [{v['ci95'][0]:+.4f}, {v['ci95'][1]:+.4f}]{'*' if v['interval_excludes_zero'] else ' '}  {k}"
                 for k, v in r["differences"].items()]
-        out.append("    hazard ratio per 1 SD of each predicted risk, adjusted for age and sex:")
+        out.append("    hazard ratio per 1 SD of each predicted risk, adjusted for age and sex: all three together | each one alone")
         out += [f"      {LABEL[k.replace('risk_', '')]:13s} {v['hazard_ratio']:.2f} [{v['ci95'][0]:.2f}, {v['ci95'][1]:.2f}]"
+                f"  |  {r['hazard_ratios_per_sd_each_risk_alone'][k]['hazard_ratio']:.2f} "
+                f"[{r['hazard_ratios_per_sd_each_risk_alone'][k]['ci95'][0]:.2f}, {r['hazard_ratios_per_sd_each_risk_alone'][k]['ci95'][1]:.2f}]"
                 for k, v in r["hazard_ratios_per_sd"].items()]
-        g = r["gradient_within_age_bands"]
-        out.append("    death rate per 1,000 person-years, thirds of predicted risk drawn within 10-year age bands:")
-        out += [f"      {k:13s} {v['rate_per_1000_py']:7.1f}  ({v['deaths']:,} deaths, {v['adults']:,} adults)" for k, v in g.items()
-                if isinstance(v, dict) and "rate_per_1000_py" in v]
-        if "rate_ratio_top_vs_bottom" in g:
-            rr = g["rate_ratio_top_vs_bottom"]
-            out.append(f"      top third vs bottom third: {rr['value']:.2f}x [{rr['ci95'][0]:.2f}, {rr['ci95'][1]:.2f}]")
+        for key, width in (("gradient_within_age_bands", 10), ("gradient_within_5y_age_bands", 5)):
+            g = r[key]
+            out.append(f"    death rate per 1,000 person-years, thirds of predicted risk drawn within {width}-year age bands:")
+            out += [f"      {k:13s} {v['rate_per_1000_py']:7.1f}  ({v['deaths']:,} deaths, {v['adults']:,} adults)" for k, v in g.items()
+                    if isinstance(v, dict) and "rate_per_1000_py" in v]
+            if "rate_ratio_top_vs_bottom" in g:
+                rr = g["rate_ratio_top_vs_bottom"]
+                out.append(f"      top third vs bottom third: {rr['value']:.2f}x [{rr['ci95'][0]:.2f}, {rr['ci95'][1]:.2f}]")
         out.append("")
     return out
 
@@ -266,12 +307,13 @@ def main() -> None:
     cohort_all = build_cohort(df.assign(**{f"P_{t}": pred[t] for t in TARGETS}), load_mortality())
     risks = cohort_all[[f"P_{t}" for t in TARGETS]].set_axis(list(TARGETS), axis=1)
     frames = design_frames(cohort_all, risks)
+    boosted = boosted_frames(cohort_all, risks)
     boot = 10 if args.quick else args.boot
     res: dict[str, Any] = {
         "cohort": {"adults": len(cohort_all), "deaths_all": int(cohort_all["E_ALL"].sum()), "deaths_cvd": int(cohort_all["E_CVD"].sum()),
                    "median_followup_years": float(cohort_all["T_MONTHS"].median() / 12)},
-        "outcomes": {"death from any cause": analyse_outcome("all", cohort_all, frames, "E_ALL", boot),
-                     "death from heart disease or stroke": analyse_outcome("cvd", cohort_all, frames, "E_CVD", boot)},
+        "outcomes": {"death from any cause": analyse_outcome("all", cohort_all, frames, boosted, "E_ALL", boot),
+                     "death from heart disease or stroke": analyse_outcome("cvd", cohort_all, frames, boosted, "E_CVD", boot)},
     }
     env = (f"python {platform.python_version()}, numpy {np.__version__}, pandas {pd.__version__}, "
            f"scikit-learn {sklearn.__version__}, xgboost {xgboost.__version__}, lifelines {lifelines.__version__}")

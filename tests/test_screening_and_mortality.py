@@ -113,3 +113,55 @@ def test_cox_c_index_finds_a_real_signal_and_is_chance_for_noise(mort):
     real = mort.cv_cox_scores(pd.DataFrame({"x": x}), t, e)
     noise = mort.cv_cox_scores(pd.DataFrame({"x": rng.normal(size=n)}), t, e)
     assert mort.c_index(t, e, real) > 0.65 and 0.45 < mort.c_index(t, e, noise) < 0.56
+
+
+def test_safe_union_never_covers_less_or_abstains_less_than_either_rule(scr):
+    rng = np.random.default_rng(3)
+    n = 1500
+    df = pd.DataFrame({"SEX_MALE": rng.integers(0, 2, n).astype(float), "RIDAGEYR": rng.uniform(20, 80, n),
+                       "RIDRETH1": rng.integers(1, 6, n).astype(float), "BMXBMI": rng.normal(28, 5, n).clip(15, 60),
+                       "diabetes": rng.integers(0, 2, n), "hypertension": rng.integers(0, 2, n), "cvd": rng.integers(0, 2, n)})
+    run = {"reweighted": {}, "mondrian": {"age": {}}}
+    for t in scr.TARGETS:
+        run["reweighted"][t] = rng.uniform(size=(n, 2)) < 0.6
+        age = (rng.uniform(size=(n, 2)) < 0.6).astype(np.int8)
+        age[rng.uniform(size=n) < 0.2] = -1                                   # rows where the age band could not be calibrated
+        run["mondrian"]["age"][t] = age
+    table = scr.age_calibration_table(df, run)
+    assert "all adults" in table and any(k.startswith("age:") for k in table)
+    for row in table.values():
+        for t in scr.TARGETS:
+            ship, band, union = (row[t][m] for m in ("shipped (re-weighted)", "age-band calibration", "safe union"))
+            assert union["coverage"] >= max(ship["coverage"], band["coverage"]) - 1e-12
+            assert union["uncertain"] >= max(ship["uncertain"], band["uncertain"]) - 1e-12
+
+
+def test_boosted_cox_finds_a_signal_and_each_risk_alone_gets_its_own_hazard_ratio(mort):
+    pytest.importorskip("lifelines")
+    rng = np.random.default_rng(4)
+    n = 1200
+    x = rng.normal(size=n)
+    t = rng.exponential(scale=np.exp(-x)) * 10 + 0.1
+    e = (rng.uniform(size=n) < 0.7).astype(int)
+    score = mort.cv_boosted_cox_scores(pd.DataFrame({"x": x, "noise": rng.normal(size=n)}), t, e)
+    assert mort.c_index(t, e, score) > 0.62
+    base = pd.DataFrame({"age": rng.uniform(20, 80, n), "age2": rng.uniform(0, 1, n), "male": rng.integers(0, 2, n).astype(float)})
+    risks = pd.DataFrame({"risk_diabetes": x + rng.normal(0, 0.3, n), "risk_hypertension": x + rng.normal(0, 0.3, n),
+                          "risk_cvd": rng.normal(size=n)})
+    hr = mort.hazard_ratios_alone(base, risks, t, e)
+    assert set(hr) == {"risk_diabetes", "risk_hypertension", "risk_cvd"}
+    assert hr["risk_diabetes"]["hazard_ratio"] > 1.2 and hr["risk_hypertension"]["hazard_ratio"] > 1.2
+    assert hr["risk_cvd"]["ci95"][0] < 1.0 < hr["risk_cvd"]["ci95"][1]       # an uninformative risk is not significant
+
+
+def test_gradient_accepts_finer_age_bands(mort):
+    rng = np.random.default_rng(5)
+    n = 4000
+    age = rng.uniform(20, 79, n)
+    score = rng.normal(size=n)
+    t = np.full(n, 100.0)
+    e = (rng.uniform(size=n) < 1 / (1 + np.exp(-(score - 2)))).astype(int)
+    g10 = mort.gradient(age, score, t, e)
+    g5 = mort.gradient(age, score, t, e, mort.AGE_BANDS_5Y)
+    assert g5["top third"]["adults"] + g5["middle third"]["adults"] + g5["bottom third"]["adults"] <= n
+    assert g5["rate_ratio_top_vs_bottom"]["value"] > 1 and g10["rate_ratio_top_vs_bottom"]["value"] > 1
