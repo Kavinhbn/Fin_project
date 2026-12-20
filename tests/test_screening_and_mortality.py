@@ -136,6 +136,46 @@ def test_safe_union_never_covers_less_or_abstains_less_than_either_rule(scr):
             assert union["uncertain"] >= max(ship["uncertain"], band["uncertain"]) - 1e-12
 
 
+def test_older_only_rule_changes_nothing_under_60_and_equals_the_age_band_set_from_60(scr):
+    rng = np.random.default_rng(5)
+    n = 2000
+    df = pd.DataFrame({"SEX_MALE": rng.integers(0, 2, n).astype(float), "RIDAGEYR": rng.uniform(20, 80, n),
+                       "RIDRETH1": rng.integers(1, 6, n).astype(float), "BMXBMI": rng.normal(28, 5, n).clip(15, 60),
+                       "diabetes": rng.integers(0, 2, n), "hypertension": rng.integers(0, 2, n), "cvd": rng.integers(0, 2, n)})
+    run = {"reweighted": {}, "mondrian": {"age": {}}}
+    for t in scr.TARGETS:
+        run["reweighted"][t] = rng.uniform(size=(n, 2)) < 0.6
+        age = (rng.uniform(size=(n, 2)) < 0.4).astype(np.int8)
+        age[rng.uniform(size=n) < 0.2] = -1
+        run["mondrian"]["age"][t] = age
+    table = scr.age_calibration_table(df, run)
+    for t in scr.TARGETS:
+        for group in ("age: 20-39", "age: 40-59"):
+            assert table[group][t][scr.OLDER_ONLY] == table[group][t][scr.SHIPPED]
+        assert table["age: 60+"][t][scr.OLDER_ONLY] == table["age: 60+"][t][scr.BANDED]
+    assert set(scr.older_only_decision(table)) == set(scr.TARGETS)
+
+
+def test_older_only_decision_applies_each_criterion(scr):
+    def cell(coverage: float, uncertain: float) -> dict[str, float]:
+        return {"coverage": coverage, "uncertain": uncertain}
+
+    def table(older: tuple[float, float], everyone: tuple[float, float], other_group_rule: float) -> dict:
+        shipped_older, shipped_all, shipped_other = cell(0.83, 0.40), cell(0.91, 0.30), cell(0.92, 0.30)
+        return {"all adults": {t: {scr.SHIPPED: shipped_all, scr.OLDER_ONLY: cell(0.92, everyone[1])} for t in scr.TARGETS},
+                "age: 60+": {t: {scr.SHIPPED: shipped_older, scr.OLDER_ONLY: cell(older[0], older[1])} for t in scr.TARGETS},
+                "BMI: 30+": {t: {scr.SHIPPED: shipped_other, scr.OLDER_ONLY: cell(other_group_rule, 0.3)} for t in scr.TARGETS}}
+
+    ok = scr.older_only_decision(table((0.91, 0.41), (0.92, 0.32), 0.93))["diabetes"]
+    assert ok["adopt"] and all(ok["checks"].values())
+    short = scr.older_only_decision(table((0.89, 0.41), (0.92, 0.32), 0.93))["diabetes"]
+    assert not short["adopt"] and not short["checks"][f"adults {scr.OLDER_AGE}+ reach 90% coverage"]
+    costly = scr.older_only_decision(table((0.91, 0.70), (0.92, 0.45), 0.93))["diabetes"]
+    assert not costly["adopt"] and costly["extra_uncertain_all_adults"] == pytest.approx(0.15)
+    worse = scr.older_only_decision(table((0.91, 0.41), (0.92, 0.32), 0.90))["diabetes"]
+    assert not worse["adopt"] and worse["worst_group"] == "BMI: 30+"
+
+
 def test_boosted_cox_finds_a_signal_and_each_risk_alone_gets_its_own_hazard_ratio(mort):
     pytest.importorskip("lifelines")
     rng = np.random.default_rng(4)

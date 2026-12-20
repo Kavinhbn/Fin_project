@@ -1,6 +1,7 @@
 r"""Three reviewer questions about the base model, answered from leave-one-cycle-out predictions on the TRAINING cycles D-I only.
 
-Cycles J (2017-18) and L (2021-23) are never read. Nothing is tuned or selected here; this only measures things.
+Cycles J (2017-18) and L (2021-23) are never read. Parts 1-3 only measure things. Part 4 compares ways of fixing the coverage gap and
+part 5 applies adoption criteria for one of them (the "60+ only" rule) that were written down before it was run.
 
   1 UNDIAGNOSED: the labels mix people who already know they are ill with people found only by a measurement. How well does the model
     find the people who do NOT know (the real screening use)? AUROC against healthy adults, and what flagging the 20% highest-risk
@@ -63,6 +64,12 @@ LABEL = {"diabetes": "Diabetes", "hypertension": "Hypertension", "cvd": "CVD"}
 FAMILIES = ["sex", "age", "ethnicity", "BMI"]
 MIN_GROUP, MIN_CAL = 300, 30  # smallest group scored; fewest positives AND negatives needed to calibrate a group on its own
 FLAG_SHARE = 0.20
+# The "60+ only" rule and the criteria for adopting it, written down BEFORE it was run (the idea itself came from reading the first
+# age-band table, so it is exploratory: only cycles D-I support it, and cycle L is spent). Applied separately to each disease.
+OLDER_AGE = 60
+MAX_EXTRA_UNCERTAIN = 0.05  # all adults: at most 5 more points answered "uncertain" than the shipped sets
+MAX_GROUP_LOSS = 0.01       # no group may lose more than 1 point of coverage compared with the shipped sets
+SHIPPED, BANDED, UNION, OLDER_ONLY = "shipped (re-weighted)", "age-band calibration", "safe union", "age 60+ only"
 
 
 def wilson(k: float, n: int, z: float = 1.96) -> list[float]:
@@ -190,15 +197,18 @@ def coverage_tables(df: pd.DataFrame, run: dict[str, Any]) -> dict[str, Any]:
 
 
 def age_calibration_table(df: pd.DataFrame, run: dict[str, Any]) -> dict[str, Any]:
-    """Coverage and share 'uncertain' in EVERY group for three rules: the shipped re-weighted sets; one threshold set per age band;
-    and the 'safe union' (a set is the shipped set OR the age-band set), which only widens a set and so can never cover less than either."""
+    """Coverage and share 'uncertain' in EVERY group for four rules: the shipped re-weighted sets; one threshold set per age band;
+    the 'safe union' (a set is the shipped set OR the age-band set), which only widens a set and so can never cover less than either;
+    and the '60+ only' rule (age-band set for adults 60 and over, the shipped set for everyone else)."""
     methods: dict[str, dict[str, np.ndarray]] = {}
+    older = (df["RIDAGEYR"] >= OLDER_AGE).to_numpy()
     for t in TARGETS:
         shipped = run["reweighted"][t]
         age = run["mondrian"]["age"][t]
         applied = age[:, 0] >= 0
         banded = np.where(applied[:, None], age.astype(bool), shipped)
-        methods[t] = {"shipped (re-weighted)": shipped, "age-band calibration": banded, "safe union": shipped | banded}
+        older_only = np.where((applied & older)[:, None], age.astype(bool), shipped)
+        methods[t] = {SHIPPED: shipped, BANDED: banded, UNION: shipped | banded, OLDER_ONLY: older_only}
     masks = {"all adults": np.ones(len(df), bool)}
     for fam, labels in group_labels(df).items():
         for level in sorted(labels.dropna().unique()):
@@ -216,6 +226,27 @@ def age_calibration_table(df: pd.DataFrame, run: dict[str, Any]) -> dict[str, An
                 cell[method] = {"coverage": float(cov.mean()), "ci95": wilson(cov.sum(), len(cov)), "uncertain": float(unc.mean())}
             row[t] = cell
         res[name] = row
+    return res
+
+
+def older_only_decision(table: dict[str, Any]) -> dict[str, Any]:
+    """Apply the adoption criteria for the '60+ only' rule, per disease. All three must hold: adults 60+ reach 90% coverage, no group
+    loses more than MAX_GROUP_LOSS of coverage against the shipped sets, and all adults get at most MAX_EXTRA_UNCERTAIN more
+    'uncertain' answers. Passing is evidence from cycles D-I only."""
+    res: dict[str, Any] = {}
+    for t in TARGETS:
+        loss = {name: row[t][SHIPPED]["coverage"] - row[t][OLDER_ONLY]["coverage"] for name, row in table.items()}
+        worst = max(loss, key=lambda k: loss[k])
+        old = table[f"age: {OLDER_AGE}+"][t]
+        everyone = table["all adults"][t]
+        extra = everyone[OLDER_ONLY]["uncertain"] - everyone[SHIPPED]["uncertain"]
+        checks = {f"adults {OLDER_AGE}+ reach {1 - ALPHA:.0%} coverage": bool(old[OLDER_ONLY]["coverage"] >= 1 - ALPHA),
+                  f"no group loses more than {MAX_GROUP_LOSS:.0%} coverage": bool(loss[worst] <= MAX_GROUP_LOSS),
+                  f"at most {MAX_EXTRA_UNCERTAIN:.0%} more uncertain answers": bool(extra <= MAX_EXTRA_UNCERTAIN)}
+        res[t] = {"coverage_older_shipped": old[SHIPPED]["coverage"], "coverage_older_rule": old[OLDER_ONLY]["coverage"],
+                  "uncertain_older_shipped": old[SHIPPED]["uncertain"], "uncertain_older_rule": old[OLDER_ONLY]["uncertain"],
+                  "worst_group": worst, "worst_group_loss": float(loss[worst]), "extra_uncertain_all_adults": float(extra),
+                  "checks": checks, "adopt": all(checks.values())}
     return res
 
 
@@ -271,17 +302,27 @@ def show(res: dict[str, Any]) -> list[str]:
         a, c = r["decide_for_everyone"], r["decide_only_when_confident"]
         out.append(f"      decide for everyone     : sensitivity {a['sensitivity']:.1%}, specificity {a['specificity']:.1%}")
         out.append(f"      only when confident     : sensitivity {c['sensitivity']:.1%}, specificity {c['specificity']:.1%} (on {c['n'] / a['n']:.0%} of adults)")
-    out += ["", "[4] Fixing the coverage gap: coverage / share 'uncertain' for the shipped sets, one set per age band, and the safe union",
+    out += ["", "[4] Fixing the coverage gap: coverage / share 'uncertain' for the shipped sets, one set per age band, the safe union, and",
+            f"    the {OLDER_AGE}+ only rule (age-band set for adults {OLDER_AGE}+, shipped set for everyone else)",
             "    (safe union = the shipped set OR the age-band set; * = coverage interval below 0.90)"]
     for t in TARGETS:
         out.append(f"    {LABEL[t]}")
         for name, row in res["age_calibration"].items():
             cells = []
-            for method in ("shipped (re-weighted)", "age-band calibration", "safe union"):
+            for method in (SHIPPED, BANDED, UNION, OLDER_ONLY):
                 c = row[t][method]
                 mark = "*" if c["ci95"][1] < 0.90 else " "
                 cells.append(f"{c['coverage']:.3f}{mark}/{c['uncertain']:5.1%}")
-            out.append(f"      {name:30s} n={row['n']:6,d}   shipped {cells[0]}   age-band {cells[1]}   safe union {cells[2]}")
+            out.append(f"      {name:30s} n={row['n']:6,d}   shipped {cells[0]}   age-band {cells[1]}   union {cells[2]}   "
+                       f"{OLDER_AGE}+ only {cells[3]}")
+    out += ["", f"[5] Would the {OLDER_AGE}+ only rule be adopted? Criteria fixed in advance, applied to each disease. Evidence is cycles D-I only;",
+            "    the rule was suggested by reading the first age-band table, so treat it as exploratory"]
+    for t, r in res["older_only_decision"].items():
+        out.append(f"    {LABEL[t]}: adults {OLDER_AGE}+ coverage {r['coverage_older_shipped']:.3f} -> {r['coverage_older_rule']:.3f}, "
+                   f"uncertain {r['uncertain_older_shipped']:.1%} -> {r['uncertain_older_rule']:.1%}; all adults {r['extra_uncertain_all_adults']:+.1%} uncertain; "
+                   f"largest coverage loss {r['worst_group_loss']:+.3f} ({r['worst_group']})")
+        out += [f"      [{'pass' if ok else 'FAIL'}] {name}" for name, ok in r["checks"].items()]
+        out.append(f"      -> {'ADOPT' if r['adopt'] else 'not adopted'}")
     return out
 
 
@@ -303,9 +344,10 @@ def main() -> None:
     df = load_training(args.quick)
     print(f"adults in cycles D-I: {len(df):,}", flush=True)
     run = run_folds(df, params)
+    age_calibration = age_calibration_table(df, run)
     res = {"undiagnosed": undiagnosed_table(df, run["P"], 20 if args.quick else args.boot),
            "coverage": coverage_tables(df, run), "abstention": abstention_table(df, run),
-           "age_calibration": age_calibration_table(df, run)}
+           "age_calibration": age_calibration, "older_only_decision": older_only_decision(age_calibration)}
     env = (f"python {platform.python_version()}, numpy {np.__version__}, pandas {pd.__version__}, "
            f"scikit-learn {sklearn.__version__}, xgboost {xgboost.__version__}")
     lines = ["=== PASTE FROM HERE ===", f"screening and reliability analysis, cycles D-I only | {env}"]
