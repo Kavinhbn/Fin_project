@@ -28,6 +28,36 @@ Full architecture, honest accuracy numbers, and the PICO framing are in
 [PROJECT_PLAN.md](PROJECT_PLAN.md). Guidance for anyone (human or AI) working on this code
 is in [CLAUDE.md](CLAUDE.md).
 
+## Results at a glance
+
+Numbers come from `reports/` (re-check `reports/metrics.json` after any retrain). Trained on NHANES 2005-2016 (33,967 adults),
+tested on the untouched 2017-2018 cycle (5,525 adults), bootstrap 95% intervals in the reports. "Strict" means the measurement
+that defines a disease (glucose/HbA1c for diabetes, blood pressure for hypertension) is **hidden** from that disease's model, so it
+has to be found from everything else; "full" lets the model see it.
+
+| Macro AUROC, 2017-18 test cycle | Strict (honest screening) | Full |
+|---|---|---|
+| Logistic regression | 0.836 | 0.895 |
+| Random forest | 0.846 | 0.907 |
+| LightGBM / CatBoost | 0.854 / 0.854 | 0.909 / 0.911 |
+| Independent XGBoost, one per disease | 0.856 | 0.911 |
+| **Classifier-chain cascade (this project)** | **0.856** (diabetes 0.873, hypertension 0.843, CVD 0.853) | **0.911** (diabetes 0.968) |
+
+What holds up, and what does not:
+
+- The cascade beats logistic regression (+0.020, 95% CI +0.017 to +0.024) and random forest (+0.010, +0.008 to +0.013) in a paired
+  bootstrap. It does **not** beat independent XGBoost; the contribution is the direct-vs-mediated explanation, notes whose claims are
+  verified before they are shown, and abstention, not a higher AUROC.
+- Accuracy rose from 0.824 to 0.856 between the first version and this one because 15 optional routine inputs were added (family
+  history, pulse, blood chemistry, blood count, urine albumin), chosen by leave-one-cycle-out validation on the training cycles only.
+  Seed averaging, tuned depth, stacking, Boruta+SMOTE and eight further input groups added nothing worth shipping.
+- Conformal sets reach 0.908 / 0.917 / 0.940 coverage (target 0.90) on the test cycle, at the cost of leaving 30% / 40% / 35% of
+  patients "uncertain". Measured on the 2005-2016 cycles, coverage falls short for adults 60 and over (0.83 / 0.88 / 0.80), which the paper reports as a limit.
+- A later cycle (2021-23) was scored once under a protocol written first: the cascade still beat logistic regression
+  (+0.020), but absolute accuracy was lower (0.830 vs 0.847), and it finds adults who do not yet know they are ill less well
+  (AUROC 0.836 diabetes, 0.807 hypertension) than already-diagnosed adults.
+- One US survey, cross-sectional labels, no external health system: a research prototype, not a clinical tool.
+
 ## Running it
 
 **Backend**
@@ -83,6 +113,6 @@ cd frontend && npx playwright test          # frontend (mock)
 Working end-to-end: data pipeline, trained model, SHAP explanations, conformal sets, note
 verifier + knowledge graph, API, UI, real login (bcrypt + JWT), Postgres persistence, and a
 real LLM note-writer (Groq, with an automatic fallback to the deterministic writer on any
-failure). Not yet done: an actual public deployment (code is ready for Render/Vercel/Neon;
-needs accounts created), MIMIC-IV transportability study. See PROJECT_PLAN.md for the full
+failure), the paper (Word build in `scripts/build_paper_docx.py`) and its pre-registered validation protocols in `paper/`. Not yet done: an
+actual public deployment (code is ready for Render/Vercel/Neon; needs accounts created), an external-population test (another country's survey). See PROJECT_PLAN.md for the full
 status table.
