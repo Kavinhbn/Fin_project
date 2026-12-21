@@ -695,7 +695,7 @@ def write_paper(b: Builder) -> None:
         "rows while cross-window pairs share none. In run B, same-window models are trained on disjoint chunks (25% "
         "of the smallest window each), so there is no shared-row bias, at the price of smaller models. Run A has "
         "[[StabModelsA]] models ([[StabRepsA]] per window) and run B has [[StabModelsB]] ([[StabRepsB]] per window).")
-    b.p("__Further validation.__ Six analyses were added after the main results, all with models trained on the "
+    b.p("__Further validation.__ Seven analyses were added after the main results, all with models trained on the "
         "2005--2016 cycles only. (1) __A later cycle.__ NHANES 2021--2023 ([[LcN]] adults) was scored once. The "
         "protocol, which fixed the models, input sets, comparisons and decision rules, was committed to the public "
         "code repository before any model was scored on that cycle; it has one amendment, also made before scoring, "
@@ -740,7 +740,16 @@ def write_paper(b: Builder) -> None:
         "for that cycle. CDC documents changes in the HDL method and in the HbA1c instrument across these years "
         "and prints no usable bridging equation for either, so no adjustment was applied to them; a variant without "
         "HDL and creatinine was scored to show how much this matters. Neither the models nor the calibration were "
-        "refitted.")
+        "refitted. (7) __Use against a simple rule.__ In the same leave-one-cycle-out predictions on 2005--2016, the "
+        "net benefit of flagging adults for follow-up <<vickers2006decision>> was computed at thresholds of 5, 10, "
+        "20, 30, 40 and 50% for each disease, for flagging nobody, flagging everybody, a logistic regression on age, "
+        "sex and BMI alone (a rule a clinic could compute by hand), a logistic regression on all inputs and XGBoost "
+        "on all inputs, with paired bootstrap intervals ([[NbBoot]] resamples) for the difference between XGBoost and "
+        "each alternative. Among adults who had not been told of diabetes or hypertension, the models' "
+        "probabilities, which are calibrated to all adults, overstate risk, so each strategy instead flagged the top "
+        "10, 20, 30 or 40% by predicted risk, and the share of undiagnosed cases found and the number of adults "
+        "flagged per case found were compared. The thresholds were fixed beforehand, nothing in the model was "
+        "changed on the basis of this analysis, and the cycles scored in the earlier steps were not used.")
     b.p("The testing setup is as follows. All experiments were run in Python 3.11 on Windows 11 with NumPy 2.4.6, "
         "pandas 3.0.6, scikit-learn 1.9.1, XGBoost 3.2.0, LightGBM 4.7.0, CatBoost 1.2.10, SHAP 0.51.0 and Optuna. "
         "Random seeds were fixed (seed 42) for NumPy, scikit-learn and XGBoost. The main analyses used no survey "
@@ -922,6 +931,25 @@ def write_paper(b: Builder) -> None:
         "diabetes cases but only [[ScUndxCatchHTN]] of the undiagnosed hypertension cases, against [[ScFlagShare]] "
         "expected by chance, and only [[ScFlaggedDM]] (diabetes) and [[ScFlaggedHTN]] (hypertension) of the flagged "
         "adults were undiagnosed cases.")
+    b.p("Tables 17 and 18 ask whether using the model is better than a rule a clinic could compute by hand, a "
+        "logistic regression on age, sex and BMI. At a threshold of 20%, the net benefit per 100 adults of flagging "
+        "by the model (XGBoost on all inputs, which the cascade matches in accuracy) was [[NbTwentyDMXgb]] for "
+        "diabetes, [[NbTwentyHTNXgb]] for hypertension and [[NbTwentyCVDXgb]] for CVD, against [[NbTwentyDMSimple]], "
+        "[[NbTwentyHTNSimple]] and [[NbTwentyCVDSimple]] for the simple rule and [[NbTwentyDMAll]], "
+        "[[NbTwentyHTNAll]] and [[NbTwentyCVDAll]] for flagging everybody. The model's advantage over the simple rule "
+        "was above zero at every threshold from 5% to 50% for all three diseases, but it was small for hypertension "
+        "([[NbTwentyHTNDiff]] per 100 adults at 20%, 95% CI [[NbTwentyHTNDiffLo]] to [[NbTwentyHTNDiffHi]]) and "
+        "larger for diabetes ([[NbTwentyDMDiff]], [[NbTwentyDMDiffLo]] to [[NbTwentyDMDiffHi]]). Among adults who "
+        "had not been told of the disease, flagging the top 20% by predicted risk found [[NcTwentyDMXgb]] of the "
+        "[[NcCasesDM]] undiagnosed diabetes cases with the model against [[NcTwentyDMSimple]] with the simple rule "
+        "(difference [[NcTwentyDMDiff]] points, 95% CI [[NcTwentyDMDiffLo]] to [[NcTwentyDMDiffHi]]), needing "
+        "[[NcTwentyDMPerCaseXgb]] adults flagged per case found against [[NcTwentyDMPerCaseSimple]]. For "
+        "hypertension the model found [[NcTwentyHTNXgb]] of the [[NcCasesHTN]] undiagnosed cases against "
+        "[[NcTwentyHTNSimple]] ([[NcTwentyHTNDiff]] points, [[NcTwentyHTNDiffLo]] to [[NcTwentyHTNDiffHi]]), and a "
+        "logistic regression on all inputs found [[NcTwentyHTNLogit]], hardly more than the simple rule. The model is "
+        "therefore clearly more useful than a three-input rule for finding undiagnosed diabetes, and only modestly "
+        "more useful for hypertension. These analyses are descriptive: they say nothing about what a follow-up test "
+        "costs, and the probabilities are calibrated to all adults, not to the group that has not been told.")
     b.p("The 90% coverage target holds on average but not in every group (Table 13). With the calibration used in the "
         "model, coverage for adults aged 60 and over was [[ScCovOldDM]] for diabetes, [[ScCovOldHTN]] for "
         "hypertension and [[ScCovOldCVD]] for CVD, each with a 95% interval wholly below 0.90, while at ages "
@@ -1027,7 +1055,10 @@ def write_paper(b: Builder) -> None:
         "among all adults, but not for hypertension. A plausible reading, which we did not test, is that inside a "
         "narrower group the inputs carry less information, so a guarantee that holds there needs wider sets. The link "
         "to later deaths shows that the scores follow real health status, but the comparison with all 27 inputs shows "
-        "that they summarise those inputs and do not add knowledge beyond them. Because the later cycle was scored "
+        "that they summarise those inputs and do not add knowledge beyond them. Against a rule that uses only age, sex "
+        "and BMI, the model is clearly more useful for finding undiagnosed diabetes and only modestly more useful for "
+        "hypertension (Tables 17 and 18), where a linear model on all the inputs adds almost nothing to the simple "
+        "rule. Because the later cycle was scored "
         "once, any further choice of models, inputs or calibration that used it would need a new untouched cycle; the "
         "60-and-over calibration rule was examined on the 2005--2016 cycles only and has not been applied to the "
         "model. A search over eight further groups of inputs found nothing that helps find adults who do not know "
@@ -1095,7 +1126,8 @@ def write_paper(b: Builder) -> None:
         "(1999--2004), where accuracy did not fall ([[EcMacro]]). Two limits matter for use: the "
         "model finds adults who do not know they are ill less well than adults already diagnosed, and its "
         "90% coverage target is missed for adults aged 60 and over, which a separate calibration for that group "
-        "repairs for diabetes and CVD at little cost but not for hypertension. Eight further groups of inputs did "
+        "repairs for diabetes and CVD at little cost but not for hypertension. For hypertension the model's "
+        "advantage over a rule that uses only age, sex and BMI is also small. Eight further groups of inputs did "
         "not help find undiagnosed adults, and the scores follow later deaths but add little to the inputs they "
         "summarise.")
 
@@ -1196,6 +1228,19 @@ def write_paper(b: Builder) -> None:
             "Differences are paired bootstrap estimates of macro AUROC with 95% intervals (1,000 resamples pooled, 300 for "
             "each single cycle). The 22-input model leaves out HDL and creatinine, whose measurement CDC documents as "
             "changed.", font_pt=9)
+    b.page_break()
+    b.table(17, "net_benefit.tex",
+            "Net benefit per 100 adults of flagging adults for follow-up at three threshold probabilities, for all "
+            "adults in 2005--2016 (leave-one-cycle-out, strict mode; [[NbBoot]] bootstrap resamples). Net benefit counts "
+            "each true case found and subtracts false alarms weighted by the odds of the threshold; flagging nobody "
+            "scores 0. The last column is XGBoost on all inputs minus the logistic regression on age, sex and BMI "
+            "alone, per 100 adults.", font_pt=9)
+    b.page_break()
+    b.table(18, "screening_rank.tex",
+            "Share of undiagnosed cases found (%) when the highest-scoring 10 to 40% of adults are flagged, and, in "
+            "brackets, adults flagged per case found. Undiagnosed adults are those who had not been told of the "
+            "disease (2005--2016, leave-one-cycle-out, strict mode). Chance flags a random share. The last column is "
+            "XGBoost on all inputs minus the age, sex and BMI regression, in percentage points.", font_pt=9)
     b.page_break()
     b.figure("calibration.png", 4.9, 2,
              "Reliability of the cascade on the test cycle, pooled over the three diseases (10 equal-width bins "
@@ -1331,6 +1376,24 @@ def verify_claims() -> None:
     check(all(pooled["calibration_cascade_V1"][t]["ece"] < 0.03 for t in diseases), "1999-2004: calibration is not 'good' (ECE under 0.03)")
     check(all(pooled["conformal_cascade_V1"]["reweighted_to_this_cycle"]["coverage_per_label"][t] >= 0.90 for t in diseases),
           "1999-2004: re-weighted coverage is below the 0.90 target for some disease")
+
+    nbr = newest_report("net_benefit", "all adults")
+    nb, screen = nbr["all adults"], nbr["adults who do not already know they have the disease"]
+    for t in diseases:
+        for thr, e in nb[t]["thresholds"].items():
+            check(e["xgboost_minus"]["age + sex + BMI"]["interval_above_zero"] and e["xgboost_minus"]["treat_all"]["interval_above_zero"],
+                  f"net benefit, {t} at {thr}: XGBoost is not above both flagging everybody and the age-sex-BMI rule")
+    htn_gap = {thr: e["xgboost_minus"]["age + sex + BMI"]["difference"] for thr, e in nb["hypertension"]["thresholds"].items()}
+    dm_gap = {thr: e["xgboost_minus"]["age + sex + BMI"]["difference"] for thr, e in nb["diabetes"]["thresholds"].items()}
+    check(htn_gap["0.20"] < 0.015 and dm_gap["0.20"] > 2 * htn_gap["0.20"], "net benefit at 20%: the hypertension gain is not small and clearly below the diabetes gain")
+    for t in ("diabetes", "hypertension"):
+        for thr, e in screen[t]["top_share"].items():
+            check(e["xgboost_minus"]["age + sex + BMI"]["interval_above_zero"], f"undiagnosed {t}, top {thr}: XGBoost does not find more cases than the simple rule")
+    top20 = {t: screen[t]["top_share"]["0.20"] for t in ("diabetes", "hypertension")}
+    check(abs(top20["hypertension"]["logistic, all inputs"]["sensitivity"] - top20["hypertension"]["age + sex + BMI"]["sensitivity"]) < 0.01,
+          "undiagnosed hypertension, top 20%: a logistic regression on all inputs finds more than 'hardly more' than the simple rule")
+    check(top20["diabetes"]["xgboost_minus"]["age + sex + BMI"]["difference"] > 2 * top20["hypertension"]["xgboost_minus"]["age + sex + BMI"]["difference"],
+          "undiagnosed cases, top 20%: the diabetes gain is not clearly larger than the hypertension gain")
 
     scr = newest_report("screening_reliability", "older_only_decision")
     for t in ("diabetes", "hypertension"):

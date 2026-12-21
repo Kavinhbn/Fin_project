@@ -46,6 +46,7 @@ DOIS: dict[str, tuple[str, str, tuple[int, ...], str]] = {
     "kursa2010boruta": ("10.18637/jss.v036.i11", "Kursa", (2010,), "Boruta"),
     "chawla2002smote": ("10.1613/jair.953", "Chawla", (2002,), "SMOTE"),
     "lundberg2020trees": ("10.1038/s42256-019-0138-9", "Lundberg", (2020,), "explainable AI for trees"),
+    "vickers2006decision": ("10.1177/0272989X06295361", "Vickers", (2006,), "Decision curve analysis"),
 }
 
 # Crossref's record for this book lists no authors (the check below used to let an empty author through).

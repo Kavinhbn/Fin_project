@@ -59,6 +59,9 @@ What holds up, and what does not:
 - An earlier era (NHANES 1999-2004, 15,077 adults) was also scored once under a protocol written first: all three accuracy
   claims repeated in each of the three cycles (cascade beats logistic regression by +0.025 and the random forest by +0.009; the added inputs
   by +0.023) and accuracy did not fall (macro 0.850). The cascade still shows no practical gain over independent XGBoost (+0.0004).
+- Against a rule a clinic could compute by hand (age + sex + BMI), measured on the 2005-2016 training cycles only, the model is clearly more
+  useful for finding undiagnosed diabetes (65.4% of cases found when the top 20% of adults are flagged, against 49.0%) and only modestly
+  for hypertension (56.5% against 50.7%; a logistic regression on all inputs finds 51.1%, hardly more than the simple rule).
 - One US survey, cross-sectional labels, no external health system: a research prototype, not a clinical tool.
 
 ## Running it

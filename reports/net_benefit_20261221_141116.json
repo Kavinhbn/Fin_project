@@ -1,0 +1,1125 @@
+{
+ "run_at": "2026-12-21T14:11:16+00:00",
+ "quick_mode": false,
+ "bootstrap_resamples": 400,
+ "thresholds": [
+  0.05,
+  0.1,
+  0.2,
+  0.3,
+  0.4,
+  0.5
+ ],
+ "results": {
+  "all adults": {
+   "diabetes": {
+    "n": 33967,
+    "prevalence": 0.16745664910059763,
+    "thresholds": {
+     "0.05": {
+      "treat_none": 0.0,
+      "treat_all": 0.12363857800062908,
+      "age + sex + BMI": {
+       "net_benefit": 0.13185553160730307,
+       "share_flagged": 0.7655665793269939,
+       "tests_avoided_per_100_vs_testing_all": 15.612211852680575
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.135946189257995,
+       "share_flagged": 0.6519268701975447,
+       "tests_avoided_per_100_vs_testing_all": 23.384461388995263
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.13877401130818923,
+       "share_flagged": 0.5775900138369594,
+       "tests_avoided_per_100_vs_testing_all": 28.75732328436428
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.015135433307560148,
+        "ci95": [
+         0.014025842419809937,
+         0.016006906083768615
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.00691847970088616,
+        "ci95": [
+         0.005972979966623944,
+         0.007815674036564923
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.0028278220501942175,
+        "ci95": [
+         0.001955148418046622,
+         0.0036339062836530404
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.10": {
+      "treat_none": 0.0,
+      "treat_all": 0.07495183233399737,
+      "age + sex + BMI": {
+       "net_benefit": 0.1048174208300213,
+       "share_flagged": 0.5633997703653546,
+       "tests_avoided_per_100_vs_testing_all": 26.879029646421536
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.11227564008204041,
+       "share_flagged": 0.4800836105631937,
+       "tests_avoided_per_100_vs_testing_all": 33.59142697323874
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.11943945594253247,
+       "share_flagged": 0.43445108487649775,
+       "tests_avoided_per_100_vs_testing_all": 40.03886124768159
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.0444876236085351,
+        "ci95": [
+         0.04286341645322421,
+         0.04619189213059734
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.014622035112511172,
+        "ci95": [
+         0.013097679774159904,
+         0.016065674854352105
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.0071638158604920565,
+        "ci95": [
+         0.005950056100201808,
+         0.008405135049377987
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.20": {
+      "treat_none": 0.0,
+      "treat_all": -0.04067918862425296,
+      "age + sex + BMI": {
+       "net_benefit": 0.05623104778167045,
+       "share_flagged": 0.3288485883357376,
+       "tests_avoided_per_100_vs_testing_all": 38.764094562369365
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.07711896841051609,
+       "share_flagged": 0.3012335502104984,
+       "tests_avoided_per_100_vs_testing_all": 47.11926281390762
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.09010951806164806,
+       "share_flagged": 0.2843053551976919,
+       "tests_avoided_per_100_vs_testing_all": 52.31548267436041
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.13078870668590103,
+        "ci95": [
+         0.12794660994494655,
+         0.13347568963994466
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.03387847027997761,
+        "ci95": [
+         0.03136021726970292,
+         0.036367834957458725
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.012990549651131972,
+        "ci95": [
+         0.011098271852091736,
+         0.015045669326110634
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.30": {
+      "treat_none": 0.0,
+      "treat_all": -0.18934764414200342,
+      "age + sex + BMI": {
+       "net_benefit": 0.022160163856516202,
+       "share_flagged": 0.18126416816321725,
+       "tests_avoided_per_100_vs_testing_all": 49.35182186632124
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.04984249418553302,
+       "share_flagged": 0.1902729119439456,
+       "tests_avoided_per_100_vs_testing_all": 55.811032276425166
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.06706929835260274,
+       "share_flagged": 0.19934053640297936,
+       "tests_avoided_per_100_vs_testing_all": 59.8306199154081
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.25641694249460617,
+        "ci95": [
+         0.25213505545298176,
+         0.26028634935588746
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.044909134496086536,
+        "ci95": [
+         0.04174892437618023,
+         0.04841074740609583
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.017226804167069718,
+        "ci95": [
+         0.015024456510310443,
+         0.01976025049522856
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.40": {
+      "treat_none": 0.0,
+      "treat_all": -0.387572251499004,
+      "age + sex + BMI": {
+       "net_benefit": 0.0047006408180488915,
+       "share_flagged": 0.08119645538316601,
+       "tests_avoided_per_100_vs_testing_all": 58.84093384755792
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.030588512379662612,
+       "share_flagged": 0.12111755527423676,
+       "tests_avoided_per_100_vs_testing_all": 62.72411458179998
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.049283127741631585,
+       "share_flagged": 0.13995937233196926,
+       "tests_avoided_per_100_vs_testing_all": 65.52830688609532
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.43685537924063556,
+        "ci95": [
+         0.43114370810885083,
+         0.4415314864427239
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.044582486923582694,
+        "ci95": [
+         0.04124468847214454,
+         0.0480390280762701
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.018694615361968973,
+        "ci95": [
+         0.015894348436227328,
+         0.02154100548571654
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.50": {
+      "treat_none": 0.0,
+      "treat_all": -0.6650867017988047,
+      "age + sex + BMI": {
+       "net_benefit": -2.9440339152708023e-05,
+       "share_flagged": 0.030941796449495098,
+       "tests_avoided_per_100_vs_testing_all": 66.5057261459652
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.01686931433450113,
+       "share_flagged": 0.07457237907380693,
+       "tests_avoided_per_100_vs_testing_all": 68.19560161333058
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.035828892748844474,
+       "share_flagged": 0.09653487208172638,
+       "tests_avoided_per_100_vs_testing_all": 70.09155945476492
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.7009155945476492,
+        "ci95": [
+         0.6935547737509937,
+         0.707221715194159
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.035858333087997185,
+        "ci95": [
+         0.032528630729826,
+         0.03918803544616834
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.018959578414343342,
+        "ci95": [
+         0.016276091500574085,
+         0.021492919598433774
+        ],
+        "interval_above_zero": true
+       }
+      }
+     }
+    }
+   },
+   "hypertension": {
+    "n": 33967,
+    "prevalence": 0.4144610945918097,
+    "thresholds": {
+     "0.05": {
+      "treat_none": 0.0,
+      "treat_all": 0.38364325746506284,
+      "age + sex + BMI": {
+       "net_benefit": 0.3838276469576508,
+       "share_flagged": 0.9794212029322578,
+       "tests_avoided_per_100_vs_testing_all": 0.3503400359171571
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.38444279509678897,
+       "share_flagged": 0.9594900933258751,
+       "tests_avoided_per_100_vs_testing_all": 1.5191215002796519
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.3845698534026059,
+       "share_flagged": 0.931168487060971,
+       "tests_avoided_per_100_vs_testing_all": 1.760532281331839
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.0009265959375430732,
+        "ci95": [
+         0.0003640917732846319,
+         0.0014939422628464398
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.0007422064449550958,
+        "ci95": [
+         0.00023234625557625732,
+         0.0012847609057087827
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.00012705830581694055,
+        "ci95": [
+         -0.00035994688343022187,
+         0.00059868479158565
+        ],
+        "interval_above_zero": false
+       }
+      }
+     },
+     "0.10": {
+      "treat_none": 0.0,
+      "treat_all": 0.34940121621312187,
+      "age + sex + BMI": {
+       "net_benefit": 0.3551813361334367,
+       "share_flagged": 0.8767332999676156,
+       "tests_avoided_per_100_vs_testing_all": 5.202107928283366
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.35689214695308846,
+       "share_flagged": 0.8483822533635588,
+       "tests_avoided_per_100_vs_testing_all": 6.741837665969935
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.3584688406721556,
+       "share_flagged": 0.8094621250036801,
+       "tests_avoided_per_100_vs_testing_all": 8.160862013130377
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.009067624459033752,
+        "ci95": [
+         0.007886167293091707,
+         0.010230844970445152
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.0032875045387188995,
+        "ci95": [
+         0.002363568561643183,
+         0.004374343725773061
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.001576693719067157,
+        "ci95": [
+         0.0006766371281930542,
+         0.002391782219997816
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.20": {
+      "treat_none": 0.0,
+      "treat_all": 0.2680763682397621,
+      "age + sex + BMI": {
+       "net_benefit": 0.30411134336267553,
+       "share_flagged": 0.7104248240939736,
+       "tests_avoided_per_100_vs_testing_all": 14.41399004916537
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.3098006889039362,
+       "share_flagged": 0.6872258368416404,
+       "tests_avoided_per_100_vs_testing_all": 16.689728265669636
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.31179527188153205,
+       "share_flagged": 0.6614360997438691,
+       "tests_avoided_per_100_vs_testing_all": 17.48756145670798
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.043718903641769946,
+        "ci95": [
+         0.04119954661877704,
+         0.046151227662142684
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.00768392851885652,
+        "ci95": [
+         0.005924500250242888,
+         0.009318787352430231
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.00199458297759586,
+        "ci95": [
+         0.0006679276945270889,
+         0.0033120381546795654
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.30": {
+      "treat_none": 0.0,
+      "treat_all": 0.16351584941687097,
+      "age + sex + BMI": {
+       "net_benefit": 0.2565431153766891,
+       "share_flagged": 0.586569317278535,
+       "tests_avoided_per_100_vs_testing_all": 21.706362057290896
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.26532474796966804,
+       "share_flagged": 0.5716725056672652,
+       "tests_avoided_per_100_vs_testing_all": 23.755409662319316
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.2696819181642687,
+       "share_flagged": 0.5648423469838373,
+       "tests_avoided_per_100_vs_testing_all": 24.772082707726128
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.1061660687473977,
+        "ci95": [
+         0.10225933574183349,
+         0.10975000946296619
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.013138802787579562,
+        "ci95": [
+         0.010816801180978193,
+         0.015385416097136326
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.004357170194600635,
+        "ci95": [
+         0.0023461847423339637,
+         0.006384558121538165
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.40": {
+      "treat_none": 0.0,
+      "treat_all": 0.024101824319682774,
+      "age + sex + BMI": {
+       "net_benefit": 0.20753476413381614,
+       "share_flagged": 0.48211499396473045,
+       "tests_avoided_per_100_vs_testing_all": 27.51494097212
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.22024317720140135,
+       "share_flagged": 0.4729884888273913,
+       "tests_avoided_per_100_vs_testing_all": 29.421202932257785
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.22789766538110517,
+       "share_flagged": 0.4857950363588189,
+       "tests_avoided_per_100_vs_testing_all": 30.569376159213355
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.2037958410614224,
+        "ci95": [
+         0.19816562153462677,
+         0.20861939529543386
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.02036290124728904,
+        "ci95": [
+         0.017523625872170046,
+         0.023209536707196207
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.007654488179703822,
+        "ci95": [
+         0.005387091392626118,
+         0.010098527001697687
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.50": {
+      "treat_none": 0.0,
+      "treat_all": -0.17107781081638063,
+      "age + sex + BMI": {
+       "net_benefit": 0.15809462125003682,
+       "share_flagged": 0.3894956869903141,
+       "tests_avoided_per_100_vs_testing_all": 32.91724320664174
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.17140165454706036,
+       "share_flagged": 0.3877881473194571,
+       "tests_avoided_per_100_vs_testing_all": 34.247946536344095
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.18167633291135515,
+       "share_flagged": 0.41131097830247004,
+       "tests_avoided_per_100_vs_testing_all": 35.275414372773575
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.3527541437277358,
+        "ci95": [
+         0.3456582859834545,
+         0.3601282126770101
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.02358171166131834,
+        "ci95": [
+         0.019458592162981705,
+         0.026968086672358435
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.010274678364294798,
+        "ci95": [
+         0.007174610651514711,
+         0.012925044896517206
+        ],
+        "interval_above_zero": true
+       }
+      }
+     }
+    }
+   },
+   "cvd": {
+    "n": 33967,
+    "prevalence": 0.1104012718226514,
+    "thresholds": {
+     "0.05": {
+      "treat_none": 0.0,
+      "treat_all": 0.06358028612910673,
+      "age + sex + BMI": {
+       "net_benefit": 0.07890475740385791,
+       "share_flagged": 0.53572585156181,
+       "tests_avoided_per_100_vs_testing_all": 29.11649542202725
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.08168919369109026,
+       "share_flagged": 0.47575588070774577,
+       "tests_avoided_per_100_vs_testing_all": 34.40692436776872
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.08288695064714513,
+       "share_flagged": 0.45064327141048666,
+       "tests_avoided_per_100_vs_testing_all": 36.68266258427297
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.019306664518038405,
+        "ci95": [
+         0.018255799359440224,
+         0.020312013362814994
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.003982193243287219,
+        "ci95": [
+         0.0029947022884440444,
+         0.004944504960697154
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.0011977569560548684,
+        "ci95": [
+         0.00046914729931374046,
+         0.0019668083418426232
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.10": {
+      "treat_none": 0.0,
+      "treat_all": 0.011556968691834882,
+      "age + sex + BMI": {
+       "net_benefit": 0.05801382387480659,
+       "share_flagged": 0.3731562987605617,
+       "tests_avoided_per_100_vs_testing_all": 41.81116966467454
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.06385282447342683,
+       "share_flagged": 0.3309094120764271,
+       "tests_avoided_per_100_vs_testing_all": 47.066270203432744
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.06570102354245788,
+       "share_flagged": 0.3110371831483499,
+       "tests_avoided_per_100_vs_testing_all": 48.7296493655607
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.054144054850623,
+        "ci95": [
+         0.052490734471038886,
+         0.05573792210086261
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.007687199667651294,
+        "ci95": [
+         0.00628992845997585,
+         0.008910772874325734
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.0018481990690310535,
+        "ci95": [
+         0.00083618741065674,
+         0.0028994645129423236
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.20": {
+      "treat_none": 0.0,
+      "treat_all": -0.11199841022168579,
+      "age + sex + BMI": {
+       "net_benefit": 0.028645449995583952,
+       "share_flagged": 0.20440427473724498,
+       "tests_avoided_per_100_vs_testing_all": 56.2575440869079
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.038802367003267876,
+       "share_flagged": 0.18924250007360086,
+       "tests_avoided_per_100_vs_testing_all": 60.320310889981464
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.04235728795595725,
+       "share_flagged": 0.18223569935525658,
+       "tests_avoided_per_100_vs_testing_all": 61.74227927105722
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.15435569817764305,
+        "ci95": [
+         0.15161701062796243,
+         0.15692473577295615
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.0137118379603733,
+        "ci95": [
+         0.011722407042129119,
+         0.015612211852680547
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.003554920952689375,
+        "ci95": [
+         0.002096520151912145,
+         0.005064658344864134
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.30": {
+      "treat_none": 0.0,
+      "treat_all": -0.27085532596764084,
+      "age + sex + BMI": {
+       "net_benefit": 0.011010686843112426,
+       "share_flagged": 0.10728059587246445,
+       "tests_avoided_per_100_vs_testing_all": 65.76873632250908
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.022387275044265652,
+       "share_flagged": 0.11066623487502576,
+       "tests_avoided_per_100_vs_testing_all": 68.42327356944483
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.02604628862467353,
+       "share_flagged": 0.11184384844113404,
+       "tests_avoided_per_100_vs_testing_all": 69.27704340487334
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.29690161459231434,
+        "ci95": [
+         0.29346929162338237,
+         0.3002165967809092
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.015035601781561103,
+        "ci95": [
+         0.012759442988783235,
+         0.01731533547266464
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.003659013580407877,
+        "ci95": [
+         0.0018748238836854244,
+         0.005292426683041103
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.40": {
+      "treat_none": 0.0,
+      "treat_all": -0.48266454696224775,
+      "age + sex + BMI": {
+       "net_benefit": 0.0012070539052609873,
+       "share_flagged": 0.03476904053934701,
+       "tests_avoided_per_100_vs_testing_all": 72.5807401301263
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.010598522094974534,
+       "share_flagged": 0.06211911561221185,
+       "tests_avoided_per_100_vs_testing_all": 73.98946035858333
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.0143570720601368,
+       "share_flagged": 0.06715341360732476,
+       "tests_avoided_per_100_vs_testing_all": 74.55324285335767
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.49702161902238456,
+        "ci95": [
+         0.49230061530308833,
+         0.5016898754673654
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.013150018154875813,
+        "ci95": [
+         0.011088949078026713,
+         0.015446364608786959
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.003758549965162266,
+        "ci95": [
+         0.0018841817057732545,
+         0.005381693997114846
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.50": {
+      "treat_none": 0.0,
+      "treat_all": -0.7791974563546973,
+      "age + sex + BMI": {
+       "net_benefit": -0.0003827244089851917,
+       "share_flagged": 0.003856684429004622,
+       "tests_avoided_per_100_vs_testing_all": 77.8814731945712
+      },
+      "logistic, all inputs": {
+       "net_benefit": 0.004416050872906056,
+       "share_flagged": 0.032737657137810225,
+       "tests_avoided_per_100_vs_testing_all": 78.36135072276033
+      },
+      "XGBoost, all inputs": {
+       "net_benefit": 0.006830158683428032,
+       "share_flagged": 0.03892012835987871,
+       "tests_avoided_per_100_vs_testing_all": 78.60276150381253
+      },
+      "xgboost_minus": {
+       "treat_all": {
+        "difference": 0.7860276150381253,
+        "ci95": [
+         0.7802551005387581,
+         0.7914792298407277
+        ],
+        "interval_above_zero": true
+       },
+       "age + sex + BMI": {
+        "difference": 0.0072128830924132244,
+        "ci95": [
+         0.00538684605646657,
+         0.009274442841581533
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.0024141078105219763,
+        "ci95": [
+         0.0007647128094915683,
+         0.004006094150204608
+        ],
+        "interval_above_zero": true
+       }
+      }
+     }
+    }
+   }
+  },
+  "adults who do not already know they have the disease": {
+   "diabetes": {
+    "n": 29555,
+    "prevalence": 0.04317374386736593,
+    "cases": 1276,
+    "top_share": {
+     "0.10": {
+      "age + sex + BMI": {
+       "sensitivity": 0.2727272727272727,
+       "adults_flagged_per_case_found": 8.494252873563218
+      },
+      "logistic, all inputs": {
+       "sensitivity": 0.3730407523510972,
+       "adults_flagged_per_case_found": 6.2100840336134455
+      },
+      "XGBoost, all inputs": {
+       "sensitivity": 0.43573667711598746,
+       "adults_flagged_per_case_found": 5.316546762589928
+      },
+      "random flagging sensitivity": 0.1,
+      "xgboost_minus": {
+       "age + sex + BMI": {
+        "difference": 0.16300940438871475,
+        "ci95": [
+         0.13160943925233648,
+         0.1934611089906779
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.06269592476489028,
+        "ci95": [
+         0.039030485122508216,
+         0.08820123512840215
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.20": {
+      "age + sex + BMI": {
+       "sensitivity": 0.4898119122257053,
+       "adults_flagged_per_case_found": 9.4576
+      },
+      "logistic, all inputs": {
+       "sensitivity": 0.567398119122257,
+       "adults_flagged_per_case_found": 8.164364640883978
+      },
+      "XGBoost, all inputs": {
+       "sensitivity": 0.6543887147335423,
+       "adults_flagged_per_case_found": 7.0790419161676645
+      },
+      "random flagging sensitivity": 0.2,
+      "xgboost_minus": {
+       "age + sex + BMI": {
+        "difference": 0.16457680250783702,
+        "ci95": [
+         0.13034864721852116,
+         0.19725307204854167
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.0869905956112853,
+        "ci95": [
+         0.06243894644758186,
+         0.11243302325581402
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.30": {
+      "age + sex + BMI": {
+       "sensitivity": 0.6520376175548589,
+       "adults_flagged_per_case_found": 10.657451923076923
+      },
+      "logistic, all inputs": {
+       "sensitivity": 0.7123824451410659,
+       "adults_flagged_per_case_found": 9.754675467546754
+      },
+      "XGBoost, all inputs": {
+       "sensitivity": 0.8064263322884012,
+       "adults_flagged_per_case_found": 8.617103984450923
+      },
+      "random flagging sensitivity": 0.3,
+      "xgboost_minus": {
+       "age + sex + BMI": {
+        "difference": 0.15438871473354232,
+        "ci95": [
+         0.1260667743286983,
+         0.1832891731443615
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.09404388714733536,
+        "ci95": [
+         0.07198849144634532,
+         0.11413372103564559
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.40": {
+      "age + sex + BMI": {
+       "sensitivity": 0.7711598746081505,
+       "adults_flagged_per_case_found": 12.014227642276422
+      },
+      "logistic, all inputs": {
+       "sensitivity": 0.8150470219435737,
+       "adults_flagged_per_case_found": 11.367307692307692
+      },
+      "XGBoost, all inputs": {
+       "sensitivity": 0.8887147335423198,
+       "adults_flagged_per_case_found": 10.425044091710758
+      },
+      "random flagging sensitivity": 0.4,
+      "xgboost_minus": {
+       "age + sex + BMI": {
+        "difference": 0.11755485893416928,
+        "ci95": [
+         0.09281469743638224,
+         0.14176472709511084
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.07366771159874608,
+        "ci95": [
+         0.05392474335748794,
+         0.09173726855998535
+        ],
+        "interval_above_zero": true
+       }
+      }
+     }
+    }
+   },
+   "hypertension": {
+    "n": 21962,
+    "prevalence": 0.09439031053638103,
+    "cases": 2073,
+    "top_share": {
+     "0.10": {
+      "age + sex + BMI": {
+       "sensitivity": 0.2855764592378196,
+       "adults_flagged_per_case_found": 3.7111486486486487
+      },
+      "logistic, all inputs": {
+       "sensitivity": 0.2831644958996623,
+       "adults_flagged_per_case_found": 3.7427597955706986
+      },
+      "XGBoost, all inputs": {
+       "sensitivity": 0.3376748673420164,
+       "adults_flagged_per_case_found": 3.138571428571429
+      },
+      "random flagging sensitivity": 0.1,
+      "xgboost_minus": {
+       "age + sex + BMI": {
+        "difference": 0.0520984081041968,
+        "ci95": [
+         0.033697708977004213,
+         0.07000939134569661
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.0545103714423541,
+        "ci95": [
+         0.037248717001710646,
+         0.0714285714285714
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.20": {
+      "age + sex + BMI": {
+       "sensitivity": 0.5074770863482875,
+       "adults_flagged_per_case_found": 4.175855513307985
+      },
+      "logistic, all inputs": {
+       "sensitivity": 0.5113362276893392,
+       "adults_flagged_per_case_found": 4.1443396226415095
+      },
+      "XGBoost, all inputs": {
+       "sensitivity": 0.5653642064640617,
+       "adults_flagged_per_case_found": 3.7482935153583616
+      },
+      "random flagging sensitivity": 0.2,
+      "xgboost_minus": {
+       "age + sex + BMI": {
+        "difference": 0.05788712011577424,
+        "ci95": [
+         0.03717696379829375,
+         0.07652038776790708
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.05402797877472254,
+        "ci95": [
+         0.03706607390488613,
+         0.07047322129742582
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.30": {
+      "age + sex + BMI": {
+       "sensitivity": 0.6690786300048239,
+       "adults_flagged_per_case_found": 4.75126171593367
+      },
+      "logistic, all inputs": {
+       "sensitivity": 0.6907863000482393,
+       "adults_flagged_per_case_found": 4.601256983240224
+      },
+      "XGBoost, all inputs": {
+       "sensitivity": 0.7274481427882297,
+       "adults_flagged_per_case_found": 4.369363395225464
+      },
+      "random flagging sensitivity": 0.3,
+      "xgboost_minus": {
+       "age + sex + BMI": {
+        "difference": 0.05836951278340574,
+        "ci95": [
+         0.04180805120005755,
+         0.07371347810006872
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.0366618427399904,
+        "ci95": [
+         0.023944984741577562,
+         0.049982884103299645
+        ],
+        "interval_above_zero": true
+       }
+      }
+     },
+     "0.40": {
+      "age + sex + BMI": {
+       "sensitivity": 0.7848528702363724,
+       "adults_flagged_per_case_found": 5.399508297480025
+      },
+      "logistic, all inputs": {
+       "sensitivity": 0.8075253256150506,
+       "adults_flagged_per_case_found": 5.247909199522103
+      },
+      "XGBoost, all inputs": {
+       "sensitivity": 0.8355041003376749,
+       "adults_flagged_per_case_found": 5.072170900692841
+      },
+      "random flagging sensitivity": 0.4,
+      "xgboost_minus": {
+       "age + sex + BMI": {
+        "difference": 0.05065123010130246,
+        "ci95": [
+         0.03682833406270082,
+         0.06534382422829875
+        ],
+        "interval_above_zero": true
+       },
+       "logistic, all inputs": {
+        "difference": 0.027978774722624222,
+        "ci95": [
+         0.0161825776407501,
+         0.04125745408265367
+        ],
+        "interval_above_zero": true
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

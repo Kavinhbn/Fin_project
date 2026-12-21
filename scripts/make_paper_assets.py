@@ -497,6 +497,96 @@ def table_earlier() -> None:
     write("earlier.tex", "\n".join(lines) + "\n")
 
 
+NB_THRESHOLDS = (("0.10", "Ten"), ("0.20", "Twenty"), ("0.30", "Thirty"))
+NB_SHARES = (("0.10", "Ten"), ("0.20", "Twenty"), ("0.30", "Thirty"), ("0.40", "Forty"))
+NB_KEYS = (("Simple", "age + sex + BMI"), ("Logit", "logistic, all inputs"), ("Xgb", "XGBoost, all inputs"))
+SCREEN_KEY = "adults who do not already know they have the disease"
+
+
+def per100(x: float) -> str:
+    return f"{100 * x:.1f}"
+
+
+def sgn1(x: float) -> str:
+    """Signed one-decimal number for a difference expressed per 100 adults or in percentage points."""
+    t = f"{100 * x:+.1f}"
+    return "0.0" if t in ("+0.0", "-0.0") else t
+
+
+def net_benefit_numbers(put: Any) -> None:
+    """Macros for the decision-curve and screening-rank analysis (training cycles 2005-2016 only)."""
+    run = newest_run("net_benefit", "all adults")
+    nb, sc = run["results"]["all adults"], run["results"][SCREEN_KEY]
+    put("NbBoot", f"{run['bootstrap_resamples']:,}")
+    for t, tn in DISEASES:
+        put(f"NbPrev{tn}", pct1(nb[t]["prevalence"]))
+        for thr, tag in NB_THRESHOLDS:
+            e = nb[t]["thresholds"][thr]
+            put(f"Nb{tag}{tn}All", per100(e["treat_all"]))
+            for name, key in NB_KEYS:
+                put(f"Nb{tag}{tn}{name}", per100(e[key]["net_benefit"]))
+            d = e["xgboost_minus"]["age + sex + BMI"]
+            put(f"Nb{tag}{tn}Diff", sgn1(d["difference"]))
+            put(f"Nb{tag}{tn}DiffLo", sgn1(d["ci95"][0]))
+            put(f"Nb{tag}{tn}DiffHi", sgn1(d["ci95"][1]))
+    for t, tn in DISEASES[:2]:
+        put(f"NcCases{tn}", f"{sc[t]['cases']:,}")
+        put(f"NcN{tn}", f"{sc[t]['n']:,}")
+        put(f"NcPrev{tn}", pct1(sc[t]["prevalence"]))
+        for thr, tag in NB_SHARES:
+            e = sc[t]["top_share"][thr]
+            for name, key in NB_KEYS:
+                put(f"Nc{tag}{tn}{name}", pct1(e[key]["sensitivity"]))
+                put(f"Nc{tag}{tn}PerCase{name}", f"{e[key]['adults_flagged_per_case_found']:.1f}")
+            d = e["xgboost_minus"]["age + sex + BMI"]
+            put(f"Nc{tag}{tn}Diff", sgn1(d["difference"]))
+            put(f"Nc{tag}{tn}DiffLo", sgn1(d["ci95"][0]))
+            put(f"Nc{tag}{tn}DiffHi", sgn1(d["ci95"][1]))
+
+
+def table_net_benefit() -> None:
+    nb = newest("net_benefit", "all adults")["all adults"]
+
+    def cell(x: float) -> str:
+        return per100(x).replace("-", "$-$")
+
+    lines = [r"\begin{tabular}{llccccc}", r"\toprule",
+             (r"Disease (prevalence) & Threshold & Flag everybody & Age + sex + BMI & Logistic, all inputs & XGBoost, all inputs & "
+              r"XGBoost minus age + sex + BMI (95\% CI) \\"), r"\midrule"]
+    for i, (t, name) in enumerate((("diabetes", "Diabetes"), ("hypertension", "Hypertension"), ("cvd", "CVD"))):
+        if i:
+            lines.append(r"\midrule")
+        for j, (thr, _) in enumerate(NB_THRESHOLDS):
+            e = nb[t]["thresholds"][thr]
+            d = e["xgboost_minus"]["age + sex + BMI"]
+            label = f"{name} ({100 * nb[t]['prevalence']:.1f}\\%)" if j == 0 else ""
+            diff = f"{sgn1(d['difference'])} ({sgn1(d['ci95'][0])}, {sgn1(d['ci95'][1])})".replace("-", "$-$")
+            lines.append(f"{label} & {round(100 * float(thr))}\\% & {cell(e['treat_all'])} & " + " & ".join(cell(e[k]["net_benefit"]) for _, k in NB_KEYS)
+                         + f" & {diff} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("net_benefit.tex", "\n".join(lines) + "\n")
+
+
+def table_screening_rank() -> None:
+    sc = newest("net_benefit", "all adults")[SCREEN_KEY]
+    lines = [r"\begin{tabular}{llccccc}", r"\toprule",
+             (r"Disease (undiagnosed cases) & Flag the top & Chance & Age + sex + BMI & Logistic, all inputs & XGBoost, all inputs & "
+              r"XGBoost minus age + sex + BMI (points, 95\% CI) \\"), r"\midrule"]
+    for i, (t, name) in enumerate((("diabetes", "Diabetes"), ("hypertension", "Hypertension"))):
+        if i:
+            lines.append(r"\midrule")
+        for j, (thr, _) in enumerate(NB_SHARES):
+            e = sc[t]["top_share"][thr]
+            d = e["xgboost_minus"]["age + sex + BMI"]
+            label = f"{name} ({sc[t]['cases']:,})" if j == 0 else ""
+            chance = f"{100 * float(thr):.1f} ({1 / sc[t]['prevalence']:.1f})"
+            cells = " & ".join(f"{100 * e[k]['sensitivity']:.1f} ({e[k]['adults_flagged_per_case_found']:.1f})" for _, k in NB_KEYS)
+            diff = f"{sgn1(d['difference'])} ({sgn1(d['ci95'][0])}, {sgn1(d['ci95'][1])})"
+            lines.append(f"{label} & {round(100 * float(thr))}\\% & {chance} & {cells} & {diff} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("screening_rank.tex", "\n".join(lines) + "\n")
+
+
 def validation_numbers(put: Any) -> None:
     """Macros for the four further validation analyses (cycle 2021-23, undiagnosed adults, subgroup coverage, linked deaths)."""
     res = newest("untouched_cycle_L", "L")
@@ -599,6 +689,7 @@ def validation_numbers(put: Any) -> None:
     put("NiOtherMax", sgn4(max(g["compare"]["macro"]["difference"] for k, g in ni["groups"].items() if k != "self-rated general health")))
     put("ScBandBmiDM", f3(ac["BMI: 30+"]["diabetes"]["age-band calibration"]["coverage"]))
     earlier_numbers(put)
+    net_benefit_numbers(put)
 
     mort_run = newest_run("mortality_validation", "outcomes")
     put("MoBoot", f"{mort_run['bootstrap_resamples']:,}")
@@ -945,7 +1036,7 @@ def numbers() -> None:
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
                table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection,
-               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, numbers, fig_calibration, fig_stability,
+               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, numbers, fig_calibration, fig_stability,
                fig_architecture):
         fn()
         print("ok", fn.__name__)
