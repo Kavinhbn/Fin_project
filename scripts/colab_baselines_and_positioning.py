@@ -632,7 +632,7 @@ def main() -> None:
     set_global_seed()
     logging.disable(logging.WARNING)
     ensure_nhanes()
-    df = add_current_smoking(nhanes.build_dataset())
+    df = add_current_smoking(nhanes.build_dataset(RAW), RAW)
     train = df[df["CYCLE"] != nhanes.TEST_CYCLE].reset_index(drop=True)
     test = df[df["CYCLE"] == nhanes.TEST_CYCLE].reset_index(drop=True)
     n_adults = len(df)

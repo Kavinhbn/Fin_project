@@ -199,3 +199,12 @@ def test_neural_wrapper_contract_works_inside_the_repository_cross_validation(mo
     P = model.predict_proba(X)
     assert list(P.columns) == list(mod.TARGETS) and ((P >= 0) & (P <= 1)).all().all()
     assert roc_ok(Y["diabetes"], P["diabetes"])
+
+
+def test_script_reads_the_data_folder_it_downloaded_into():
+    """Regression test: a fresh Colab run clones the repo into ./Fin_project and downloads there, but build_dataset() defaults to the
+    CURRENT folder's data/raw, so it must be given the folder explicitly (found by running the file alone in an empty directory)."""
+    text = SCRIPT.read_text(encoding="utf-8")
+    assert "nhanes.build_dataset(RAW)" in text and "nhanes.build_dataset()" not in text
+
+
