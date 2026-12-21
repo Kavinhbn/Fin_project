@@ -497,6 +497,91 @@ def table_earlier() -> None:
     write("earlier.tex", "\n".join(lines) + "\n")
 
 
+KN_CYCLES = (("", "K-pooled"), ("Ya", "K2019"), ("Yb", "K2020"), ("Yc", "K2021"), ("Yd", "K2024"))   # macro tag, key in the report
+KN_PAIRS = (("LR", "cascade minus logistic"), ("RF", "cascade minus random forest"), ("XGB", "cascade minus xgboost independent"),
+            ("Simple", "cascade minus logistic age+sex+BMI"))
+
+
+def knhanes_numbers(put: Any) -> None:
+    """Macros for the KNHANES (Korea) test of the reduced 17-input model, scored once under paper/PROTOCOL_KNHANES_2019_2024.md."""
+    run = newest_run("knhanes_K", "K-pooled")
+    res = run["results"]
+    put("KnReduced", str(len(run["reduced_inputs"])))
+    put("KnBoot", f"{run['bootstrap_resamples']:,}")
+    for tag, key in KN_CYCLES:
+        c = res[key]
+        p = f"Kn{tag}"
+        put(f"{p}N", f"{c['n']:,}")
+        macro = c["models"]["cascade"]["macro"]
+        put(f"{p}Macro", f3(macro["auroc"]))
+        put(f"{p}MacroLo", f3(macro["ci95"][0]))
+        put(f"{p}MacroHi", f3(macro["ci95"][1]))
+        for t, tn in DISEASES:
+            put(f"{p}{tn}", f3(c["models"]["cascade"][t]["auroc"]))
+            put(f"{p}CovRew{tn}", f3(c["conformal"]["reweighted_to_this_data"]["coverage_per_label"][t]))
+        for name, pair in KN_PAIRS:
+            d = c["paired"][pair]
+            put(f"{p}Pair{name}", sgn4(d["difference"]))
+            put(f"{p}Pair{name}Lo", sgn4(d["ci95"][0]))
+            put(f"{p}Pair{name}Hi", sgn4(d["ci95"][1]))
+    pooled, ref = res["K-pooled"], res["J"]
+    put("KnJMacro", f3(ref["models"]["cascade"]["macro"]["auroc"]))
+    put("KnLogitMacro", f3(pooled["models"]["logistic"]["macro"]["auroc"]))
+    put("KnSimpleMacro", f3(pooled["models"]["logistic age+sex+BMI"]["macro"]["auroc"]))
+    w = pooled["survey_weighted"]
+    put("KnWMacro", f3(w["cascade"]["weighted_macro_auroc"]))
+    put("KnWPair", sgn4(w["cascade minus logistic"]["difference"]))
+    put("KnWPairLo", sgn4(w["cascade minus logistic"]["ci95"][0]))
+    put("KnWPairHi", sgn4(w["cascade minus logistic"]["ci95"][1]))
+    for t, tn in DISEASES:
+        put(f"KnPrev{tn}", pct1(pooled["prevalence"][t]["unweighted"]))
+        put(f"KnJPrev{tn}", pct1(ref["prevalence"][t]["unweighted"]))
+        cal = pooled["calibration_cascade"][t]
+        put(f"KnPred{tn}", f3(cal["mean_predicted"]))
+        put(f"KnObs{tn}", f3(cal["observed"]))
+        put(f"KnEce{tn}", f3(cal["ece"]))
+        for key, name in (("plain", "Plain"), ("reweighted_to_this_data", "Rew")):
+            conf = pooled["conformal"][key]
+            put(f"KnCov{name}{tn}", f3(conf["coverage_per_label"][t]))
+            put(f"KnUnc{name}{tn}", pct0(conf["uncertain_rate"][t]))
+        put(f"KnSimple{tn}", f3(pooled["models"]["logistic age+sex+BMI"][t]["auroc"]))
+
+
+def table_knhanes() -> None:
+    res = newest("knhanes_K", "K-pooled")
+    cyc = [res[k] for k in ("K2019", "K2020", "K2021", "K2024", "K-pooled")]
+
+    def cell(a: float, lo: float, hi: float, signed: bool = False) -> str:
+        fmt = sgn4 if signed else f3
+        return f"{fmt(a)} ({fmt(lo)}, {fmt(hi)})".replace("-", "$-$")
+
+    def pair_row(label: str, key: str) -> str:
+        return f"{label} & " + " & ".join(cell(c["paired"][key]["difference"], *c["paired"][key]["ci95"], signed=True) for c in cyc) + r" \\"
+
+    def disease_row(label: str, t: str) -> str:
+        return f"{label} & " + " & ".join(f3(c["models"]["cascade"][t]["auroc"]) for c in cyc) + r" \\"
+
+    def coverage(c: dict[str, Any]) -> str:
+        cov = c["conformal"]["reweighted_to_this_data"]["coverage_per_label"]
+        return " / ".join(f3(cov[t]) for t, _ in DISEASES)
+
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
+             r"Reduced cascade (17 inputs, trained on NHANES 2005--2016) & KNHANES 2019 & 2020 & 2021 & 2024 & Pooled \\", r"\midrule",
+             "Adults scored & " + " & ".join(f"{c['n']:,}" for c in cyc) + r" \\",
+             "Macro AUROC & " + " & ".join(cell(c["models"]["cascade"]["macro"]["auroc"], *c["models"]["cascade"]["macro"]["ci95"]) for c in cyc) + r" \\",
+             disease_row("Diabetes", "diabetes"), disease_row("Hypertension", "hypertension"), disease_row("CVD", "cvd"),
+             pair_row("Cascade minus logistic regression", "cascade minus logistic"),
+             pair_row("Cascade minus random forest", "cascade minus random forest"),
+             pair_row("Cascade minus independent XGBoost", "cascade minus xgboost independent"),
+             pair_row("Cascade minus age + sex + BMI regression", "cascade minus logistic age+sex+BMI"),
+             "Survey-weighted: cascade minus logistic regression & " + " & ".join(
+                 cell(c["survey_weighted"]["cascade minus logistic"]["difference"], *c["survey_weighted"]["cascade minus logistic"]["ci95"],
+                      signed=True) for c in cyc) + r" \\",
+             "Conformal coverage after re-weighting (diabetes / hypertension / CVD) & " + " & ".join(coverage(c) for c in cyc) + r" \\",
+             r"\bottomrule", r"\end{tabular}"]
+    write("knhanes.tex", "\n".join(lines) + "\n")
+
+
 NB_THRESHOLDS = (("0.10", "Ten"), ("0.20", "Twenty"), ("0.30", "Thirty"))
 NB_SHARES = (("0.10", "Ten"), ("0.20", "Twenty"), ("0.30", "Thirty"), ("0.40", "Forty"))
 NB_KEYS = (("Simple", "age + sex + BMI"), ("Logit", "logistic, all inputs"), ("Xgb", "XGBoost, all inputs"))
@@ -690,6 +775,7 @@ def validation_numbers(put: Any) -> None:
     put("ScBandBmiDM", f3(ac["BMI: 30+"]["diabetes"]["age-band calibration"]["coverage"]))
     earlier_numbers(put)
     net_benefit_numbers(put)
+    knhanes_numbers(put)
 
     mort_run = newest_run("mortality_validation", "outcomes")
     put("MoBoot", f"{mort_run['bootstrap_resamples']:,}")
@@ -1036,7 +1122,7 @@ def numbers() -> None:
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
                table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection,
-               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, numbers, fig_calibration, fig_stability,
+               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, numbers, fig_calibration, fig_stability,
                fig_architecture):
         fn()
         print("ok", fn.__name__)

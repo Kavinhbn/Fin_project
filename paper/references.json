@@ -728,6 +728,56 @@
   "publisher": ""
  },
  {
+  "key": "kweon2014knhanes",
+  "kind": "article",
+  "year": 2014,
+  "title": "Data Resource Profile: The Korea National Health and Nutrition Examination Survey (KNHANES)",
+  "doi": "10.1093/ije/dyt228",
+  "authors": [
+   {
+    "family": "Kweon",
+    "given": "S."
+   },
+   {
+    "family": "Kim",
+    "given": "Y."
+   },
+   {
+    "family": "Jang",
+    "given": "M.-j."
+   },
+   {
+    "family": "Kim",
+    "given": "Y."
+   },
+   {
+    "family": "Kim",
+    "given": "K."
+   },
+   {
+    "family": "Choi",
+    "given": "S."
+   },
+   {
+    "family": "Chun",
+    "given": "C."
+   },
+   {
+    "family": "Khang",
+    "given": "Y.-H."
+   },
+   {
+    "family": "Oh",
+    "given": "K."
+   }
+  ],
+  "venue": "International Journal of Epidemiology",
+  "volume": "43",
+  "issue": "1",
+  "pages": "69-77",
+  "publisher": ""
+ },
+ {
   "key": "lundberg2017shap",
   "kind": "inproceedings",
   "year": 2017,

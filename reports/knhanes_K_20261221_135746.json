@@ -1,0 +1,3135 @@
+{
+ "run_at": "2026-12-21T13:57:46+00:00",
+ "quick_mode": false,
+ "target": "K",
+ "bootstrap_resamples": 1000,
+ "bootstrap_resamples_single_year": 300,
+ "reduced_inputs": [
+  "RIDAGEYR",
+  "SEX_MALE",
+  "BMXBMI",
+  "LBXTC",
+  "LBDHDD",
+  "LBXTR",
+  "LBDLDL",
+  "SMOKER",
+  "LBXSCR",
+  "LBXSUA",
+  "LBXSATSI",
+  "LBXSASSI",
+  "LBXSBU",
+  "LBXWBCSI",
+  "LBXHGB",
+  "LBXPLTSI",
+  "ACR"
+ ],
+ "participant_flow": {
+  "K2019": {
+   "rows": 8110,
+   "adults_20plus": 6542,
+   "with_exam_weight": 6235,
+   "with_all_three_labels": 5878
+  },
+  "K2020": {
+   "rows": 7359,
+   "adults_20plus": 6072,
+   "with_exam_weight": 5865,
+   "with_all_three_labels": 5369
+  },
+  "K2021": {
+   "rows": 7090,
+   "adults_20plus": 5897,
+   "with_exam_weight": 5635,
+   "with_all_three_labels": 5296
+  },
+  "K2024": {
+   "rows": 6997,
+   "adults_20plus": 6002,
+   "with_exam_weight": 6002,
+   "with_all_three_labels": 5462
+  }
+ },
+ "results": {
+  "K-pooled": {
+   "cycle": "K-pooled",
+   "n": 22005,
+   "prevalence": {
+    "diabetes": {
+     "unweighted": 0.1607361963190184,
+     "weighted": 0.13537101502864715
+    },
+    "hypertension": {
+     "unweighted": 0.34864803453760507,
+     "weighted": 0.29604647619750335
+    },
+    "cvd": {
+     "unweighted": 0.053987730061349694,
+     "weighted": 0.04076402538423491
+    }
+   },
+   "models": {
+    "cascade": {
+     "diabetes": {
+      "auroc": 0.8468046250017376,
+      "ci95": [
+       0.8404891903501773,
+       0.8529780870830831
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8392966043345432,
+      "ci95": [
+       0.8337475950323413,
+       0.8445480877176337
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8382439307164291,
+      "ci95": [
+       0.8287124600726722,
+       0.8477212123107017
+      ]
+     },
+     "macro": {
+      "auroc": 0.8414483866842367,
+      "ci95": [
+       0.8373330278293305,
+       0.8459535437468388
+      ]
+     }
+    },
+    "logistic": {
+     "diabetes": {
+      "auroc": 0.8156944051770175,
+      "ci95": [
+       0.809202638471702,
+       0.822643384051499
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8279161031729501,
+      "ci95": [
+       0.8221811756307141,
+       0.8333324359231548
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8397032970818818,
+      "ci95": [
+       0.8305194383822129,
+       0.8493506877743815
+      ]
+     },
+     "macro": {
+      "auroc": 0.8277712684772832,
+      "ci95": [
+       0.8235548533497508,
+       0.8324628302885995
+      ]
+     }
+    },
+    "random forest": {
+     "diabetes": {
+      "auroc": 0.8380857559575193,
+      "ci95": [
+       0.8314549884101685,
+       0.8447654858205236
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8363885975377703,
+      "ci95": [
+       0.8306833064470659,
+       0.841855275686031
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8408838994418089,
+      "ci95": [
+       0.8310148230451746,
+       0.8505610899679097
+      ]
+     },
+     "macro": {
+      "auroc": 0.8384527509790328,
+      "ci95": [
+       0.8340687518485554,
+       0.8431101410222401
+      ]
+     }
+    },
+    "xgboost independent": {
+     "diabetes": {
+      "auroc": 0.8468046250017376,
+      "ci95": [
+       0.8404891903501773,
+       0.8529780870830831
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8392966043345432,
+      "ci95": [
+       0.8337475950323413,
+       0.8445480877176337
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8378254612222042,
+      "ci95": [
+       0.828670957595218,
+       0.8475014274815542
+      ]
+     },
+     "macro": {
+      "auroc": 0.8413088968528285,
+      "ci95": [
+       0.8370996790561898,
+       0.8458100120208105
+      ]
+     }
+    },
+    "logistic age+sex+BMI": {
+     "diabetes": {
+      "auroc": 0.7702674575631636,
+      "ci95": [
+       0.7632296980874269,
+       0.7774408056648033
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8126168577264729,
+      "ci95": [
+       0.8065877503687714,
+       0.8185212078373455
+      ]
+     },
+     "cvd": {
+      "auroc": 0.816434488679529,
+      "ci95": [
+       0.8071769659519943,
+       0.8264458592862771
+      ]
+     },
+     "macro": {
+      "auroc": 0.7997729346563885,
+      "ci95": [
+       0.7949743616685863,
+       0.8047409662096354
+      ]
+     }
+    }
+   },
+   "paired": {
+    "cascade minus logistic": {
+     "meaning": "claim 1: cascade vs logistic regression",
+     "difference": 0.013677118206953498,
+     "ci95": [
+      0.011246131398355407,
+      0.016020380353237655
+     ],
+     "interval_excludes_zero": true
+    },
+    "cascade minus random forest": {
+     "meaning": "claim 1: cascade vs random forest",
+     "difference": 0.0029956357052038918,
+     "ci95": [
+      0.001582752640010171,
+      0.004481588919053714
+     ],
+     "interval_excludes_zero": true
+    },
+    "cascade minus xgboost independent": {
+     "meaning": "cascade vs independent XGBoost (expected ~0)",
+     "difference": 0.0001394898314082127,
+     "ci95": [
+      -0.0005441300581157909,
+      0.0008630328311800936
+     ],
+     "interval_excludes_zero": false
+    },
+    "cascade minus logistic age+sex+BMI": {
+     "meaning": "descriptive: cascade vs a regression on age, sex and BMI only",
+     "difference": 0.04167545202784817,
+     "ci95": [
+      0.03813672788576142,
+      0.045404832650009636
+     ],
+     "interval_excludes_zero": true
+    }
+   },
+   "calibration_cascade": {
+    "diabetes": {
+     "mean_predicted": 0.15070989727973938,
+     "observed": 0.1607361963190184,
+     "ece": 0.012991275206475705,
+     "brier": 0.10297518968582153
+    },
+    "hypertension": {
+     "mean_predicted": 0.367953360080719,
+     "observed": 0.34864803453760507,
+     "ece": 0.023292355430861597,
+     "brier": 0.15503118932247162
+    },
+    "cvd": {
+     "mean_predicted": 0.10134364664554596,
+     "observed": 0.053987730061349694,
+     "ece": 0.04738199121435782,
+     "brier": 0.05211701616644859
+    }
+   },
+   "complete_exam_subset": {
+    "n": 21173,
+    "share_of_adults": 0.9621904112701659,
+    "models": {
+     "cascade": {
+      "diabetes": {
+       "auroc": 0.8497235300671919,
+       "ci95": [
+        0.844125279357555,
+        0.8558651170394641
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.838593008485497,
+       "ci95": [
+        0.8335759008354007,
+        0.8440968088701313
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8405534219220497,
+       "ci95": [
+        0.8309168967875786,
+        0.8504738088729642
+       ]
+      },
+      "macro": {
+       "auroc": 0.8429566534915796,
+       "ci95": [
+        0.8386187053427157,
+        0.8474421148780552
+       ]
+      }
+     },
+     "logistic": {
+      "diabetes": {
+       "auroc": 0.8183042183166781,
+       "ci95": [
+        0.8123121339720045,
+        0.825011443842367
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8267027264260995,
+       "ci95": [
+        0.8214901190007295,
+        0.8322510288073797
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8440337618152473,
+       "ci95": [
+        0.8345195346951162,
+        0.8539822883574272
+       ]
+      },
+      "macro": {
+       "auroc": 0.8296802355193417,
+       "ci95": [
+        0.8253117893132188,
+        0.8343851985984616
+       ]
+      }
+     },
+     "random forest": {
+      "diabetes": {
+       "auroc": 0.8417680723040637,
+       "ci95": [
+        0.8354148726024729,
+        0.8480668339974443
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8357291198469727,
+       "ci95": [
+        0.8303923687349439,
+        0.8411911927126232
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8439638647592336,
+       "ci95": [
+        0.8343785292687291,
+        0.8543215822080334
+       ]
+      },
+      "macro": {
+       "auroc": 0.8404870189700899,
+       "ci95": [
+        0.8360869467876071,
+        0.8452762475362853
+       ]
+      }
+     },
+     "xgboost independent": {
+      "diabetes": {
+       "auroc": 0.8497235300671919,
+       "ci95": [
+        0.844125279357555,
+        0.8558651170394641
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.838593008485497,
+       "ci95": [
+        0.8335759008354007,
+        0.8440968088701313
+       ]
+      },
+      "cvd": {
+       "auroc": 0.839875203463277,
+       "ci95": [
+        0.8303482292697387,
+        0.8498533788257007
+       ]
+      },
+      "macro": {
+       "auroc": 0.8427305806719887,
+       "ci95": [
+        0.8383664317772193,
+        0.8471452414316097
+       ]
+      }
+     },
+     "logistic age+sex+BMI": {
+      "diabetes": {
+       "auroc": 0.7723218806108421,
+       "ci95": [
+        0.7654159297678004,
+        0.7795898707674297
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8108472130692108,
+       "ci95": [
+        0.8055445311935076,
+        0.8167723052712897
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8199834778912356,
+       "ci95": [
+        0.8106065949561325,
+        0.8302223802830853
+       ]
+      },
+      "macro": {
+       "auroc": 0.8010508571904295,
+       "ci95": [
+        0.79646088263853,
+        0.8061881762646572
+       ]
+      }
+     }
+    },
+    "paired": {
+     "cascade minus logistic": {
+      "meaning": "claim 1: cascade vs logistic regression",
+      "difference": 0.013276417972237886,
+      "ci95": [
+       0.010877480488344698,
+       0.015483021811470071
+      ],
+      "interval_excludes_zero": true
+     },
+     "cascade minus random forest": {
+      "meaning": "claim 1: cascade vs random forest",
+      "difference": 0.0024696345214896276,
+      "ci95": [
+       0.0009082810886587578,
+       0.0038097543733923377
+      ],
+      "interval_excludes_zero": true
+     },
+     "cascade minus xgboost independent": {
+      "meaning": "cascade vs independent XGBoost (expected ~0)",
+      "difference": 0.00022607281959086123,
+      "ci95": [
+       -0.0005036797800411885,
+       0.0009338034990678643
+      ],
+      "interval_excludes_zero": false
+     },
+     "cascade minus logistic age+sex+BMI": {
+      "meaning": "descriptive: cascade vs a regression on age, sex and BMI only",
+      "difference": 0.0419057963011501,
+      "ci95": [
+       0.03830406125620512,
+       0.04545220352745606
+      ],
+      "interval_excludes_zero": true
+     }
+    }
+   },
+   "conformal": {
+    "plain": {
+     "calibration": {
+      "weighted_for_covariate_shift": false,
+      "effective_calibration_size": null
+     },
+     "alpha": 0.1,
+     "target_per_label": 0.9,
+     "target_joint_bonferroni": 0.7,
+     "coverage_per_label": {
+      "diabetes": 0.9120654396728016,
+      "hypertension": 0.9328334469438764,
+      "cvd": 0.9151102022267666
+     },
+     "coverage_joint": 0.7984094523971824,
+     "uncertain_rate": {
+      "diabetes": 0.31988184503521927,
+      "hypertension": 0.4423085662349466,
+      "cvd": 0.3248807089297887
+     },
+     "empty_rate": {
+      "diabetes": 0.0,
+      "hypertension": 0.0,
+      "cvd": 0.0
+     },
+     "mean_set_size": {
+      "diabetes": 1.3198818450352192,
+      "hypertension": 1.4423085662349466,
+      "cvd": 1.3248807089297887
+     }
+    },
+    "reweighted_to_this_data": {
+     "calibration": {
+      "weighted_for_covariate_shift": true,
+      "effective_calibration_size": 6203.630859375
+     },
+     "alpha": 0.1,
+     "target_per_label": 0.9,
+     "target_joint_bonferroni": 0.7,
+     "coverage_per_label": {
+      "diabetes": 0.9058850261304249,
+      "hypertension": 0.9240172688025449,
+      "cvd": 0.8895251079300159
+     },
+     "coverage_joint": 0.7760963417405136,
+     "uncertain_rate": {
+      "diabetes": 0.38359463758236767,
+      "hypertension": 0.4344467166553056,
+      "cvd": 0.38323108384458077
+     },
+     "empty_rate": {
+      "diabetes": 0.0,
+      "hypertension": 0.0,
+      "cvd": 0.0
+     },
+     "mean_set_size": {
+      "diabetes": 1.3835946375823676,
+      "hypertension": 1.4344467166553057,
+      "cvd": 1.3832310838445807
+     }
+    }
+   },
+   "survey_weighted": {
+    "cascade": {
+     "weighted_macro_auroc": 0.8547594472003492,
+     "ci95": [
+      0.8493323118987707,
+      0.8605689449573137
+     ]
+    },
+    "logistic": {
+     "weighted_macro_auroc": 0.8417655544538839,
+     "ci95": [
+      0.8364547172801893,
+      0.8477724253833891
+     ]
+    },
+    "cascade minus logistic": {
+     "difference": 0.012993892746465341,
+     "ci95": [
+      0.010414183535280298,
+      0.015662934716383123
+     ]
+    }
+   }
+  },
+  "K2019": {
+   "cycle": "K2019",
+   "n": 5878,
+   "prevalence": {
+    "diabetes": {
+     "unweighted": 0.145287512759442,
+     "weighted": 0.12291643536349825
+    },
+    "hypertension": {
+     "unweighted": 0.33872065328342976,
+     "weighted": 0.28880066439651486
+    },
+    "cvd": {
+     "unweighted": 0.05358965634569581,
+     "weighted": 0.043098394825710255
+    }
+   },
+   "models": {
+    "cascade": {
+     "diabetes": {
+      "auroc": 0.8508263380271185,
+      "ci95": [
+       0.8379461321755018,
+       0.8636275311569435
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8414975054325374,
+      "ci95": [
+       0.8315874260107138,
+       0.8512531538135948
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8482367912711252,
+      "ci95": [
+       0.8295649468283878,
+       0.8661810105587776
+      ]
+     },
+     "macro": {
+      "auroc": 0.8468535449102603,
+      "ci95": [
+       0.8390304136907839,
+       0.856017071419296
+      ]
+     }
+    },
+    "logistic": {
+     "diabetes": {
+      "auroc": 0.8214476834379988,
+      "ci95": [
+       0.8091285063375997,
+       0.8339598658939483
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8298289046270347,
+      "ci95": [
+       0.8198962657437756,
+       0.8406891135427592
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8502577974086152,
+      "ci95": [
+       0.8304671305725909,
+       0.8679041308539162
+      ]
+     },
+     "macro": {
+      "auroc": 0.833844795157883,
+      "ci95": [
+       0.8255426597337081,
+       0.8423821597558221
+      ]
+     }
+    },
+    "random forest": {
+     "diabetes": {
+      "auroc": 0.8392023905860768,
+      "ci95": [
+       0.8266169120521574,
+       0.8531119886139582
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8399815506284585,
+      "ci95": [
+       0.8299028268246496,
+       0.8504015516684553
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8458645415143707,
+      "ci95": [
+       0.8270684085094501,
+       0.8657058166687872
+      ]
+     },
+     "macro": {
+      "auroc": 0.8416828275763021,
+      "ci95": [
+       0.8327879703198076,
+       0.8511921671045964
+      ]
+     }
+    },
+    "xgboost independent": {
+     "diabetes": {
+      "auroc": 0.8508263380271185,
+      "ci95": [
+       0.8379461321755018,
+       0.8636275311569435
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8414975054325374,
+      "ci95": [
+       0.8315874260107138,
+       0.8512531538135948
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8505297187483059,
+      "ci95": [
+       0.830977532717308,
+       0.8676604641372131
+      ]
+     },
+     "macro": {
+      "auroc": 0.8476178540693207,
+      "ci95": [
+       0.8400467327750931,
+       0.8564460151331955
+      ]
+     }
+    },
+    "logistic age+sex+BMI": {
+     "diabetes": {
+      "auroc": 0.7854145534688765,
+      "ci95": [
+       0.7717089542813795,
+       0.7984877485752754
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8171780085248553,
+      "ci95": [
+       0.8068574614863154,
+       0.828854023241761
+      ]
+     },
+     "cvd": {
+      "auroc": 0.827402708941447,
+      "ci95": [
+       0.8073954997680609,
+       0.8449785627764332
+      ]
+     },
+     "macro": {
+      "auroc": 0.8099984236450596,
+      "ci95": [
+       0.8010594577292065,
+       0.8188534748145537
+      ]
+     }
+    }
+   },
+   "paired": {
+    "cascade minus logistic": {
+     "meaning": "claim 1: cascade vs logistic regression",
+     "difference": 0.013008749752377313,
+     "ci95": [
+      0.00909372980550278,
+      0.017658711053739683
+     ],
+     "interval_excludes_zero": true
+    },
+    "cascade minus random forest": {
+     "meaning": "claim 1: cascade vs random forest",
+     "difference": 0.005170717333958241,
+     "ci95": [
+      0.0018611985649755302,
+      0.008017580269217174
+     ],
+     "interval_excludes_zero": true
+    },
+    "cascade minus xgboost independent": {
+     "meaning": "cascade vs independent XGBoost (expected ~0)",
+     "difference": -0.000764309159060339,
+     "ci95": [
+      -0.002076723471735939,
+      0.0006860999620139519
+     ],
+     "interval_excludes_zero": false
+    },
+    "cascade minus logistic age+sex+BMI": {
+     "meaning": "descriptive: cascade vs a regression on age, sex and BMI only",
+     "difference": 0.03685512126520074,
+     "ci95": [
+      0.03066897984548888,
+      0.042752293012666545
+     ],
+     "interval_excludes_zero": true
+    }
+   },
+   "calibration_cascade": {
+    "diabetes": {
+     "mean_predicted": 0.1386347860097885,
+     "observed": 0.145287512759442,
+     "ece": 0.012231524739643878,
+     "brier": 0.09488756954669952
+    },
+    "hypertension": {
+     "mean_predicted": 0.3559483587741852,
+     "observed": 0.33872065328342976,
+     "ece": 0.027754914047219966,
+     "brier": 0.1520685851573944
+    },
+    "cvd": {
+     "mean_predicted": 0.09047875553369522,
+     "observed": 0.05358965634569581,
+     "ece": 0.036889090307003665,
+     "brier": 0.04873306676745415
+    }
+   },
+   "complete_exam_subset": {
+    "n": 5733,
+    "share_of_adults": 0.9753317454916638,
+    "models": {
+     "cascade": {
+      "diabetes": {
+       "auroc": 0.8533879060945203,
+       "ci95": [
+        0.8429922016939145,
+        0.8652904834954089
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8407727948247224,
+       "ci95": [
+        0.8305831685326215,
+        0.849574720985561
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8471766244621632,
+       "ci95": [
+        0.8260892824239165,
+        0.8642031301845542
+       ]
+      },
+      "macro": {
+       "auroc": 0.847112441793802,
+       "ci95": [
+        0.8380022147287188,
+        0.8548164696826663
+       ]
+      }
+     },
+     "logistic": {
+      "diabetes": {
+       "auroc": 0.8233111663872976,
+       "ci95": [
+        0.8116758648312226,
+        0.8361448236327846
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8289442914590436,
+       "ci95": [
+        0.8178641774033697,
+        0.8380853437287681
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8528574269939299,
+       "ci95": [
+        0.8319511807375592,
+        0.8714082645795682
+       ]
+      },
+      "macro": {
+       "auroc": 0.8350376282800903,
+       "ci95": [
+        0.8263120822404405,
+        0.8432012970862044
+       ]
+      }
+     },
+     "random forest": {
+      "diabetes": {
+       "auroc": 0.842875794869315,
+       "ci95": [
+        0.8324441078431076,
+        0.854749191835296
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8394944788661596,
+       "ci95": [
+        0.8290778941936537,
+        0.8488815808720196
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8477006140591601,
+       "ci95": [
+        0.8255211900390294,
+        0.8663077659849138
+       ]
+      },
+      "macro": {
+       "auroc": 0.8433569625982115,
+       "ci95": [
+        0.834309498605892,
+        0.8511676556919041
+       ]
+      }
+     },
+     "xgboost independent": {
+      "diabetes": {
+       "auroc": 0.8533879060945203,
+       "ci95": [
+        0.8429922016939145,
+        0.8652904834954089
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8407727948247224,
+       "ci95": [
+        0.8305831685326215,
+        0.849574720985561
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8490006747349526,
+       "ci95": [
+        0.8283807001339559,
+        0.8666854959965181
+       ]
+      },
+      "macro": {
+       "auroc": 0.8477204585513984,
+       "ci95": [
+        0.8384924108954707,
+        0.8556931922720673
+       ]
+      }
+     },
+     "logistic age+sex+BMI": {
+      "diabetes": {
+       "auroc": 0.7866476264821071,
+       "ci95": [
+        0.7730515807295147,
+        0.8003788365732052
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8162387856237432,
+       "ci95": [
+        0.8058019757340078,
+        0.8264347591572961
+       ]
+      },
+      "cvd": {
+       "auroc": 0.827164627775414,
+       "ci95": [
+        0.8074017384603467,
+        0.8466117348140163
+       ]
+      },
+      "macro": {
+       "auroc": 0.8100170132937548,
+       "ci95": [
+        0.8005637781786701,
+        0.8187213610572585
+       ]
+      }
+     }
+    },
+    "paired": {
+     "cascade minus logistic": {
+      "meaning": "claim 1: cascade vs logistic regression",
+      "difference": 0.012074813513711646,
+      "ci95": [
+       0.007770834152949479,
+       0.016788815889156507
+      ],
+      "interval_excludes_zero": true
+     },
+     "cascade minus random forest": {
+      "meaning": "claim 1: cascade vs random forest",
+      "difference": 0.0037554791955904943,
+      "ci95": [
+       0.0012354319576902474,
+       0.006113794496485488
+      ],
+      "interval_excludes_zero": true
+     },
+     "cascade minus xgboost independent": {
+      "meaning": "cascade vs independent XGBoost (expected ~0)",
+      "difference": -0.0006080167575964746,
+      "ci95": [
+       -0.0020610699456020953,
+       0.001093566588934939
+      ],
+      "interval_excludes_zero": false
+     },
+     "cascade minus logistic age+sex+BMI": {
+      "meaning": "descriptive: cascade vs a regression on age, sex and BMI only",
+      "difference": 0.03709542850004721,
+      "ci95": [
+       0.030100290749669988,
+       0.04402751380526611
+      ],
+      "interval_excludes_zero": true
+     }
+    }
+   },
+   "conformal": {
+    "plain": {
+     "calibration": {
+      "weighted_for_covariate_shift": false,
+      "effective_calibration_size": null
+     },
+     "alpha": 0.1,
+     "target_per_label": 0.9,
+     "target_joint_bonferroni": 0.7,
+     "coverage_per_label": {
+      "diabetes": 0.9185096971759101,
+      "hypertension": 0.9293977543382103,
+      "cvd": 0.9321197686287853
+     },
+     "coverage_joint": 0.8109901326981966,
+     "uncertain_rate": {
+      "diabetes": 0.3036747192922763,
+      "hypertension": 0.4242939775433821,
+      "cvd": 0.31303164341612794
+     },
+     "empty_rate": {
+      "diabetes": 0.0,
+      "hypertension": 0.0,
+      "cvd": 0.0
+     },
+     "mean_set_size": {
+      "diabetes": 1.3036747192922762,
+      "hypertension": 1.424293977543382,
+      "cvd": 1.313031643416128
+     }
+    },
+    "reweighted_to_this_data": {
+     "calibration": {
+      "weighted_for_covariate_shift": true,
+      "effective_calibration_size": 5537.595703125
+     },
+     "alpha": 0.1,
+     "target_per_label": 0.9,
+     "target_joint_bonferroni": 0.7,
+     "coverage_per_label": {
+      "diabetes": 0.8991153453555631,
+      "hypertension": 0.9253147329023478,
+      "cvd": 0.8880571623001021
+     },
+     "coverage_joint": 0.7725416808438245,
+     "uncertain_rate": {
+      "diabetes": 0.3564137461721674,
+      "hypertension": 0.42667574004763525,
+      "cvd": 0.3550527390268799
+     },
+     "empty_rate": {
+      "diabetes": 0.0,
+      "hypertension": 0.0,
+      "cvd": 0.0
+     },
+     "mean_set_size": {
+      "diabetes": 1.3564137461721675,
+      "hypertension": 1.4266757400476353,
+      "cvd": 1.3550527390268798
+     }
+    }
+   },
+   "survey_weighted": {
+    "cascade": {
+     "weighted_macro_auroc": 0.8590054776503768,
+     "ci95": [
+      0.8483185237608655,
+      0.8712869030954371
+     ]
+    },
+    "logistic": {
+     "weighted_macro_auroc": 0.8455758883502923,
+     "ci95": [
+      0.8338209967222189,
+      0.857843573983757
+     ]
+    },
+    "cascade minus logistic": {
+     "difference": 0.013429589300084532,
+     "ci95": [
+      0.007818758283524515,
+      0.01816092438165758
+     ]
+    }
+   }
+  },
+  "K2020": {
+   "cycle": "K2020",
+   "n": 5369,
+   "prevalence": {
+    "diabetes": {
+     "unweighted": 0.1612963307878562,
+     "weighted": 0.1351502290912305
+    },
+    "hypertension": {
+     "unweighted": 0.34065934065934067,
+     "weighted": 0.2943692393664865
+    },
+    "cvd": {
+     "unweighted": 0.05382752840379959,
+     "weighted": 0.039145841215664556
+    }
+   },
+   "models": {
+    "cascade": {
+     "diabetes": {
+      "auroc": 0.8475531323998012,
+      "ci95": [
+       0.8358462788601402,
+       0.8602090472261051
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8311976227323132,
+      "ci95": [
+       0.8209701328749507,
+       0.8431989096936298
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8438448491948888,
+      "ci95": [
+       0.8231334994164773,
+       0.8625773109227722
+      ]
+     },
+     "macro": {
+      "auroc": 0.8408652014423345,
+      "ci95": [
+       0.8329448882036291,
+       0.850173530272412
+      ]
+     }
+    },
+    "logistic": {
+     "diabetes": {
+      "auroc": 0.8147568031371437,
+      "ci95": [
+       0.8032321582114894,
+       0.8294251593573255
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8208142203606058,
+      "ci95": [
+       0.8110702902896075,
+       0.8335179361800813
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8467427730703212,
+      "ci95": [
+       0.8274471632508211,
+       0.8664910870010749
+      ]
+     },
+     "macro": {
+      "auroc": 0.8274379321893569,
+      "ci95": [
+       0.8184381770611309,
+       0.8367973015301707
+      ]
+     }
+    },
+    "random forest": {
+     "diabetes": {
+      "auroc": 0.840032228963088,
+      "ci95": [
+       0.8283672229712697,
+       0.8536133002107872
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8256764833983561,
+      "ci95": [
+       0.8152187646202887,
+       0.8376664806398757
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8485730049314771,
+      "ci95": [
+       0.826405035646882,
+       0.86930979944591
+      ]
+     },
+     "macro": {
+      "auroc": 0.838093905764307,
+      "ci95": [
+       0.8292033291417729,
+       0.8475381858625401
+      ]
+     }
+    },
+    "xgboost independent": {
+     "diabetes": {
+      "auroc": 0.8475531323998012,
+      "ci95": [
+       0.8358462788601402,
+       0.8602090472261051
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8311976227323132,
+      "ci95": [
+       0.8209701328749507,
+       0.8431989096936298
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8422305397378961,
+      "ci95": [
+       0.8215903121653804,
+       0.8606702875178083
+      ]
+     },
+     "macro": {
+      "auroc": 0.8403270982900035,
+      "ci95": [
+       0.8328251259198961,
+       0.8498052245937225
+      ]
+     }
+    },
+    "logistic age+sex+BMI": {
+     "diabetes": {
+      "auroc": 0.7654194098981484,
+      "ci95": [
+       0.7518610774948862,
+       0.7787027400206213
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8045354505101425,
+      "ci95": [
+       0.7948474209026251,
+       0.8167500717626153
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8223091436667301,
+      "ci95": [
+       0.8027959960796932,
+       0.8383961793325808
+      ]
+     },
+     "macro": {
+      "auroc": 0.7974213346916738,
+      "ci95": [
+       0.7889540126316145,
+       0.8066089308389457
+      ]
+     }
+    }
+   },
+   "paired": {
+    "cascade minus logistic": {
+     "meaning": "claim 1: cascade vs logistic regression",
+     "difference": 0.013427269252977547,
+     "ci95": [
+      0.008950641819666066,
+      0.017285083418225582
+     ],
+     "interval_excludes_zero": true
+    },
+    "cascade minus random forest": {
+     "meaning": "claim 1: cascade vs random forest",
+     "difference": 0.0027712956780274745,
+     "ci95": [
+      -0.0003513391551566268,
+      0.0056118516995208945
+     ],
+     "interval_excludes_zero": false
+    },
+    "cascade minus xgboost independent": {
+     "meaning": "cascade vs independent XGBoost (expected ~0)",
+     "difference": 0.0005381031523309376,
+     "ci95": [
+      -0.0007263367463045927,
+      0.0017385701985003464
+     ],
+     "interval_excludes_zero": false
+    },
+    "cascade minus logistic age+sex+BMI": {
+     "meaning": "descriptive: cascade vs a regression on age, sex and BMI only",
+     "difference": 0.0434438667506607,
+     "ci95": [
+      0.03658157326737243,
+      0.05016165276013074
+     ],
+     "interval_excludes_zero": true
+    }
+   },
+   "calibration_cascade": {
+    "diabetes": {
+     "mean_predicted": 0.14314386248588562,
+     "observed": 0.1612963307878562,
+     "ece": 0.01993684748194253,
+     "brier": 0.10317562520503998
+    },
+    "hypertension": {
+     "mean_predicted": 0.3533332645893097,
+     "observed": 0.34065934065934067,
+     "ece": 0.018919300478771193,
+     "brier": 0.15750956535339355
+    },
+    "cvd": {
+     "mean_predicted": 0.09408624470233917,
+     "observed": 0.05382752840379959,
+     "ece": 0.04025871758632851,
+     "brier": 0.04963815584778786
+    }
+   },
+   "complete_exam_subset": {
+    "n": 5167,
+    "share_of_adults": 0.962376606444403,
+    "models": {
+     "cascade": {
+      "diabetes": {
+       "auroc": 0.8513705304896741,
+       "ci95": [
+        0.8389787085117985,
+        0.863844412580391
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8299894553059974,
+       "ci95": [
+        0.8193482262956948,
+        0.8400509895826357
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8446898422378601,
+       "ci95": [
+        0.822657660474521,
+        0.8647077848985737
+       ]
+      },
+      "macro": {
+       "auroc": 0.8420166093445106,
+       "ci95": [
+        0.8325846935998028,
+        0.8501888260582113
+       ]
+      }
+     },
+     "logistic": {
+      "diabetes": {
+       "auroc": 0.8196185182450229,
+       "ci95": [
+        0.8048419495988436,
+        0.8329668094833326
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8190197695398916,
+       "ci95": [
+        0.80858767785456,
+        0.8291860899157756
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8467698355315847,
+       "ci95": [
+        0.8255637322812508,
+        0.8644283052030526
+       ]
+      },
+      "macro": {
+       "auroc": 0.828469374438833,
+       "ci95": [
+        0.8184541016121113,
+        0.8369767094290138
+       ]
+      }
+     },
+     "random forest": {
+      "diabetes": {
+       "auroc": 0.844866818158424,
+       "ci95": [
+        0.8318541501239278,
+        0.8583796822077171
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8241308260021485,
+       "ci95": [
+        0.8125872581289413,
+        0.8348185576404542
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8476350648398053,
+       "ci95": [
+        0.8263028132999602,
+        0.8694455862478995
+       ]
+      },
+      "macro": {
+       "auroc": 0.8388775696667926,
+       "ci95": [
+        0.8297806246856728,
+        0.8472140519660669
+       ]
+      }
+     },
+     "xgboost independent": {
+      "diabetes": {
+       "auroc": 0.8513705304896741,
+       "ci95": [
+        0.8389787085117985,
+        0.863844412580391
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8299894553059974,
+       "ci95": [
+        0.8193482262956948,
+        0.8400509895826357
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8429294448910305,
+       "ci95": [
+        0.820815239913366,
+        0.8620826815321121
+       ]
+      },
+      "macro": {
+       "auroc": 0.8414298102289006,
+       "ci95": [
+        0.832472401801582,
+        0.8494240377305536
+       ]
+      }
+     },
+     "logistic age+sex+BMI": {
+      "diabetes": {
+       "auroc": 0.7694322583460322,
+       "ci95": [
+        0.7552524045288931,
+        0.7837085748121815
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8020038273582304,
+       "ci95": [
+        0.7907567588278358,
+        0.8125769924860504
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8231092569057424,
+       "ci95": [
+        0.8039183260910366,
+        0.840785041259397
+       ]
+      },
+      "macro": {
+       "auroc": 0.7981817808700017,
+       "ci95": [
+        0.7888286217296395,
+        0.8072342390978388
+       ]
+      }
+     }
+    },
+    "paired": {
+     "cascade minus logistic": {
+      "meaning": "claim 1: cascade vs logistic regression",
+      "difference": 0.013547234905677663,
+      "ci95": [
+       0.00932593560311155,
+       0.01789015067566098
+      ],
+      "interval_excludes_zero": true
+     },
+     "cascade minus random forest": {
+      "meaning": "claim 1: cascade vs random forest",
+      "difference": 0.003139039677718003,
+      "ci95": [
+       0.0001966456816363954,
+       0.0065241663450060616
+      ],
+      "interval_excludes_zero": true
+     },
+     "cascade minus xgboost independent": {
+      "meaning": "cascade vs independent XGBoost (expected ~0)",
+      "difference": 0.0005867991156099928,
+      "ci95": [
+       -0.0007663229065435289,
+       0.0017458044888026731
+      ],
+      "interval_excludes_zero": false
+     },
+     "cascade minus logistic age+sex+BMI": {
+      "meaning": "descriptive: cascade vs a regression on age, sex and BMI only",
+      "difference": 0.043834828474508925,
+      "ci95": [
+       0.03608183792860794,
+       0.050414834018649934
+      ],
+      "interval_excludes_zero": true
+     }
+    }
+   },
+   "conformal": {
+    "plain": {
+     "calibration": {
+      "weighted_for_covariate_shift": false,
+      "effective_calibration_size": null
+     },
+     "alpha": 0.1,
+     "target_per_label": 0.9,
+     "target_joint_bonferroni": 0.7,
+     "coverage_per_label": {
+      "diabetes": 0.9191655801825294,
+      "hypertension": 0.9331346619482213,
+      "cvd": 0.9228906686533805
+     },
+     "coverage_joint": 0.8113242689513877,
+     "uncertain_rate": {
+      "diabetes": 0.31644626559880795,
+      "hypertension": 0.4471968709256845,
+      "cvd": 0.30433972806854165
+     },
+     "empty_rate": {
+      "diabetes": 0.0,
+      "hypertension": 0.0,
+      "cvd": 0.0
+     },
+     "mean_set_size": {
+      "diabetes": 1.316446265598808,
+      "hypertension": 1.4471968709256844,
+      "cvd": 1.3043397280685416
+     }
+    },
+    "reweighted_to_this_data": {
+     "calibration": {
+      "weighted_for_covariate_shift": true,
+      "effective_calibration_size": 5725.82373046875
+     },
+     "alpha": 0.1,
+     "target_per_label": 0.9,
+     "target_joint_bonferroni": 0.7,
+     "coverage_per_label": {
+      "diabetes": 0.9107841311231142,
+      "hypertension": 0.9256844850065189,
+      "cvd": 0.8824734587446452
+     },
+     "coverage_joint": 0.7753771652076736,
+     "uncertain_rate": {
+      "diabetes": 0.3816353138387037,
+      "hypertension": 0.44142298379586514,
+      "cvd": 0.35891227416651145
+     },
+     "empty_rate": {
+      "diabetes": 0.0,
+      "hypertension": 0.0,
+      "cvd": 0.0
+     },
+     "mean_set_size": {
+      "diabetes": 1.3816353138387036,
+      "hypertension": 1.4414229837958652,
+      "cvd": 1.3589122741665114
+     }
+    }
+   },
+   "survey_weighted": {
+    "cascade": {
+     "weighted_macro_auroc": 0.8488304580717054,
+     "ci95": [
+      0.8359628739352895,
+      0.8614866775339813
+     ]
+    },
+    "logistic": {
+     "weighted_macro_auroc": 0.8373693967499252,
+     "ci95": [
+      0.8242944217018267,
+      0.8486213723842722
+     ]
+    },
+    "cascade minus logistic": {
+     "difference": 0.011461061321780264,
+     "ci95": [
+      0.006344336652345431,
+      0.016879963657493318
+     ]
+    }
+   }
+  },
+  "K2021": {
+   "cycle": "K2021",
+   "n": 5296,
+   "prevalence": {
+    "diabetes": {
+     "unweighted": 0.16842900302114805,
+     "weighted": 0.13654030790878863
+    },
+    "hypertension": {
+     "unweighted": 0.35196374622356497,
+     "weighted": 0.28865591862756124
+    },
+    "cvd": {
+     "unweighted": 0.055513595166163145,
+     "weighted": 0.040778482305876794
+    }
+   },
+   "models": {
+    "cascade": {
+     "diabetes": {
+      "auroc": 0.8466215486940124,
+      "ci95": [
+       0.8340034295674185,
+       0.8578728585763343
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8444528022049481,
+      "ci95": [
+       0.83543391747584,
+       0.8542011335344686
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8319590531134486,
+      "ci95": [
+       0.8126928394260566,
+       0.8527056723356772
+      ]
+     },
+     "macro": {
+      "auroc": 0.841011134670803,
+      "ci95": [
+       0.8328350824833362,
+       0.8497517321674893
+      ]
+     }
+    },
+    "logistic": {
+     "diabetes": {
+      "auroc": 0.8141266296843881,
+      "ci95": [
+       0.8009086517294811,
+       0.82745271357261
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8310504767049831,
+      "ci95": [
+       0.820161158393068,
+       0.8408845278603656
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8278613724578198,
+      "ci95": [
+       0.8078782862545865,
+       0.8468727876126312
+      ]
+     },
+     "macro": {
+      "auroc": 0.8243461596157303,
+      "ci95": [
+       0.8152318625622562,
+       0.8330847194230216
+      ]
+     }
+    },
+    "random forest": {
+     "diabetes": {
+      "auroc": 0.8380177213540075,
+      "ci95": [
+       0.8245644196093314,
+       0.8492459048083004
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8410189819122225,
+      "ci95": [
+       0.8311444075094784,
+       0.8511894267424983
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8326489132238262,
+      "ci95": [
+       0.8137422548157183,
+       0.8514919614095277
+      ]
+     },
+     "macro": {
+      "auroc": 0.8372285388300188,
+      "ci95": [
+       0.8285951298118425,
+       0.8459209569900402
+      ]
+     }
+    },
+    "xgboost independent": {
+     "diabetes": {
+      "auroc": 0.8466215486940124,
+      "ci95": [
+       0.8340034295674185,
+       0.8578728585763343
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8444528022049481,
+      "ci95": [
+       0.83543391747584,
+       0.8542011335344686
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8301437928230069,
+      "ci95": [
+       0.810554985858777,
+       0.8504574019578285
+      ]
+     },
+     "macro": {
+      "auroc": 0.8404060479073224,
+      "ci95": [
+       0.8317589123557775,
+       0.8494444680683402
+      ]
+     }
+    },
+    "logistic age+sex+BMI": {
+     "diabetes": {
+      "auroc": 0.7643271964337354,
+      "ci95": [
+       0.7510457388097892,
+       0.7792944779593739
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8127941108426624,
+      "ci95": [
+       0.8006036193591846,
+       0.8237300583197061
+      ]
+     },
+     "cvd": {
+      "auroc": 0.808009449281512,
+      "ci95": [
+       0.7864016781135124,
+       0.8272234140076171
+      ]
+     },
+     "macro": {
+      "auroc": 0.7950435855193033,
+      "ci95": [
+       0.7846720284734354,
+       0.8048686952980555
+      ]
+     }
+    }
+   },
+   "paired": {
+    "cascade minus logistic": {
+     "meaning": "claim 1: cascade vs logistic regression",
+     "difference": 0.016664975055072695,
+     "ci95": [
+      0.01212177338134387,
+      0.021913446031808954
+     ],
+     "interval_excludes_zero": true
+    },
+    "cascade minus random forest": {
+     "meaning": "claim 1: cascade vs random forest",
+     "difference": 0.0037825958407842197,
+     "ci95": [
+      0.0012640865302908394,
+      0.0068356498561429275
+     ],
+     "interval_excludes_zero": true
+    },
+    "cascade minus xgboost independent": {
+     "meaning": "cascade vs independent XGBoost (expected ~0)",
+     "difference": 0.000605086763480589,
+     "ci95": [
+      -0.0007920847115140683,
+      0.002022882825116822
+     ],
+     "interval_excludes_zero": false
+    },
+    "cascade minus logistic age+sex+BMI": {
+     "meaning": "descriptive: cascade vs a regression on age, sex and BMI only",
+     "difference": 0.0459675491514997,
+     "ci95": [
+      0.038515149939216266,
+      0.05298195939213646
+     ],
+     "interval_excludes_zero": true
+    }
+   },
+   "calibration_cascade": {
+    "diabetes": {
+     "mean_predicted": 0.1521323323249817,
+     "observed": 0.16842900302114805,
+     "ece": 0.017993052943055362,
+     "brier": 0.10649072378873825
+    },
+    "hypertension": {
+     "mean_predicted": 0.3779979944229126,
+     "observed": 0.35196374622356497,
+     "ece": 0.028887672864007573,
+     "brier": 0.15352268517017365
+    },
+    "cvd": {
+     "mean_predicted": 0.10382099449634552,
+     "observed": 0.055513595166163145,
+     "ece": 0.04841576002149918,
+     "brier": 0.05369550734758377
+    }
+   },
+   "complete_exam_subset": {
+    "n": 5040,
+    "share_of_adults": 0.9516616314199395,
+    "models": {
+     "cascade": {
+      "diabetes": {
+       "auroc": 0.8488765434054673,
+       "ci95": [
+        0.8377333137628625,
+        0.8617132910615025
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.844049189522073,
+       "ci95": [
+        0.8339803729601012,
+        0.8532137756795894
+       ]
+      },
+      "cvd": {
+       "auroc": 0.838271446622712,
+       "ci95": [
+        0.8165296890078207,
+        0.8579142088175229
+       ]
+      },
+      "macro": {
+       "auroc": 0.8437323931834174,
+       "ci95": [
+        0.8356053936267707,
+        0.8522058126211182
+       ]
+      }
+     },
+     "logistic": {
+      "diabetes": {
+       "auroc": 0.8156547796202015,
+       "ci95": [
+        0.80332378375937,
+        0.8294812684212484
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8300642232694371,
+       "ci95": [
+        0.8192497396630339,
+        0.841059133483577
+       ]
+      },
+      "cvd": {
+       "auroc": 0.837280748395491,
+       "ci95": [
+        0.8190251914293496,
+        0.8562062397522089
+       ]
+      },
+      "macro": {
+       "auroc": 0.8276665837617099,
+       "ci95": [
+        0.819236990855613,
+        0.8376208899230635
+       ]
+      }
+     },
+     "random forest": {
+      "diabetes": {
+       "auroc": 0.8400946497540396,
+       "ci95": [
+        0.8287140708229637,
+        0.8526691545407713
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8402551668609531,
+       "ci95": [
+        0.8303303530607696,
+        0.8500315168798341
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8403490197795599,
+       "ci95": [
+        0.8193521047895765,
+        0.861012807536934
+       ]
+      },
+      "macro": {
+       "auroc": 0.8402329454648508,
+       "ci95": [
+        0.8322464224868152,
+        0.8487362489269382
+       ]
+      }
+     },
+     "xgboost independent": {
+      "diabetes": {
+       "auroc": 0.8488765434054673,
+       "ci95": [
+        0.8377333137628625,
+        0.8617132910615025
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.844049189522073,
+       "ci95": [
+        0.8339803729601012,
+        0.8532137756795894
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8365543406187838,
+       "ci95": [
+        0.8150858725457659,
+        0.8575942867660373
+       ]
+      },
+      "macro": {
+       "auroc": 0.8431600245154414,
+       "ci95": [
+        0.8351083147914328,
+        0.8521264782470424
+       ]
+      }
+     },
+     "logistic age+sex+BMI": {
+      "diabetes": {
+       "auroc": 0.7659144327295319,
+       "ci95": [
+        0.7524549529114867,
+        0.780211625041965
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8108959952640408,
+       "ci95": [
+        0.800001523702597,
+        0.8235251155000004
+       ]
+      },
+      "cvd": {
+       "auroc": 0.817528555879446,
+       "ci95": [
+        0.7988225832902804,
+        0.8376349896345444
+       ]
+      },
+      "macro": {
+       "auroc": 0.7981129946243395,
+       "ci95": [
+        0.789443162795516,
+        0.8080619780197302
+       ]
+      }
+     }
+    },
+    "paired": {
+     "cascade minus logistic": {
+      "meaning": "claim 1: cascade vs logistic regression",
+      "difference": 0.016065809421707544,
+      "ci95": [
+       0.011231209859729469,
+       0.02025115375632922
+      ],
+      "interval_excludes_zero": true
+     },
+     "cascade minus random forest": {
+      "meaning": "claim 1: cascade vs random forest",
+      "difference": 0.003499447718566584,
+      "ci95": [
+       0.0006257881496886665,
+       0.006390161285434593
+      ],
+      "interval_excludes_zero": true
+     },
+     "cascade minus xgboost independent": {
+      "meaning": "cascade vs independent XGBoost (expected ~0)",
+      "difference": 0.0005723686679760531,
+      "ci95": [
+       -0.0008038060524605123,
+       0.002127972280558395
+      ],
+      "interval_excludes_zero": false
+     },
+     "cascade minus logistic age+sex+BMI": {
+      "meaning": "descriptive: cascade vs a regression on age, sex and BMI only",
+      "difference": 0.04561939855907793,
+      "ci95": [
+       0.03812746834451322,
+       0.05275082363567786
+      ],
+      "interval_excludes_zero": true
+     }
+    }
+   },
+   "conformal": {
+    "plain": {
+     "calibration": {
+      "weighted_for_covariate_shift": false,
+      "effective_calibration_size": null
+     },
+     "alpha": 0.1,
+     "target_per_label": 0.9,
+     "target_joint_bonferroni": 0.7,
+     "coverage_per_label": {
+      "diabetes": 0.9140861027190332,
+      "hypertension": 0.933345921450151,
+      "cvd": 0.9150302114803626
+     },
+     "coverage_joint": 0.7973942598187311,
+     "uncertain_rate": {
+      "diabetes": 0.3255287009063444,
+      "hypertension": 0.44165407854984895,
+      "cvd": 0.33081570996978854
+     },
+     "empty_rate": {
+      "diabetes": 0.0,
+      "hypertension": 0.0,
+      "cvd": 0.0
+     },
+     "mean_set_size": {
+      "diabetes": 1.3255287009063443,
+      "hypertension": 1.4416540785498488,
+      "cvd": 1.3308157099697886
+     }
+    },
+    "reweighted_to_this_data": {
+     "calibration": {
+      "weighted_for_covariate_shift": true,
+      "effective_calibration_size": 6165.43212890625
+     },
+     "alpha": 0.1,
+     "target_per_label": 0.9,
+     "target_joint_bonferroni": 0.7,
+     "coverage_per_label": {
+      "diabetes": 0.9101208459214502,
+      "hypertension": 0.9235271903323263,
+      "cvd": 0.8861404833836858
+     },
+     "coverage_joint": 0.7741691842900302,
+     "uncertain_rate": {
+      "diabetes": 0.38349697885196377,
+      "hypertension": 0.4335347432024169,
+      "cvd": 0.38878398791540786
+     },
+     "empty_rate": {
+      "diabetes": 0.0,
+      "hypertension": 0.0,
+      "cvd": 0.0
+     },
+     "mean_set_size": {
+      "diabetes": 1.3834969788519638,
+      "hypertension": 1.433534743202417,
+      "cvd": 1.3887839879154078
+     }
+    }
+   },
+   "survey_weighted": {
+    "cascade": {
+     "weighted_macro_auroc": 0.8585621230173729,
+     "ci95": [
+      0.8474828746007633,
+      0.8711195666286444
+     ]
+    },
+    "logistic": {
+     "weighted_macro_auroc": 0.8412454989825052,
+     "ci95": [
+      0.8317780935737044,
+      0.8537312552788769
+     ]
+    },
+    "cascade minus logistic": {
+     "difference": 0.017316624034867667,
+     "ci95": [
+      0.012267795271595947,
+      0.022479159878046894
+     ]
+    }
+   }
+  },
+  "K2024": {
+   "cycle": "K2024",
+   "n": 5462,
+   "prevalence": {
+    "diabetes": {
+     "unweighted": 0.16935188575613327,
+     "weighted": 0.1468498918512688
+    },
+    "hypertension": {
+     "unweighted": 0.36396924203588427,
+     "weighted": 0.3125014154899653
+    },
+    "cvd": {
+     "unweighted": 0.05309410472354449,
+     "weighted": 0.0400140379955905
+    }
+   },
+   "models": {
+    "cascade": {
+     "diabetes": {
+      "auroc": 0.8421582305249927,
+      "ci95": [
+       0.8299276477267243,
+       0.8536927360175675
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8395296939958693,
+      "ci95": [
+       0.8295827551043371,
+       0.8492350181324353
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8305364429154333,
+      "ci95": [
+       0.8125987119815268,
+       0.8487322419426031
+      ]
+     },
+     "macro": {
+      "auroc": 0.8374081224787652,
+      "ci95": [
+       0.8289608065468855,
+       0.8464748145928831
+      ]
+     }
+    },
+    "logistic": {
+     "diabetes": {
+      "auroc": 0.8105136743532161,
+      "ci95": [
+       0.7964735577181618,
+       0.822443446005744
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8294512324378049,
+      "ci95": [
+       0.8189427371929924,
+       0.8395271256654181
+      ]
+     },
+     "cvd": {
+      "auroc": 0.833480011734272,
+      "ci95": [
+       0.8153694453731297,
+       0.8503275174283215
+      ]
+     },
+     "macro": {
+      "auroc": 0.824481639508431,
+      "ci95": [
+       0.8155089164263241,
+       0.831686368503557
+      ]
+     }
+    },
+    "random forest": {
+     "diabetes": {
+      "auroc": 0.8337075934210605,
+      "ci95": [
+       0.8211591707567815,
+       0.8458230558065307
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8381458150167557,
+      "ci95": [
+       0.8274004787123864,
+       0.8481120888419571
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8354441688668426,
+      "ci95": [
+       0.8177459302954606,
+       0.8535182169174426
+      ]
+     },
+     "macro": {
+      "auroc": 0.8357658591015529,
+      "ci95": [
+       0.8273266219279074,
+       0.8440269862181505
+      ]
+     }
+    },
+    "xgboost independent": {
+     "diabetes": {
+      "auroc": 0.8421582305249927,
+      "ci95": [
+       0.8299276477267243,
+       0.8536927360175675
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8395296939958693,
+      "ci95": [
+       0.8295827551043371,
+       0.8492350181324353
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8300197349121263,
+      "ci95": [
+       0.8127895516616419,
+       0.8477353007939736
+      ]
+     },
+     "macro": {
+      "auroc": 0.8372358864776629,
+      "ci95": [
+       0.8288297304531881,
+       0.8460384551968516
+      ]
+     }
+    },
+    "logistic age+sex+BMI": {
+     "diabetes": {
+      "auroc": 0.7638941079055692,
+      "ci95": [
+       0.7498814925281058,
+       0.7766899421117319
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8146995096659403,
+      "ci95": [
+       0.8032203499555273,
+       0.8250903420623884
+      ]
+     },
+     "cvd": {
+      "auroc": 0.808409672773822,
+      "ci95": [
+       0.7875729816100693,
+       0.8267269218593194
+      ]
+     },
+     "macro": {
+      "auroc": 0.7956677634484439,
+      "ci95": [
+       0.7855287819859668,
+       0.8042140833169692
+      ]
+     }
+    }
+   },
+   "paired": {
+    "cascade minus logistic": {
+     "meaning": "claim 1: cascade vs logistic regression",
+     "difference": 0.012926482970334163,
+     "ci95": [
+      0.008217686022907022,
+      0.017506323340042842
+     ],
+     "interval_excludes_zero": true
+    },
+    "cascade minus random forest": {
+     "meaning": "claim 1: cascade vs random forest",
+     "difference": 0.001642263377212294,
+     "ci95": [
+      -0.0016127419940980712,
+      0.004099953701348458
+     ],
+     "interval_excludes_zero": false
+    },
+    "cascade minus xgboost independent": {
+     "meaning": "cascade vs independent XGBoost (expected ~0)",
+     "difference": 0.00017223600110227721,
+     "ci95": [
+      -0.0013687534962763814,
+      0.0014849448329941463
+     ],
+     "interval_excludes_zero": false
+    },
+    "cascade minus logistic age+sex+BMI": {
+     "meaning": "descriptive: cascade vs a regression on age, sex and BMI only",
+     "difference": 0.04174035903032125,
+     "ci95": [
+      0.034800385602963134,
+      0.04837637666443929
+     ],
+     "interval_excludes_zero": true
+    }
+   },
+   "calibration_cascade": {
+    "diabetes": {
+     "mean_predicted": 0.16976268589496613,
+     "observed": 0.16935188575613327,
+     "ece": 0.008588339379094805,
+     "brier": 0.10807303339242935
+    },
+    "hypertension": {
+     "mean_predicted": 0.38550451397895813,
+     "observed": 0.36396924203588427,
+     "ece": 0.026003799308125505,
+     "brier": 0.15724590420722961
+    },
+    "cvd": {
+     "mean_predicted": 0.1177678108215332,
+     "observed": 0.05309410472354449,
+     "ece": 0.06467370239384158,
+     "brier": 0.0566648505628109
+    }
+   },
+   "complete_exam_subset": {
+    "n": 5233,
+    "share_of_adults": 0.9580739655803735,
+    "models": {
+     "cascade": {
+      "diabetes": {
+       "auroc": 0.84566949475676,
+       "ci95": [
+        0.8326618610697284,
+        0.8568606321470424
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8393239863693202,
+       "ci95": [
+        0.8278998936694314,
+        0.8498814070613486
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8338752774624134,
+       "ci95": [
+        0.8162781911131773,
+        0.8510158794686338
+       ]
+      },
+      "macro": {
+       "auroc": 0.8396229195294979,
+       "ci95": [
+        0.8310105019333517,
+        0.8478178335457411
+       ]
+      }
+     },
+     "logistic": {
+      "diabetes": {
+       "auroc": 0.812826463011744,
+       "ci95": [
+        0.7981385253320996,
+        0.8251296706698136
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8284858618286873,
+       "ci95": [
+        0.8170827703564879,
+        0.8394557754538468
+       ]
+      },
+      "cvd": {
+       "auroc": 0.838787972285212,
+       "ci95": [
+        0.8213018212993243,
+        0.8574063844102726
+       ]
+      },
+      "macro": {
+       "auroc": 0.8267000990418811,
+       "ci95": [
+        0.8167240331400976,
+        0.8344898021312529
+       ]
+      }
+     },
+     "random forest": {
+      "diabetes": {
+       "auroc": 0.8380629759941107,
+       "ci95": [
+        0.8248609137771077,
+        0.8498832808786124
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8385344314663798,
+       "ci95": [
+        0.8261458964100612,
+        0.8489105405437293
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8394308912646894,
+       "ci95": [
+        0.8228173788741081,
+        0.8583469339289264
+       ]
+      },
+      "macro": {
+       "auroc": 0.8386760995750601,
+       "ci95": [
+        0.8297732918640217,
+        0.8463801556019155
+       ]
+      }
+     },
+     "xgboost independent": {
+      "diabetes": {
+       "auroc": 0.84566949475676,
+       "ci95": [
+        0.8326618610697284,
+        0.8568606321470424
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8393239863693202,
+       "ci95": [
+        0.8278998936694314,
+        0.8498814070613486
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8328683996896614,
+       "ci95": [
+        0.8140255144361863,
+        0.8502654762369134
+       ]
+      },
+      "macro": {
+       "auroc": 0.8392872936052472,
+       "ci95": [
+        0.8301929121265998,
+        0.8475062753168747
+       ]
+      }
+     },
+     "logistic age+sex+BMI": {
+      "diabetes": {
+       "auroc": 0.7654120156897918,
+       "ci95": [
+        0.7507881596684788,
+        0.77911268007489
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8130235991485598,
+       "ci95": [
+        0.7999885364969023,
+        0.8247678244887552
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8130584820372107,
+       "ci95": [
+        0.7909466270011003,
+        0.8325426413094356
+       ]
+      },
+      "macro": {
+       "auroc": 0.7971646989585208,
+       "ci95": [
+        0.7873432376551177,
+        0.8057823132934259
+       ]
+      }
+     }
+    },
+    "paired": {
+     "cascade minus logistic": {
+      "meaning": "claim 1: cascade vs logistic regression",
+      "difference": 0.012922820487616726,
+      "ci95": [
+       0.007923280142690031,
+       0.01879832672061656
+      ],
+      "interval_excludes_zero": true
+     },
+     "cascade minus random forest": {
+      "meaning": "claim 1: cascade vs random forest",
+      "difference": 0.0009468199544377942,
+      "ci95": [
+       -0.001982748051065433,
+       0.003714881851791481
+      ],
+      "interval_excludes_zero": false
+     },
+     "cascade minus xgboost independent": {
+      "meaning": "cascade vs independent XGBoost (expected ~0)",
+      "difference": 0.00033562592425062654,
+      "ci95": [
+       -0.0009668290516315348,
+       0.0018404312889047775
+      ],
+      "interval_excludes_zero": false
+     },
+     "cascade minus logistic age+sex+BMI": {
+      "meaning": "descriptive: cascade vs a regression on age, sex and BMI only",
+      "difference": 0.042458220570977034,
+      "ci95": [
+       0.035064654864149225,
+       0.05060040164965959
+      ],
+      "interval_excludes_zero": true
+     }
+    }
+   },
+   "conformal": {
+    "plain": {
+     "calibration": {
+      "weighted_for_covariate_shift": false,
+      "effective_calibration_size": null
+     },
+     "alpha": 0.1,
+     "target_per_label": 0.9,
+     "target_joint_bonferroni": 0.7,
+     "coverage_per_label": {
+      "diabetes": 0.8961918711094837,
+      "hypertension": 0.9357378249725375,
+      "cvd": 0.889234712559502
+     },
+     "coverage_joint": 0.7731600146466496,
+     "uncertain_rate": {
+      "diabetes": 0.3352251922372757,
+      "hypertension": 0.4575247162211644,
+      "cvd": 0.35206883925302085
+     },
+     "empty_rate": {
+      "diabetes": 0.0,
+      "hypertension": 0.0,
+      "cvd": 0.0
+     },
+     "mean_set_size": {
+      "diabetes": 1.3352251922372758,
+      "hypertension": 1.4575247162211644,
+      "cvd": 1.352068839253021
+     }
+    },
+    "reweighted_to_this_data": {
+     "calibration": {
+      "weighted_for_covariate_shift": true,
+      "effective_calibration_size": 5841.46923828125
+     },
+     "alpha": 0.1,
+     "target_per_label": 0.9,
+     "target_joint_bonferroni": 0.7,
+     "coverage_per_label": {
+      "diabetes": 0.8905162943976566,
+      "hypertension": 0.9214573416331014,
+      "cvd": 0.8588429146832662
+     },
+     "coverage_joint": 0.7456975466861955,
+     "uncertain_rate": {
+      "diabetes": 0.3568290003661662,
+      "hypertension": 0.4368363236909557,
+      "cvd": 0.39893811790552913
+     },
+     "empty_rate": {
+      "diabetes": 0.0,
+      "hypertension": 0.0,
+      "cvd": 0.0
+     },
+     "mean_set_size": {
+      "diabetes": 1.3568290003661663,
+      "hypertension": 1.4368363236909556,
+      "cvd": 1.3989381179055291
+     }
+    }
+   },
+   "survey_weighted": {
+    "cascade": {
+     "weighted_macro_auroc": 0.8534108134343894,
+     "ci95": [
+      0.844954318329611,
+      0.8623702242838494
+     ]
+    },
+    "logistic": {
+     "weighted_macro_auroc": 0.8424488060224494,
+     "ci95": [
+      0.8342070040067595,
+      0.8523281546808675
+     ]
+    },
+    "cascade minus logistic": {
+     "difference": 0.010962007411939978,
+     "ci95": [
+      0.005903591963948476,
+      0.015623350012748116
+     ]
+    }
+   }
+  },
+  "J": {
+   "cycle": "J",
+   "n": 5525,
+   "prevalence": {
+    "diabetes": {
+     "unweighted": 0.21122171945701357,
+     "weighted": 0.1547757830172489
+    },
+    "hypertension": {
+     "unweighted": 0.4604524886877828,
+     "weighted": 0.3997713507285027
+    },
+    "cvd": {
+     "unweighted": 0.12506787330316743,
+     "weighted": 0.09590368423876643
+    }
+   },
+   "models": {
+    "cascade": {
+     "diabetes": {
+      "auroc": 0.8482893303021402,
+      "ci95": [
+       0.8363017149988322,
+       0.8601198052899921
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8334885353570518,
+      "ci95": [
+       0.822249253468816,
+       0.8443280892144995
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8308101023442847,
+      "ci95": [
+       0.8163955185251325,
+       0.8446696292698722
+      ]
+     },
+     "macro": {
+      "auroc": 0.8375293226678254,
+      "ci95": [
+       0.8302932442563462,
+       0.8447661283850126
+      ]
+     }
+    },
+    "logistic": {
+     "diabetes": {
+      "auroc": 0.8008255754371103,
+      "ci95": [
+       0.7874536625669021,
+       0.8135658550931205
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8189811679420396,
+      "ci95": [
+       0.8079983061725432,
+       0.830528613971868
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8263679783875311,
+      "ci95": [
+       0.8113106437630657,
+       0.840133537344873
+      ]
+     },
+     "macro": {
+      "auroc": 0.815391573922227,
+      "ci95": [
+       0.8068536850971956,
+       0.8234215896991877
+      ]
+     }
+    },
+    "random forest": {
+     "diabetes": {
+      "auroc": 0.8367749842403908,
+      "ci95": [
+       0.8250140900675648,
+       0.8485314246437494
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8293496389080529,
+      "ci95": [
+       0.8181141025557424,
+       0.840634463568172
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8298765018887558,
+      "ci95": [
+       0.8148830299368987,
+       0.8437507038891956
+      ]
+     },
+     "macro": {
+      "auroc": 0.8320003750123998,
+      "ci95": [
+       0.8244970467387027,
+       0.8391144525613743
+      ]
+     }
+    },
+    "xgboost independent": {
+     "diabetes": {
+      "auroc": 0.8482893303021402,
+      "ci95": [
+       0.8363017149988322,
+       0.8601198052899921
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8334885353570518,
+      "ci95": [
+       0.822249253468816,
+       0.8443280892144995
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8293129287422005,
+      "ci95": [
+       0.8144682809398692,
+       0.8432467542524592
+      ]
+     },
+     "macro": {
+      "auroc": 0.8370302648004642,
+      "ci95": [
+       0.8296249092637149,
+       0.8438902229859905
+      ]
+     }
+    },
+    "logistic age+sex+BMI": {
+     "diabetes": {
+      "auroc": 0.7652496585581855,
+      "ci95": [
+       0.7516263859908449,
+       0.7788408860907512
+      ]
+     },
+     "hypertension": {
+      "auroc": 0.8025070730981753,
+      "ci95": [
+       0.7908716083300719,
+       0.8146506746752781
+      ]
+     },
+     "cvd": {
+      "auroc": 0.8003085955906876,
+      "ci95": [
+       0.7840642501734167,
+       0.8149863956251313
+      ]
+     },
+     "macro": {
+      "auroc": 0.7893551090823494,
+      "ci95": [
+       0.7804988599937371,
+       0.7987554504450701
+      ]
+     }
+    }
+   },
+   "paired": {
+    "cascade minus logistic": {
+     "meaning": "claim 1: cascade vs logistic regression",
+     "difference": 0.022137748745598373,
+     "ci95": [
+      0.018112474155572038,
+      0.02657825122812298
+     ],
+     "interval_excludes_zero": true
+    },
+    "cascade minus random forest": {
+     "meaning": "claim 1: cascade vs random forest",
+     "difference": 0.0055289476554256645,
+     "ci95": [
+      0.0034779739422320433,
+      0.007612992225552442
+     ],
+     "interval_excludes_zero": true
+    },
+    "cascade minus xgboost independent": {
+     "meaning": "cascade vs independent XGBoost (expected ~0)",
+     "difference": 0.0004990578673612633,
+     "ci95": [
+      -0.0002451845911837613,
+      0.001361279017912473
+     ],
+     "interval_excludes_zero": false
+    },
+    "cascade minus logistic age+sex+BMI": {
+     "meaning": "descriptive: cascade vs a regression on age, sex and BMI only",
+     "difference": 0.04817421358547602,
+     "ci95": [
+      0.04229962497903351,
+      0.05436978788382262
+     ],
+     "interval_excludes_zero": true
+    }
+   },
+   "calibration_cascade": {
+    "diabetes": {
+     "mean_predicted": 0.20004802942276,
+     "observed": 0.21122171945701357,
+     "ece": 0.020579684945118366,
+     "brier": 0.11766581982374191
+    },
+    "hypertension": {
+     "mean_predicted": 0.4480845630168915,
+     "observed": 0.4604524886877828,
+     "ece": 0.019559069262370807,
+     "brier": 0.16606108844280243
+    },
+    "cvd": {
+     "mean_predicted": 0.12385685741901398,
+     "observed": 0.12506787330316743,
+     "ece": 0.011992426126251392,
+     "brier": 0.09031752496957779
+    }
+   },
+   "complete_exam_subset": {
+    "n": 4692,
+    "share_of_adults": 0.8492307692307692,
+    "models": {
+     "cascade": {
+      "diabetes": {
+       "auroc": 0.8510319142609553,
+       "ci95": [
+        0.8373361529480727,
+        0.8630898295861155
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8379435653340068,
+       "ci95": [
+        0.8268289451929622,
+        0.8489858979472317
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8311658171396962,
+       "ci95": [
+        0.8154210457532395,
+        0.8464401339423024
+       ]
+      },
+      "macro": {
+       "auroc": 0.8400470989115528,
+       "ci95": [
+        0.8314566694592632,
+        0.8479286637996113
+       ]
+      }
+     },
+     "logistic": {
+      "diabetes": {
+       "auroc": 0.7996058505938525,
+       "ci95": [
+        0.7842087957021809,
+        0.8134647450905597
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8251821759738311,
+       "ci95": [
+        0.8138741903644289,
+        0.8367643849428871
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8252403503873954,
+       "ci95": [
+        0.8088952467275203,
+        0.8411729477801568
+       ]
+      },
+      "macro": {
+       "auroc": 0.8166761256516931,
+       "ci95": [
+        0.8077236709875071,
+        0.8251357753964943
+       ]
+      }
+     },
+     "random forest": {
+      "diabetes": {
+       "auroc": 0.8384899399775713,
+       "ci95": [
+        0.8243946543258374,
+        0.8513133160709251
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8336435468269519,
+       "ci95": [
+        0.8226993701216794,
+        0.8446130407429953
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8307199391558302,
+       "ci95": [
+        0.8152647039699877,
+        0.8461478917563858
+       ]
+      },
+      "macro": {
+       "auroc": 0.8342844753201177,
+       "ci95": [
+        0.8256277657494349,
+        0.8428630727524784
+       ]
+      }
+     },
+     "xgboost independent": {
+      "diabetes": {
+       "auroc": 0.8510319142609553,
+       "ci95": [
+        0.8373361529480727,
+        0.8630898295861155
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8379435653340068,
+       "ci95": [
+        0.8268289451929622,
+        0.8489858979472317
+       ]
+      },
+      "cvd": {
+       "auroc": 0.8294048894725905,
+       "ci95": [
+        0.8133468914445141,
+        0.845421801551489
+       ]
+      },
+      "macro": {
+       "auroc": 0.8394601230225175,
+       "ci95": [
+        0.8305047221556795,
+        0.8476688350425237
+       ]
+      }
+     },
+     "logistic age+sex+BMI": {
+      "diabetes": {
+       "auroc": 0.7641746172667494,
+       "ci95": [
+        0.7486193141373191,
+        0.7783659712666117
+       ]
+      },
+      "hypertension": {
+       "auroc": 0.8085033080221246,
+       "ci95": [
+        0.7972330851436132,
+        0.8204279517611814
+       ]
+      },
+      "cvd": {
+       "auroc": 0.7960857806435183,
+       "ci95": [
+        0.7780911595297632,
+        0.812809239188387
+       ]
+      },
+      "macro": {
+       "auroc": 0.7895879019774642,
+       "ci95": [
+        0.779268390752163,
+        0.7986856327614683
+       ]
+      }
+     }
+    },
+    "paired": {
+     "cascade minus logistic": {
+      "meaning": "claim 1: cascade vs logistic regression",
+      "difference": 0.023370973259859706,
+      "ci95": [
+       0.019060425559368478,
+       0.027877526079991135
+      ],
+      "interval_excludes_zero": true
+     },
+     "cascade minus random forest": {
+      "meaning": "claim 1: cascade vs random forest",
+      "difference": 0.00576262359143509,
+      "ci95": [
+       0.0035169205497277227,
+       0.008066412791475653
+      ],
+      "interval_excludes_zero": true
+     },
+     "cascade minus xgboost independent": {
+      "meaning": "cascade vs independent XGBoost (expected ~0)",
+      "difference": 0.0005869758890353349,
+      "ci95": [
+       -0.0004175299122664677,
+       0.0015176409120358225
+      ],
+      "interval_excludes_zero": false
+     },
+     "cascade minus logistic age+sex+BMI": {
+      "meaning": "descriptive: cascade vs a regression on age, sex and BMI only",
+      "difference": 0.050459196934088624,
+      "ci95": [
+       0.043913912935306824,
+       0.05669447043882092
+      ],
+      "interval_excludes_zero": true
+     }
+    }
+   },
+   "conformal": {
+    "plain": {
+     "calibration": {
+      "weighted_for_covariate_shift": false,
+      "effective_calibration_size": null
+     },
+     "alpha": 0.1,
+     "target_per_label": 0.9,
+     "target_joint_bonferroni": 0.7,
+     "coverage_per_label": {
+      "diabetes": 0.890316742081448,
+      "hypertension": 0.9133031674208145,
+      "cvd": 0.9031674208144796
+     },
+     "coverage_joint": 0.7505882352941177,
+     "uncertain_rate": {
+      "diabetes": 0.35330316742081447,
+      "hypertension": 0.40705882352941175,
+      "cvd": 0.35330316742081447
+     },
+     "empty_rate": {
+      "diabetes": 0.0,
+      "hypertension": 0.0,
+      "cvd": 0.0
+     },
+     "mean_set_size": {
+      "diabetes": 1.3533031674208145,
+      "hypertension": 1.4070588235294117,
+      "cvd": 1.3533031674208145
+     }
+    },
+    "reweighted_to_this_data": {
+     "calibration": {
+      "weighted_for_covariate_shift": true,
+      "effective_calibration_size": 20185.357421875
+     },
+     "alpha": 0.1,
+     "target_per_label": 0.9,
+     "target_joint_bonferroni": 0.7,
+     "coverage_per_label": {
+      "diabetes": 0.908054298642534,
+      "hypertension": 0.9151131221719457,
+      "cvd": 0.9147511312217195
+     },
+     "coverage_joint": 0.7717647058823529,
+     "uncertain_rate": {
+      "diabetes": 0.3469683257918552,
+      "hypertension": 0.40941176470588236,
+      "cvd": 0.3216289592760181
+     },
+     "empty_rate": {
+      "diabetes": 0.0,
+      "hypertension": 0.0,
+      "cvd": 0.0
+     },
+     "mean_set_size": {
+      "diabetes": 1.3469683257918552,
+      "hypertension": 1.4094117647058824,
+      "cvd": 1.3216289592760182
+     }
+    }
+   },
+   "survey_weighted": {
+    "cascade": {
+     "weighted_macro_auroc": 0.8486425732941512,
+     "ci95": [
+      0.8393870166622439,
+      0.8580582999794356
+     ]
+    },
+    "logistic": {
+     "weighted_macro_auroc": 0.8294557483308332,
+     "ci95": [
+      0.8173255137255078,
+      0.8415791084649551
+     ]
+    },
+    "cascade minus logistic": {
+     "difference": 0.019186824963317917,
+     "ci95": [
+      0.0139637112353112,
+      0.024180859173011063
+     ]
+    }
+   }
+  }
+ },
+ "decision_rules": {
+  "claim 1: cascade vs logistic": {
+   "pooled_difference": 0.013677118206953498,
+   "pooled_ci95": [
+    0.011246131398355407,
+    0.016020380353237655
+   ],
+   "per_year_difference": {
+    "K2019": 0.013008749752377313,
+    "K2020": 0.013427269252977547,
+    "K2021": 0.016664975055072695,
+    "K2024": 0.012926482970334163
+   },
+   "transfers": true
+  },
+  "claim 1: cascade vs random forest": {
+   "pooled_difference": 0.0029956357052038918,
+   "pooled_ci95": [
+    0.001582752640010171,
+    0.004481588919053714
+   ],
+   "per_year_difference": {
+    "K2019": 0.005170717333958241,
+    "K2020": 0.0027712956780274745,
+    "K2021": 0.0037825958407842197,
+    "K2024": 0.001642263377212294
+   },
+   "transfers": true
+  },
+  "claim 2: re-weighted conformal coverage": {
+   "pooled_coverage": {
+    "diabetes": 0.9058850261304249,
+    "hypertension": 0.9240172688025449,
+    "cvd": 0.8895251079300159
+   },
+   "rule": "each label >= 0.88",
+   "transfers": true
+  }
+ }
+}

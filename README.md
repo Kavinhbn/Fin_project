@@ -62,7 +62,13 @@ What holds up, and what does not:
 - Against a rule a clinic could compute by hand (age + sex + BMI), measured on the 2005-2016 training cycles only, the model is clearly more
   useful for finding undiagnosed diabetes (65.4% of cases found when the top 20% of adults are flagged, against 49.0%) and only modestly
   for hypertension (56.5% against 50.7%; a logistic regression on all inputs finds 51.1%, hardly more than the simple rule).
-- One US survey, cross-sectional labels, no external health system: a research prototype, not a clinical tool.
+- A second country (Korea, KNHANES 2019-2021 and 2024, 22,005 adults) was scored once under a protocol written first, with a
+  reduced 17-input model (only the inputs both surveys measure the same way; labels rebuilt from Korean questions, no heart-failure
+  question). Both pre-set rules passed: the cascade beat logistic regression (+0.014) and the random forest (+0.003, small) in every
+  year, and re-weighted conformal coverage was 0.906 / 0.924 / 0.890. Two honest limits: probabilities were not calibrated without
+  refitting (CVD risk predicted 0.101, observed 0.054), and re-weighting lowered CVD coverage rather than helping. The raw KNHANES
+  files are not in this repository (KDCA terms).
+- Mostly one US survey, cross-sectional labels, no hospital data: a research prototype, not a clinical tool.
 
 ## Running it
 

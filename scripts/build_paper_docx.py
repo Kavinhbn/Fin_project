@@ -503,7 +503,8 @@ def write_paper(b: Builder) -> None:
         "probes. On the later cycle the cascade again beat logistic regression ([[LcPairLR]], 95% CI [[LcPairLRLo]] "
         "to [[LcPairLRHi]]) but was less accurate overall ([[LcMacro]] against [[LcJMacro]]); on 1999--2004 it beat "
         "logistic regression again ([[EcPairLR]], [[EcPairLRLo]] to [[EcPairLRHi]]) with no fall in accuracy "
-        "([[EcMacro]]); it found adults who "
+        "([[EcMacro]]), and so did a reduced 17-input version on Korean survey data ([[KnPairLR]], [[KnPairLRLo]] to "
+        "[[KnPairLRHi]]); it found adults who "
         "did not know they were ill less well than diagnosed adults (AUROC [[ScUndxAucDM]] for diabetes, "
         "[[ScUndxAucHTN]] for hypertension) and missed its coverage target for adults aged 60 and over. "
         "**Conclusion:** The cascade is more accurate than the comparison models and about as accurate as "
@@ -695,7 +696,7 @@ def write_paper(b: Builder) -> None:
         "rows while cross-window pairs share none. In run B, same-window models are trained on disjoint chunks (25% "
         "of the smallest window each), so there is no shared-row bias, at the price of smaller models. Run A has "
         "[[StabModelsA]] models ([[StabRepsA]] per window) and run B has [[StabModelsB]] ([[StabRepsB]] per window).")
-    b.p("__Further validation.__ Seven analyses were added after the main results, all with models trained on the "
+    b.p("__Further validation.__ Eight analyses were added after the main results, all with models trained on the "
         "2005--2016 cycles only. (1) __A later cycle.__ NHANES 2021--2023 ([[LcN]] adults) was scored once. The "
         "protocol, which fixed the models, input sets, comparisons and decision rules, was committed to the public "
         "code repository before any model was scored on that cycle; it has one amendment, also made before scoring, "
@@ -749,14 +750,32 @@ def write_paper(b: Builder) -> None:
         "probabilities, which are calibrated to all adults, overstate risk, so each strategy instead flagged the top "
         "10, 20, 30 or 40% by predicted risk, and the share of undiagnosed cases found and the number of adults "
         "flagged per case found were compared. The thresholds were fixed beforehand, nothing in the model was "
-        "changed on the basis of this analysis, and the cycles scored in the earlier steps were not used.")
+        "changed on the basis of this analysis, and the cycles scored in the earlier steps were not used. (8) __A "
+        "second country.__ The Korea National Health and Nutrition Examination Survey (KNHANES) <<kweon2014knhanes>> of "
+        "2019, 2020, 2021 and 2024 ([[KnN]] adults) was scored once, under a protocol committed to the public "
+        "repository beforehand that fixed the years, labels, inputs, analyses and two decision rules. These are the "
+        "years whose files hold the stroke, heart-attack and angina questions and urine albumin; the 2022 and 2023 "
+        "files have no heart questions. Only [[KnReduced]] of the 27 inputs are measured in both surveys in the same "
+        "way (age, sex, BMI, cholesterol, HDL, triglycerides, LDL, smoking, creatinine, uric acid, ALT, AST, urea "
+        "nitrogen, white cells, haemoglobin, platelets and the urine albumin-to-creatinine ratio), so a reduced model "
+        "with those inputs was trained on NHANES 2005--2016 and scored on KNHANES, with its hyper-parameters not "
+        "re-tuned and no equation applied to bring the Korean laboratory values to the US scale. Labels were rebuilt "
+        "from the Korean answers and measurements by the NHANES rule; the CVD label has stroke, heart attack and "
+        "angina but no heart-failure question. Triglycerides, LDL and glucose were used only for adults who had fasted "
+        "for at least 8 hours, and LDL was calculated as in NHANES (Friedewald). The same code and statistics as the "
+        "NHANES tests were used. The accuracy claim was declared transferred if the pooled paired interval excluded "
+        "zero and the difference was positive in each of the four years, and the coverage claim if re-weighted "
+        "conformal coverage was at least 0.88 for each disease. The files are available from the Korea Disease "
+        "Control and Prevention Agency (KDCA) after registration; under the terms accepted they were analysed only on "
+        "the author's own computer and are not redistributed.")
     b.p("The testing setup is as follows. All experiments were run in Python 3.11 on Windows 11 with NumPy 2.4.6, "
         "pandas 3.0.6, scikit-learn 1.9.1, XGBoost 3.2.0, LightGBM 4.7.0, CatBoost 1.2.10, SHAP 0.51.0 and Optuna. "
         "Random seeds were fixed (seed 42) for NumPy, scikit-learn and XGBoost. The main analyses used no survey "
         "weights, patient identifiers or external data. The further validation used the examination weights of the "
         "2021--2023 and 1999--2004 cycles and the public-use linked mortality files, and was run in Google Colab (the "
         "1999--2004, undiagnosed, coverage and mortality analyses with Python 3.13, NumPy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, XGBoost "
-        "3.4.1 and, for the survival models, lifelines 0.30.3).")
+        "3.4.1 and, for the survival models, lifelines 0.30.3). The KNHANES analysis was run on the Windows computer "
+        "described above, because the data terms do not allow individual-level data to be shared.")
 
     # ---- statistical analysis
     b.heading("STATISTICAL ANALYSIS")
@@ -900,25 +919,6 @@ def write_paper(b: Builder) -> None:
         "cycle from its inputs alone it was [[LcCovRewDM]], [[LcCovRewHTN]] and [[LcCovRewCVD]], and "
         "[[LcUncRewDM]], [[LcUncRewHTN]] and [[LcUncRewCVD]] of adults were left uncertain. Hypertension coverage "
         "stayed just under the 0.90 target.")
-    b.p("Table 16 gives the earlier era. With the 24 inputs available, the cascade reached a macro AUROC of "
-        "[[EcMacro]] (95% CI [[EcMacroLo]]--[[EcMacroHi]]) on the [[EcN]] adults of 1999--2004, against [[EcJMacro]] on "
-        "2017--2018 in the same run, so unlike 2021--2023 there was no fall in accuracy. The three accuracy results "
-        "repeated, each with the same sign in each of the three cycles: the cascade was more accurate than logistic "
-        "regression ([[EcPairLR]], 95% CI [[EcPairLRLo]] to [[EcPairLRHi]], and [[EcAPairLR]], [[EcBPairLR]] and "
-        "[[EcCPairLR]] in the three cycles alone) and than the random forest ([[EcPairRF]], [[EcPairRFLo]] to "
-        "[[EcPairRFHi]]), and the added inputs raised accuracy over the original inputs ([[EcPairInputs]], "
-        "[[EcPairInputsLo]] to [[EcPairInputsHi]]). The cascade again showed no practical gain over independent XGBoost "
-        "([[EcPairXGB]], [[EcPairXGBLo]] to [[EcPairXGBHi]]). The comparison with logistic regression was the same "
-        "with survey weights ([[EcWPair]], [[EcWPairLo]] to [[EcWPairHi]]). The 24-input model was only slightly more "
-        "accurate than the version without HDL and creatinine, the two inputs whose measurement changed "
-        "([[EcPairVTwo]], [[EcPairVTwoLo]] to [[EcPairVTwoHi]]), so the result does not hinge on them. The "
-        "production model, which also carries the three inputs never asked in these cycles, was slightly less "
-        "accurate than the 24-input model here ([[EcPairFull]], [[EcPairFullLo]] to [[EcPairFullHi]]). Without refitting, "
-        "calibration stayed good (ECE [[EcEceDM]] for diabetes, [[EcEceHTN]] for hypertension and [[EcEceCVD]] for "
-        "CVD). Conformal coverage was [[EcCovPlainDM]], [[EcCovPlainHTN]] and [[EcCovPlainCVD]] with plain "
-        "calibration and [[EcCovRewDM]], [[EcCovRewHTN]] and [[EcCovRewCVD]] with the calibration re-weighted toward "
-        "the era, with [[EcUncRewDM]], [[EcUncRewHTN]] and [[EcUncRewCVD]] of adults left uncertain; the "
-        "re-weighting, adopted after the 2017--2018 cycle, did no harm here.")
     b.p("Table 12 asks whether the model finds adults who do not yet know they are ill, which is what a screening "
         "tool is for. In 2005--2016, [[ScShareDM]] of the [[ScCasesDM]] diabetes cases and [[ScShareHTN]] of the "
         "[[ScCasesHTN]] hypertension cases had not been told of the disease and were found only by measurement. "
@@ -931,25 +931,6 @@ def write_paper(b: Builder) -> None:
         "diabetes cases but only [[ScUndxCatchHTN]] of the undiagnosed hypertension cases, against [[ScFlagShare]] "
         "expected by chance, and only [[ScFlaggedDM]] (diabetes) and [[ScFlaggedHTN]] (hypertension) of the flagged "
         "adults were undiagnosed cases.")
-    b.p("Tables 17 and 18 ask whether using the model is better than a rule a clinic could compute by hand, a "
-        "logistic regression on age, sex and BMI. At a threshold of 20%, the net benefit per 100 adults of flagging "
-        "by the model (XGBoost on all inputs, which the cascade matches in accuracy) was [[NbTwentyDMXgb]] for "
-        "diabetes, [[NbTwentyHTNXgb]] for hypertension and [[NbTwentyCVDXgb]] for CVD, against [[NbTwentyDMSimple]], "
-        "[[NbTwentyHTNSimple]] and [[NbTwentyCVDSimple]] for the simple rule and [[NbTwentyDMAll]], "
-        "[[NbTwentyHTNAll]] and [[NbTwentyCVDAll]] for flagging everybody. The model's advantage over the simple rule "
-        "was above zero at every threshold from 5% to 50% for all three diseases, but it was small for hypertension "
-        "([[NbTwentyHTNDiff]] per 100 adults at 20%, 95% CI [[NbTwentyHTNDiffLo]] to [[NbTwentyHTNDiffHi]]) and "
-        "larger for diabetes ([[NbTwentyDMDiff]], [[NbTwentyDMDiffLo]] to [[NbTwentyDMDiffHi]]). Among adults who "
-        "had not been told of the disease, flagging the top 20% by predicted risk found [[NcTwentyDMXgb]] of the "
-        "[[NcCasesDM]] undiagnosed diabetes cases with the model against [[NcTwentyDMSimple]] with the simple rule "
-        "(difference [[NcTwentyDMDiff]] points, 95% CI [[NcTwentyDMDiffLo]] to [[NcTwentyDMDiffHi]]), needing "
-        "[[NcTwentyDMPerCaseXgb]] adults flagged per case found against [[NcTwentyDMPerCaseSimple]]. For "
-        "hypertension the model found [[NcTwentyHTNXgb]] of the [[NcCasesHTN]] undiagnosed cases against "
-        "[[NcTwentyHTNSimple]] ([[NcTwentyHTNDiff]] points, [[NcTwentyHTNDiffLo]] to [[NcTwentyHTNDiffHi]]), and a "
-        "logistic regression on all inputs found [[NcTwentyHTNLogit]], hardly more than the simple rule. The model is "
-        "therefore clearly more useful than a three-input rule for finding undiagnosed diabetes, and only modestly "
-        "more useful for hypertension. These analyses are descriptive: they say nothing about what a follow-up test "
-        "costs, and the probabilities are calibrated to all adults, not to the group that has not been told.")
     b.p("The 90% coverage target holds on average but not in every group (Table 13). With the calibration used in the "
         "model, coverage for adults aged 60 and over was [[ScCovOldDM]] for diabetes, [[ScCovOldHTN]] for "
         "hypertension and [[ScCovOldCVD]] for CVD, each with a 95% interval wholly below 0.90, while at ages "
@@ -1003,6 +984,64 @@ def write_paper(b: Builder) -> None:
     b.in_result = False
 
     # ---- discussion
+    b.p("Table 16 gives the earlier era. With the 24 inputs available, the cascade reached a macro AUROC of "
+        "[[EcMacro]] (95% CI [[EcMacroLo]]--[[EcMacroHi]]) on the [[EcN]] adults of 1999--2004, against [[EcJMacro]] on "
+        "2017--2018 in the same run, so unlike 2021--2023 there was no fall in accuracy. The three accuracy results "
+        "repeated, each with the same sign in each of the three cycles: the cascade was more accurate than logistic "
+        "regression ([[EcPairLR]], 95% CI [[EcPairLRLo]] to [[EcPairLRHi]], and [[EcAPairLR]], [[EcBPairLR]] and "
+        "[[EcCPairLR]] in the three cycles alone) and than the random forest ([[EcPairRF]], [[EcPairRFLo]] to "
+        "[[EcPairRFHi]]), and the added inputs raised accuracy over the original inputs ([[EcPairInputs]], "
+        "[[EcPairInputsLo]] to [[EcPairInputsHi]]). The cascade again showed no practical gain over independent XGBoost "
+        "([[EcPairXGB]], [[EcPairXGBLo]] to [[EcPairXGBHi]]). The comparison with logistic regression was the same "
+        "with survey weights ([[EcWPair]], [[EcWPairLo]] to [[EcWPairHi]]). The 24-input model was only slightly more "
+        "accurate than the version without HDL and creatinine, the two inputs whose measurement changed "
+        "([[EcPairVTwo]], [[EcPairVTwoLo]] to [[EcPairVTwoHi]]), so the result does not hinge on them. The "
+        "production model, which also carries the three inputs never asked in these cycles, was slightly less "
+        "accurate than the 24-input model here ([[EcPairFull]], [[EcPairFullLo]] to [[EcPairFullHi]]). Without refitting, "
+        "calibration stayed good (ECE [[EcEceDM]] for diabetes, [[EcEceHTN]] for hypertension and [[EcEceCVD]] for "
+        "CVD). Conformal coverage was [[EcCovPlainDM]], [[EcCovPlainHTN]] and [[EcCovPlainCVD]] with plain "
+        "calibration and [[EcCovRewDM]], [[EcCovRewHTN]] and [[EcCovRewCVD]] with the calibration re-weighted toward "
+        "the era, with [[EcUncRewDM]], [[EcUncRewHTN]] and [[EcUncRewCVD]] of adults left uncertain; the "
+        "re-weighting, adopted after the 2017--2018 cycle, did no harm here.")
+    b.p("Tables 17 and 18 ask whether using the model is better than a rule a clinic could compute by hand, a "
+        "logistic regression on age, sex and BMI. At a threshold of 20%, the net benefit per 100 adults of flagging "
+        "by the model (XGBoost on all inputs, which the cascade matches in accuracy) was [[NbTwentyDMXgb]] for "
+        "diabetes, [[NbTwentyHTNXgb]] for hypertension and [[NbTwentyCVDXgb]] for CVD, against [[NbTwentyDMSimple]], "
+        "[[NbTwentyHTNSimple]] and [[NbTwentyCVDSimple]] for the simple rule and [[NbTwentyDMAll]], "
+        "[[NbTwentyHTNAll]] and [[NbTwentyCVDAll]] for flagging everybody. The model's advantage over the simple rule "
+        "was above zero at every threshold from 5% to 50% for all three diseases, but it was small for hypertension "
+        "([[NbTwentyHTNDiff]] per 100 adults at 20%, 95% CI [[NbTwentyHTNDiffLo]] to [[NbTwentyHTNDiffHi]]) and "
+        "larger for diabetes ([[NbTwentyDMDiff]], [[NbTwentyDMDiffLo]] to [[NbTwentyDMDiffHi]]). Among adults who "
+        "had not been told of the disease, flagging the top 20% by predicted risk found [[NcTwentyDMXgb]] of the "
+        "[[NcCasesDM]] undiagnosed diabetes cases with the model against [[NcTwentyDMSimple]] with the simple rule "
+        "(difference [[NcTwentyDMDiff]] points, 95% CI [[NcTwentyDMDiffLo]] to [[NcTwentyDMDiffHi]]), needing "
+        "[[NcTwentyDMPerCaseXgb]] adults flagged per case found against [[NcTwentyDMPerCaseSimple]]. For "
+        "hypertension the model found [[NcTwentyHTNXgb]] of the [[NcCasesHTN]] undiagnosed cases against "
+        "[[NcTwentyHTNSimple]] ([[NcTwentyHTNDiff]] points, [[NcTwentyHTNDiffLo]] to [[NcTwentyHTNDiffHi]]), and a "
+        "logistic regression on all inputs found [[NcTwentyHTNLogit]], hardly more than the simple rule. The model is "
+        "therefore clearly more useful than a three-input rule for finding undiagnosed diabetes, and only modestly "
+        "more useful for hypertension. These analyses are descriptive: they say nothing about what a follow-up test "
+        "costs, and the probabilities are calibrated to all adults, not to the group that has not been told.")
+    b.p("Table 19 gives the Korean test. The reduced 17-input cascade reached a macro AUROC of [[KnMacro]] (95% CI "
+        "[[KnMacroLo]]--[[KnMacroHi]]) on the [[KnN]] adults of KNHANES, close to the [[KnJMacro]] of the same reduced "
+        "model on NHANES 2017--2018; the survey-weighted value was [[KnWMacro]]. The labels differ from NHANES: CVD, "
+        "which has no heart-failure question, had a prevalence of [[KnPrevCVD]] against [[KnJPrevCVD]] in "
+        "2017--2018. By the rules fixed beforehand, the accuracy claim transferred: the cascade was more accurate "
+        "than logistic regression ([[KnPairLR]], 95% CI [[KnPairLRLo]] to [[KnPairLRHi]], positive in each of the four "
+        "years) and than the random forest ([[KnPairRF]], [[KnPairRFLo]] to [[KnPairRFHi]], positive in each year, "
+        "although the interval of two single years included zero), and the survey-weighted comparison with logistic "
+        "regression was the same ([[KnWPair]], [[KnWPairLo]] to [[KnWPairHi]]). The cascade again showed no gain over "
+        "independent XGBoost ([[KnPairXGB]], [[KnPairXGBLo]] to [[KnPairXGBHi]]). A regression on age, sex and BMI "
+        "alone reached a macro AUROC of [[KnSimpleMacro]]; the cascade's advantage over it was [[KnPairSimple]] "
+        "([[KnPairSimpleLo]] to [[KnPairSimpleHi]]) and was largest for diabetes ([[KnSimpleDM]] against [[KnDM]]). "
+        "The probabilities were not well calibrated without refitting: the CVD risks were too high (mean predicted "
+        "[[KnPredCVD]], observed [[KnObsCVD]], ECE [[KnEceCVD]]), the hypertension risks slightly high ([[KnPredHTN]] "
+        "against [[KnObsHTN]]) and the diabetes risks about right ([[KnPredDM]] against [[KnObsDM]]). The coverage "
+        "claim also met its rule, narrowly: with plain NHANES calibration, coverage was [[KnCovPlainDM]], "
+        "[[KnCovPlainHTN]] and [[KnCovPlainCVD]], and with the calibration re-weighted toward the Korean inputs it was "
+        "[[KnCovRewDM]], [[KnCovRewHTN]] and [[KnCovRewCVD]], with [[KnUncRewDM]], [[KnUncRewHTN]] and [[KnUncRewCVD]] "
+        "of adults left uncertain. Re-weighting did not help here: it lowered CVD coverage, to [[KnYdCovRewCVD]] in "
+        "2024 alone, and left hypertension above the target.")
     b.heading("DISCUSSION")
     b.p("The cascade (Group 1) is not more accurate than independent XGBoost heads (Group 2): the macro AUROC is "
         "[[MacroStrictCasc]] against [[MacroStrictXGB]] in strict mode, a difference much smaller than the "
@@ -1064,12 +1103,13 @@ def write_paper(b: Builder) -> None:
         "model. A search over eight further groups of inputs found nothing that helps find adults who do not know "
         "they are ill (Table 15), which suggests that the 27 inputs already hold most of what these survey "
         "variables can offer.")
-    b.p("The limitations of this design are as follows. (1) The evidence comes from one country and one survey "
-        "(NHANES). The main claims were scored once on a later cycle (2021--2023) and once on an earlier era "
-        "(1999--2004), each under a protocol written beforehand, but those are other samples of the same survey, "
-        "with changed measurements, more missing examination data in the later cycle, and three missing inputs and "
-        "older laboratory methods in the earlier era; they are not an independent health system, and a transfer to "
-        "a hospital dataset was not attempted. (2) The "
+    b.p("The limitations of this design are as follows. (1) The training data and most of the evidence come from "
+        "one country and one survey (NHANES). The main claims were scored once on a later cycle (2021--2023), on an "
+        "earlier era (1999--2004) and, with a reduced model, on a Korean national survey (KNHANES), each under a "
+        "protocol written beforehand, but the US tests are other samples of the same survey, with changed "
+        "measurements, more missing examination data in the later cycle, and three missing inputs and older "
+        "laboratory methods in the earlier era, and none of the tests is a hospital dataset; a transfer to clinical "
+        "records was not attempted. (2) The "
         "task is classification of current status in cross-sectional data, not prediction of incident disease; cardiovascular disease "
         "is self-reported, diabetes and hypertension mix self-report, medication and one-time measurements, and "
         "the hypertension threshold is 140/90 mmHg with no 130/80 sensitivity analysis. (3) The main analyses used no "
@@ -1099,7 +1139,12 @@ def write_paper(b: Builder) -> None:
         "know they are ill, \u201cundiagnosed\u201d rests on what adults reported and on one measurement, and the "
         "death analysis uses CDC's public-use linked files without survey weights; the three scores are built from "
         "inputs that predict death on their own, so that analysis says nothing about whether the model would change "
-        "care. A methodological "
+        "care. (12) The Korean test scored a reduced model with 17 of the 27 inputs, with labels rebuilt from Korean "
+        "questions (the CVD label has no heart-failure question), laboratory values that could not be bridged to the "
+        "US scale, and four samples from one survey programme, two of them (2020 and 2021) collected during the "
+        "COVID-19 pandemic, which may have changed who took part. It shows that the ranking advantage and the "
+        "coverage target largely carry over, not that the production model is accurate or calibrated in Korea: its "
+        "CVD probabilities were too high, and re-weighting lowered CVD coverage there. A methodological "
         "warning follows from the first stability run, which produced a convincing but false drift signal because "
         "models of the same window shared training rows: studies that compare retrained models should check that "
         "the noise floor is estimated on data that are as disjoint as the quantity being tested. The system is a "
@@ -1123,7 +1168,9 @@ def write_paper(b: Builder) -> None:
         "intervals that exclude zero, and re-weighted conformal calibration keeps coverage at the 0.90 target on the "
         "later cycle. These results held on a second, later survey cycle that was scored once under a written "
         "protocol, with lower absolute accuracy ([[LcMacro]] against [[LcJMacro]]), and on an earlier era "
-        "(1999--2004), where accuracy did not fall ([[EcMacro]]). Two limits matter for use: the "
+        "(1999--2004), where accuracy did not fall ([[EcMacro]]), and, for a reduced 17-input model, on a Korean "
+        "national survey, where it beat logistic regression by [[KnPairLR]] although its CVD probabilities were too "
+        "high without refitting. Two limits matter for use: the "
         "model finds adults who do not know they are ill less well than adults already diagnosed, and its "
         "90% coverage target is missed for adults aged 60 and over, which a separate calibration for that group "
         "repairs for diabetes and CVD at little cost but not for hypertension. For hypertension the model's "
@@ -1241,6 +1288,14 @@ def write_paper(b: Builder) -> None:
             "brackets, adults flagged per case found. Undiagnosed adults are those who had not been told of the "
             "disease (2005--2016, leave-one-cycle-out, strict mode). Chance flags a random share. The last column is "
             "XGBoost on all inputs minus the age, sex and BMI regression, in percentage points.", font_pt=9)
+    b.page_break()
+    b.table(19, "knhanes.tex",
+            "A reduced cascade with the 17 inputs that NHANES and KNHANES measure in the same way, trained on NHANES "
+            "2005--2016 and scored once on the Korea National Health and Nutrition Examination Survey (KNHANES), under a "
+            "protocol written beforehand. Labels were rebuilt from the Korean questions (the CVD label has no "
+            "heart-failure question). Differences are paired bootstrap estimates of macro AUROC with 95% intervals "
+            "([[KnBoot]] resamples pooled, 300 for each year). No laboratory conversion and no recalibration was applied.",
+            font_pt=9)
     b.page_break()
     b.figure("calibration.png", 4.9, 2,
              "Reliability of the cascade on the test cycle, pooled over the three diseases (10 equal-width bins "
@@ -1394,6 +1449,38 @@ def verify_claims() -> None:
           "undiagnosed hypertension, top 20%: a logistic regression on all inputs finds more than 'hardly more' than the simple rule")
     check(top20["diabetes"]["xgboost_minus"]["age + sex + BMI"]["difference"] > 2 * top20["hypertension"]["xgboost_minus"]["age + sex + BMI"]["difference"],
           "undiagnosed cases, top 20%: the diabetes gain is not clearly larger than the hypertension gain")
+
+    check((ROOT / "paper" / "PROTOCOL_KNHANES_2019_2024.md").exists(), "the written protocol for KNHANES is not in the repository")
+    kn = newest_report("knhanes_K", "K-pooled")
+    kp, kj = kn["K-pooled"], kn["J"]
+    k_years = [kn[k] for k in ("K2019", "K2020", "K2021", "K2024")]
+    for other in ("logistic", "random forest"):                                               # the protocol's rule for claim 1
+        key = f"cascade minus {other}"
+        check(kp["paired"][key]["ci95"][0] > 0 and all(c["paired"][key]["difference"] > 0 for c in k_years),
+              f"KNHANES: '{key}' does not transfer by the protocol's rule")
+    check(sum(c["paired"]["cascade minus random forest"]["ci95"][0] <= 0 for c in k_years) == 2,
+          "KNHANES: the random-forest interval does not include zero in exactly two single years")
+    kx = kp["paired"]["cascade minus xgboost independent"]
+    check(abs(kx["difference"]) < 0.001 and kx["ci95"][0] < 0 < kx["ci95"][1], "KNHANES: the cascade is not practically equal to independent XGBoost")
+    check(kp["paired"]["cascade minus logistic age+sex+BMI"]["ci95"][0] > 0.03, "KNHANES: the cascade does not clearly beat the age-sex-BMI regression")
+    simple_dm = kp["models"]["logistic age+sex+BMI"]["diabetes"]["auroc"]
+    check(all(kp["models"]["cascade"][t]["auroc"] - kp["models"]["logistic age+sex+BMI"][t]["auroc"]
+              <= kp["models"]["cascade"]["diabetes"]["auroc"] - simple_dm for t in diseases), "KNHANES: the cascade's gain over the simple regression is not largest for diabetes")
+    check(abs(kp["models"]["cascade"]["macro"]["auroc"] - kj["models"]["cascade"]["macro"]["auroc"]) < 0.01, "KNHANES: macro AUROC is not close to NHANES 2017-2018")
+    check(kp["survey_weighted"]["cascade minus logistic"]["ci95"][0] > 0, "KNHANES: the survey-weighted difference does not exclude zero")
+    check(kp["prevalence"]["cvd"]["unweighted"] < 0.5 * kj["prevalence"]["cvd"]["unweighted"], "KNHANES: CVD prevalence is not less than half of the 2017-2018 value")
+    cal = kp["calibration_cascade"]
+    check(cal["cvd"]["mean_predicted"] > 1.5 * cal["cvd"]["observed"] and cal["cvd"]["ece"] > 0.04, "KNHANES: CVD probabilities are not clearly too high")
+    check(0 < cal["hypertension"]["mean_predicted"] - cal["hypertension"]["observed"] < 0.03, "KNHANES: hypertension risks are not slightly high")
+    check(abs(cal["diabetes"]["mean_predicted"] - cal["diabetes"]["observed"]) < 0.02, "KNHANES: diabetes risks are not about right")
+    cov_plain, cov_rew = kp["conformal"]["plain"]["coverage_per_label"], kp["conformal"]["reweighted_to_this_data"]["coverage_per_label"]
+    check(all(cov_rew[t] >= 0.88 for t in diseases) and cov_rew["cvd"] < 0.90, "KNHANES: the coverage rule is not met narrowly (all >= 0.88, CVD below 0.90)")
+    check(cov_rew["cvd"] < cov_plain["cvd"] and kn["K2024"]["conformal"]["reweighted_to_this_data"]["coverage_per_label"]["cvd"] < 0.88,
+          "KNHANES: re-weighting did not lower CVD coverage (to below 0.88 in 2024 alone)")
+    check(cov_rew["hypertension"] > 0.90, "KNHANES: hypertension coverage is not above the target")
+    kn_file = next(p for p in sorted((ROOT / "reports").glob("knhanes_K_*.json"), reverse=True) if not json.loads(p.read_text(encoding="utf-8"))["quick_mode"])
+    kn_rules = json.loads(kn_file.read_text(encoding="utf-8"))["decision_rules"]
+    check(len(kn_rules) == 3 and all(v["transfers"] for v in kn_rules.values()), "KNHANES: the script's own decision rules do not all say 'transfers'")
 
     scr = newest_report("screening_reliability", "older_only_decision")
     for t in ("diabetes", "hypertension"):
