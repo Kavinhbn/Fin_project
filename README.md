@@ -56,6 +56,9 @@ What holds up, and what does not:
 - A later cycle (2021-23) was scored once under a protocol written first: the cascade still beat logistic regression
   (+0.020), but absolute accuracy was lower (0.830 vs 0.847), and it finds adults who do not yet know they are ill less well
   (AUROC 0.836 diabetes, 0.807 hypertension) than already-diagnosed adults.
+- An earlier era (NHANES 1999-2004, 15,077 adults) was also scored once under a protocol written first: all three accuracy
+  claims repeated in each of the three cycles (cascade beats logistic regression by +0.025 and the random forest by +0.009; the added inputs
+  by +0.023) and accuracy did not fall (macro 0.850). The cascade still shows no practical gain over independent XGBoost (+0.0004).
 - One US survey, cross-sectional labels, no external health system: a research prototype, not a clinical tool.
 
 ## Running it

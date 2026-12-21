@@ -419,6 +419,84 @@ MO_DIFFS = (("Gain", "age + sex + predicted risks minus age + sex"),
             ("AddToAll", "all 27 inputs + predicted risks (boosted Cox) minus all 27 inputs (boosted Cox)"))
 
 
+EC_CYCLES = (("", "A-C"), ("A", "A"), ("B", "B"), ("C", "C"))          # macro tag, key in the report; "" = the three cycles pooled
+EC_PAIRS = (("LR", "cascade V1 minus logistic V1"), ("RF", "cascade V1 minus random forest V1"),
+            ("XGB", "cascade V1 minus xgboost independent V1"), ("Inputs", "cascade V1 minus cascade ORIGINAL"),
+            ("VTwo", "cascade V1 minus cascade V2"), ("Full", "cascade FULL minus cascade V1"))
+
+
+def earlier_numbers(put: Any) -> None:
+    """Macros for the NHANES 1999-2004 test (cycles A-C), scored once under paper/PROTOCOL_EARLIER_CYCLES_1999_2004.md."""
+    res = newest("earlier_cycles_ABC", "A-C")
+    for tag, key in EC_CYCLES:
+        c = res[key]
+        p = f"Ec{tag}"
+        put(f"{p}N", f"{c['n']:,}")
+        macro = c["models"]["cascade V1"]["macro"]
+        put(f"{p}Macro", f3(macro["auroc"]))
+        put(f"{p}MacroLo", f3(macro["ci95"][0]))
+        put(f"{p}MacroHi", f3(macro["ci95"][1]))
+        for t, tn in DISEASES:
+            put(f"{p}{tn}", f3(c["models"]["cascade V1"][t]["auroc"]))
+        for name, pair in EC_PAIRS:
+            d = c["paired"][pair]
+            put(f"{p}Pair{name}", sgn4(d["difference"]))
+            put(f"{p}Pair{name}Lo", sgn4(d["ci95"][0]))
+            put(f"{p}Pair{name}Hi", sgn4(d["ci95"][1]))
+    pooled = res["A-C"]
+    put("EcJMacro", f3(res["J"]["models"]["cascade V1"]["macro"]["auroc"]))
+    sub = pooled["complete_exam_subset"]
+    put("EcCompShare", pct0(sub["share_of_adults"]))
+    put("EcCompMacro", f3(sub["models"]["cascade V1"]["macro"]["auroc"]))
+    w = pooled["survey_weighted"]["cascade V1 minus logistic V1"]
+    put("EcWPair", sgn4(w["difference"]))
+    put("EcWPairLo", sgn4(w["ci95"][0]))
+    put("EcWPairHi", sgn4(w["ci95"][1]))
+    for t, tn in DISEASES:
+        put(f"EcEce{tn}", f3(pooled["calibration_cascade_V1"][t]["ece"]))
+        for key, name in (("plain", "Plain"), ("reweighted_to_this_cycle", "Rew")):
+            conf = pooled["conformal_cascade_V1"][key]
+            put(f"EcCov{name}{tn}", f3(conf["coverage_per_label"][t]))
+            put(f"EcUnc{name}{tn}", pct0(conf["uncertain_rate"][t]))
+
+
+def table_earlier() -> None:
+    res = newest("earlier_cycles_ABC", "A-C")
+    cyc = [res[k] for k in ("A", "B", "C", "A-C")]
+
+    def cell(a: float, lo: float, hi: float, signed: bool = False) -> str:
+        fmt = sgn4 if signed else f3
+        return f"{fmt(a)} ({fmt(lo)}, {fmt(hi)})".replace("-", "$-$")
+
+    def pair_row(label: str, key: str) -> str:
+        return f"{label} & " + " & ".join(cell(c["paired"][key]["difference"], *c["paired"][key]["ci95"], signed=True) for c in cyc) + r" \\"
+
+    def disease_row(label: str, t: str) -> str:
+        return f"{label} & " + " & ".join(f3(c["models"]["cascade V1"][t]["auroc"]) for c in cyc) + r" \\"
+
+    def coverage(c: dict[str, Any]) -> str:
+        cov = c["conformal_cascade_V1"]["reweighted_to_this_cycle"]["coverage_per_label"]
+        return " / ".join(f3(cov[t]) for t, _ in DISEASES)
+
+    macro_cells = [cell(c["models"]["cascade V1"]["macro"]["auroc"], *c["models"]["cascade V1"]["macro"]["ci95"]) for c in cyc]
+    lines = [r"\begin{tabular}{lcccc}", r"\toprule",
+             r"Cascade (24 inputs, trained on 2005--2016) & 1999--2000 (A) & 2001--2002 (B) & 2003--2004 (C) & A--C pooled \\", r"\midrule",
+             "Adults scored & " + " & ".join(f"{c['n']:,}" for c in cyc) + r" \\",
+             "Macro AUROC & " + " & ".join(macro_cells) + r" \\",
+             disease_row("Diabetes", "diabetes"), disease_row("Hypertension", "hypertension"), disease_row("CVD", "cvd"),
+             pair_row("Cascade minus logistic regression", "cascade V1 minus logistic V1"),
+             pair_row("Cascade minus random forest", "cascade V1 minus random forest V1"),
+             pair_row("Cascade minus independent XGBoost", "cascade V1 minus xgboost independent V1"),
+             pair_row("24 inputs minus the original 11", "cascade V1 minus cascade ORIGINAL"),
+             pair_row("24 inputs minus 22 (without HDL, creatinine)", "cascade V1 minus cascade V2"),
+             "Survey-weighted: cascade minus logistic regression & " + " & ".join(
+                 cell(c["survey_weighted"]["cascade V1 minus logistic V1"]["difference"], *c["survey_weighted"]["cascade V1 minus logistic V1"]["ci95"],
+                      signed=True) for c in cyc) + r" \\",
+             "Conformal coverage after re-weighting (diabetes / hypertension / CVD) & " + " & ".join(coverage(c) for c in cyc) + r" \\",
+             r"\bottomrule", r"\end{tabular}"]
+    write("earlier.tex", "\n".join(lines) + "\n")
+
+
 def validation_numbers(put: Any) -> None:
     """Macros for the four further validation analyses (cycle 2021-23, undiagnosed adults, subgroup coverage, linked deaths)."""
     res = newest("untouched_cycle_L", "L")
@@ -520,6 +598,7 @@ def validation_numbers(put: Any) -> None:
     put("NiAllHi", sgn4(everything["ci95"][1]))
     put("NiOtherMax", sgn4(max(g["compare"]["macro"]["difference"] for k, g in ni["groups"].items() if k != "self-rated general health")))
     put("ScBandBmiDM", f3(ac["BMI: 30+"]["diabetes"]["age-band calibration"]["coverage"]))
+    earlier_numbers(put)
 
     mort_run = newest_run("mortality_validation", "outcomes")
     put("MoBoot", f"{mort_run['bootstrap_resamples']:,}")
@@ -866,7 +945,7 @@ def numbers() -> None:
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
                table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection,
-               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, numbers, fig_calibration, fig_stability,
+               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, numbers, fig_calibration, fig_stability,
                fig_architecture):
         fn()
         print("ok", fn.__name__)

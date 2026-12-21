@@ -501,7 +501,9 @@ def write_paper(b: Builder) -> None:
         "cycle was [[CovDMStrict]], [[CovHTNStrict]] and [[CovCVDStrict]] against a target of 0.90. The verifier "
         "flagged the defective claims it had rules for but none of the paraphrased-overclaim and wrong-advice "
         "probes. On the later cycle the cascade again beat logistic regression ([[LcPairLR]], 95% CI [[LcPairLRLo]] "
-        "to [[LcPairLRHi]]) but was less accurate overall ([[LcMacro]] against [[LcJMacro]]); it found adults who "
+        "to [[LcPairLRHi]]) but was less accurate overall ([[LcMacro]] against [[LcJMacro]]); on 1999--2004 it beat "
+        "logistic regression again ([[EcPairLR]], [[EcPairLRLo]] to [[EcPairLRHi]]) with no fall in accuracy "
+        "([[EcMacro]]); it found adults who "
         "did not know they were ill less well than diagnosed adults (AUROC [[ScUndxAucDM]] for diabetes, "
         "[[ScUndxAucHTN]] for hypertension) and missed its coverage target for adults aged 60 and over. "
         "**Conclusion:** The cascade is more accurate than the comparison models and about as accurate as "
@@ -693,7 +695,7 @@ def write_paper(b: Builder) -> None:
         "rows while cross-window pairs share none. In run B, same-window models are trained on disjoint chunks (25% "
         "of the smallest window each), so there is no shared-row bias, at the price of smaller models. Run A has "
         "[[StabModelsA]] models ([[StabRepsA]] per window) and run B has [[StabModelsB]] ([[StabRepsB]] per window).")
-    b.p("__Further validation.__ Five analyses were added after the main results, all with models trained on the "
+    b.p("__Further validation.__ Six analyses were added after the main results, all with models trained on the "
         "2005--2016 cycles only. (1) __A later cycle.__ NHANES 2021--2023 ([[LcN]] adults) was scored once. The "
         "protocol, which fixed the models, input sets, comparisons and decision rules, was committed to the public "
         "code repository before any model was scored on that cycle; it has one amendment, also made before scoring, "
@@ -730,13 +732,21 @@ def write_paper(b: Builder) -> None:
         "macro AUROC gain of at least 0.003. The gain was also computed separately for adults who had not been told "
         "of their disease and for those already diagnosed. Doctor-told diagnoses, medicines and health-care use were "
         "left out on principle, because they record that a disease is already diagnosed, which is what the labels "
-        "contain.")
+        "contain. (6) __An earlier era.__ NHANES 1999--2004 (three cycles, [[EcN]] adults) was scored once, "
+        "again under a protocol committed to the public repository beforehand. A claim counted as repeated only if "
+        "the paired 95% interval on the three cycles pooled excluded zero and the point estimate had the same sign "
+        "in each cycle alone. Family history and the vigorous-activity question were not asked before 2005, so the "
+        "24-input model was used. The 1999--2000 creatinine values were corrected with the equation CDC recommends "
+        "for that cycle. CDC documents changes in the HDL method and in the HbA1c instrument across these years "
+        "and prints no usable bridging equation for either, so no adjustment was applied to them; a variant without "
+        "HDL and creatinine was scored to show how much this matters. Neither the models nor the calibration were "
+        "refitted.")
     b.p("The testing setup is as follows. All experiments were run in Python 3.11 on Windows 11 with NumPy 2.4.6, "
         "pandas 3.0.6, scikit-learn 1.9.1, XGBoost 3.2.0, LightGBM 4.7.0, CatBoost 1.2.10, SHAP 0.51.0 and Optuna. "
         "Random seeds were fixed (seed 42) for NumPy, scikit-learn and XGBoost. The main analyses used no survey "
         "weights, patient identifiers or external data. The further validation used the examination weights of the "
-        "2021--2023 cycle and the public-use linked mortality files, and was run in Google Colab (the undiagnosed, "
-        "coverage and mortality analyses with Python 3.13, NumPy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, XGBoost "
+        "2021--2023 and 1999--2004 cycles and the public-use linked mortality files, and was run in Google Colab (the "
+        "1999--2004, undiagnosed, coverage and mortality analyses with Python 3.13, NumPy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, XGBoost "
         "3.4.1 and, for the survival models, lifelines 0.30.3).")
 
     # ---- statistical analysis
@@ -881,6 +891,25 @@ def write_paper(b: Builder) -> None:
         "cycle from its inputs alone it was [[LcCovRewDM]], [[LcCovRewHTN]] and [[LcCovRewCVD]], and "
         "[[LcUncRewDM]], [[LcUncRewHTN]] and [[LcUncRewCVD]] of adults were left uncertain. Hypertension coverage "
         "stayed just under the 0.90 target.")
+    b.p("Table 16 gives the earlier era. With the 24 inputs available, the cascade reached a macro AUROC of "
+        "[[EcMacro]] (95% CI [[EcMacroLo]]--[[EcMacroHi]]) on the [[EcN]] adults of 1999--2004, against [[EcJMacro]] on "
+        "2017--2018 in the same run, so unlike 2021--2023 there was no fall in accuracy. The three accuracy results "
+        "repeated, each with the same sign in each of the three cycles: the cascade was more accurate than logistic "
+        "regression ([[EcPairLR]], 95% CI [[EcPairLRLo]] to [[EcPairLRHi]], and [[EcAPairLR]], [[EcBPairLR]] and "
+        "[[EcCPairLR]] in the three cycles alone) and than the random forest ([[EcPairRF]], [[EcPairRFLo]] to "
+        "[[EcPairRFHi]]), and the added inputs raised accuracy over the original inputs ([[EcPairInputs]], "
+        "[[EcPairInputsLo]] to [[EcPairInputsHi]]). The cascade again showed no practical gain over independent XGBoost "
+        "([[EcPairXGB]], [[EcPairXGBLo]] to [[EcPairXGBHi]]). The comparison with logistic regression was the same "
+        "with survey weights ([[EcWPair]], [[EcWPairLo]] to [[EcWPairHi]]). The 24-input model was only slightly more "
+        "accurate than the version without HDL and creatinine, the two inputs whose measurement changed "
+        "([[EcPairVTwo]], [[EcPairVTwoLo]] to [[EcPairVTwoHi]]), so the result does not hinge on them. The "
+        "production model, which also carries the three inputs never asked in these cycles, was slightly less "
+        "accurate than the 24-input model here ([[EcPairFull]], [[EcPairFullLo]] to [[EcPairFullHi]]). Without refitting, "
+        "calibration stayed good (ECE [[EcEceDM]] for diabetes, [[EcEceHTN]] for hypertension and [[EcEceCVD]] for "
+        "CVD). Conformal coverage was [[EcCovPlainDM]], [[EcCovPlainHTN]] and [[EcCovPlainCVD]] with plain "
+        "calibration and [[EcCovRewDM]], [[EcCovRewHTN]] and [[EcCovRewCVD]] with the calibration re-weighted toward "
+        "the era, with [[EcUncRewDM]], [[EcUncRewHTN]] and [[EcUncRewCVD]] of adults left uncertain; the "
+        "re-weighting, adopted after the 2017--2018 cycle, did no harm here.")
     b.p("Table 12 asks whether the model finds adults who do not yet know they are ill, which is what a screening "
         "tool is for. In 2005--2016, [[ScShareDM]] of the [[ScCasesDM]] diabetes cases and [[ScShareHTN]] of the "
         "[[ScCasesHTN]] hypertension cases had not been told of the disease and were found only by measurement. "
@@ -1005,9 +1034,11 @@ def write_paper(b: Builder) -> None:
         "they are ill (Table 15), which suggests that the 27 inputs already hold most of what these survey "
         "variables can offer.")
     b.p("The limitations of this design are as follows. (1) The evidence comes from one country and one survey "
-        "(NHANES). The main claims were scored once on a later cycle (2021--2023) under a protocol written "
-        "beforehand, but that is a later sample of the same survey, with changed measurements and more missing "
-        "examination data, not an independent health system; a transfer to a hospital dataset was not attempted. (2) The "
+        "(NHANES). The main claims were scored once on a later cycle (2021--2023) and once on an earlier era "
+        "(1999--2004), each under a protocol written beforehand, but those are other samples of the same survey, "
+        "with changed measurements, more missing examination data in the later cycle, and three missing inputs and "
+        "older laboratory methods in the earlier era; they are not an independent health system, and a transfer to "
+        "a hospital dataset was not attempted. (2) The "
         "task is classification of current status in cross-sectional data, not prediction of incident disease; cardiovascular disease "
         "is self-reported, diabetes and hypertension mix self-report, medication and one-time measurements, and "
         "the hypertension threshold is 140/90 mmHg with no 130/80 sensitivity analysis. (3) The main analyses used no "
@@ -1031,7 +1062,8 @@ def write_paper(b: Builder) -> None:
         "patients. The re-weighting was adopted after plain calibration under-covered on the test cycle, so its "
         "behaviour on that cycle is not independent evidence; the earlier cycles in Table 6 are, and so is the "
         "2021--2023 cycle, where re-weighting raised CVD coverage from [[LcCovPlainCVD]] to [[LcCovRewCVD]] while "
-        "hypertension stayed at [[LcCovRewHTN]], just under the target. (10) A question "
+        "hypertension stayed at [[LcCovRewHTN]], just under the target, and so is 1999--2004, where re-weighted "
+        "coverage was [[EcCovRewDM]], [[EcCovRewHTN]] and [[EcCovRewCVD]]. (10) A question "
         "about alcohol use was dropped because the test cycle lacks it. (11) In the analysis of adults who do not "
         "know they are ill, \u201cundiagnosed\u201d rests on what adults reported and on one measurement, and the "
         "death analysis uses CDC's public-use linked files without survey weights; the three scores are built from "
@@ -1059,7 +1091,8 @@ def write_paper(b: Builder) -> None:
         "against [[MacroStrictXGB]]. It is more accurate than logistic regression and the random forest, with paired "
         "intervals that exclude zero, and re-weighted conformal calibration keeps coverage at the 0.90 target on the "
         "later cycle. These results held on a second, later survey cycle that was scored once under a written "
-        "protocol, with lower absolute accuracy ([[LcMacro]] against [[LcJMacro]]). Two limits matter for use: the "
+        "protocol, with lower absolute accuracy ([[LcMacro]] against [[LcJMacro]]), and on an earlier era "
+        "(1999--2004), where accuracy did not fall ([[EcMacro]]). Two limits matter for use: the "
         "model finds adults who do not know they are ill less well than adults already diagnosed, and its "
         "90% coverage target is missed for adults aged 60 and over, which a separate calibration for that group "
         "repairs for diabetes and CVD at little cost but not for hypertension. Eight further groups of inputs did "
@@ -1155,6 +1188,14 @@ def write_paper(b: Builder) -> None:
             "least four cycles, better in every cycle where recorded, interval above zero, and a gain of at least "
             "0.003. Self-rated general health passed the rule but was not added, because its gain is confined to adults "
             "already diagnosed (see text).", font_pt=10)
+    b.page_break()
+    b.table(16, "earlier.tex",
+            "The cascade on NHANES 1999--2004, an earlier era that took no part in model development and was scored once "
+            "under a protocol written beforehand: each of the three cycles and the three pooled (the main test). The 24 "
+            "inputs exist in all three cycles; models were trained on 2005--2016 only, with the same code as Table 11. "
+            "Differences are paired bootstrap estimates of macro AUROC with 95% intervals (1,000 resamples pooled, 300 for "
+            "each single cycle). The 22-input model leaves out HDL and creatinine, whose measurement CDC documents as "
+            "changed.", font_pt=9)
     b.page_break()
     b.figure("calibration.png", 4.9, 2,
              "Reliability of the cascade on the test cycle, pooled over the three diseases (10 equal-width bins "
@@ -1272,6 +1313,24 @@ def verify_claims() -> None:
           "re-weighting did not lift CVD coverage on 2021-2023 from below to at least 0.90")
     check(0.89 <= conf["reweighted_to_this_cycle"]["coverage_per_label"]["hypertension"] < 0.90, "hypertension coverage on 2021-2023 is not 'just under' 0.90")
     check(all(later["calibration_cascade_V1"][t]["ece"] < 0.03 for t in diseases), "calibration on 2021-2023 is not 'good' (ECE under 0.03)")
+
+    check((ROOT / "paper" / "PROTOCOL_EARLIER_CYCLES_1999_2004.md").exists(), "the written protocol for 1999-2004 is not in the repository")
+    early = newest_report("earlier_cycles_ABC", "A-C")
+    pooled, singles = early["A-C"], [early[k] for k in ("A", "B", "C")]
+    for key in ("cascade V1 minus logistic V1", "cascade V1 minus random forest V1", "cascade V1 minus cascade ORIGINAL"):      # the protocol's decision rule
+        check(pooled["paired"][key]["ci95"][0] > 0 and all(c["paired"][key]["difference"] > 0 for c in singles),
+              f"1999-2004: '{key}' does not repeat by the protocol's rule (pooled interval above zero and positive in each cycle)")
+    xgb = pooled["paired"]["cascade V1 minus xgboost independent V1"]
+    check(abs(xgb["difference"]) < 0.001 and xgb["ci95"][0] < 0.0001, "1999-2004: the cascade is not practically equal to independent XGBoost")
+    check(pooled["models"]["cascade V1"]["macro"]["auroc"] >= early["J"]["models"]["cascade V1"]["macro"]["auroc"],
+          "1999-2004: macro AUROC is lower than on 2017-2018, so 'no fall' is wrong")
+    check(pooled["survey_weighted"]["cascade V1 minus logistic V1"]["ci95"][0] > 0, "1999-2004: the survey-weighted difference does not exclude zero")
+    v2, full = pooled["paired"]["cascade V1 minus cascade V2"], pooled["paired"]["cascade FULL minus cascade V1"]
+    check(0 < v2["difference"] < 0.003 and v2["ci95"][0] > 0, "1999-2004: the 24-input model is not slightly more accurate than the 22-input model")
+    check(-0.003 < full["difference"] < 0 and full["ci95"][1] < 0, "1999-2004: the 27-input model is not slightly less accurate than the 24-input model")
+    check(all(pooled["calibration_cascade_V1"][t]["ece"] < 0.03 for t in diseases), "1999-2004: calibration is not 'good' (ECE under 0.03)")
+    check(all(pooled["conformal_cascade_V1"]["reweighted_to_this_cycle"]["coverage_per_label"][t] >= 0.90 for t in diseases),
+          "1999-2004: re-weighted coverage is below the 0.90 target for some disease")
 
     scr = newest_report("screening_reliability", "older_only_decision")
     for t in ("diabetes", "hypertension"):
