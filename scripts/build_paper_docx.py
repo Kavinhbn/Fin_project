@@ -705,7 +705,7 @@ def write_paper(b: Builder) -> None:
         "rows while cross-window pairs share none. In run B, same-window models are trained on disjoint chunks (25% "
         "of the smallest window each), so there is no shared-row bias, at the price of smaller models. Run A has "
         "[[StabModelsA]] models ([[StabRepsA]] per window) and run B has [[StabModelsB]] ([[StabRepsB]] per window).")
-    b.p("__Further validation.__ Four analyses were added after the main results, all with models trained on the "
+    b.p("__Further validation.__ Five analyses were added after the main results, all with models trained on the "
         "2005--2016 cycles only. (1) __A later cycle.__ NHANES 2021--2023 ([[LcN]] adults) was scored once. The "
         "protocol, which fixed the models, input sets, comparisons and decision rules, was committed to the public "
         "code repository before any model was scored on that cycle; it has one amendment, also made before scoring, "
@@ -724,13 +724,25 @@ def write_paper(b: Builder) -> None:
         "was compared with adults without the disease by AUROC with a bootstrap interval, and the share of each "
         "group among the [[ScFlagShare]] of adults with the highest scores was computed. (3) __Coverage inside "
         "groups.__ Conformal coverage and the share of uncertain answers were computed within sex, age, ethnicity "
-        "and BMI groups for the calibration used in the model, for one calibration per age band, and for the wider "
-        "of the two sets for each adult. (4) __Linked deaths.__ Adults examined in 2005--2016 were linked to the "
+        "and BMI groups for the calibration used in the model, for one calibration per age band, for the wider "
+        "of the two sets for each adult, and for a rule that gives only adults aged 60 and over the age-band "
+        "calibration; its adoption criteria (90% coverage at 60 and over, no group losing more than one point of "
+        "coverage, and at most five more points of uncertain answers among all adults) were written down before it "
+        "was run, separately for each disease. (4) __Linked deaths.__ Adults examined in 2005--2016 were linked to the "
         "public-use mortality files of the National Center for Health Statistics (deaths to 31 December 2019). The "
         "leave-one-cycle-out scores entered Cox models with age and sex, and models were compared by Harrell's "
         "C-index in 5-fold cross-validation, with bootstrap intervals for paired differences. A boosted survival model "
         "on all 27 inputs was the ceiling against which the three scores had to be judged. Death rates were compared "
-        "between the highest and lowest third of the scores drawn within five-year age bands.")
+        "between the highest and lowest third of the scores drawn within five-year age bands. (5) __Further "
+        "inputs.__ Eight groups of inputs that the model does not use (sleep hours, physical activity and sitting "
+        "time, serum cotinine, blood lead and cadmium, C-reactive protein, a depression score, self-rated general "
+        "health and one 24-hour dietary recall) were each added to the 27 inputs in leave-one-cycle-out validation on "
+        "2005--2016, under one rule fixed in advance: recorded for at least half of the adults in at least four of "
+        "the six cycles, better in every cycle where recorded, a paired 95% bootstrap interval above zero, and a "
+        "macro AUROC gain of at least 0.003. The gain was also computed separately for adults who had not been told "
+        "of their disease and for those already diagnosed. Doctor-told diagnoses, medicines and health-care use were "
+        "left out on principle, because they record that a disease is already diagnosed, which is what the labels "
+        "contain.")
     b.p("The testing setup is as follows. All experiments were run in Python 3.11 on Windows 11 with NumPy 2.4.6, "
         "pandas 3.0.6, scikit-learn 1.9.1, XGBoost 3.2.0, LightGBM 4.7.0, CatBoost 1.2.10, SHAP 0.51.0 and Optuna. "
         "Random seeds were fixed (seed 42) for NumPy, scikit-learn and XGBoost. The main analyses used no survey "
@@ -902,7 +914,16 @@ def write_paper(b: Builder) -> None:
         "uncertain from [[ScUncShipDM]], [[ScUncShipHTN]] and [[ScUncShipCVD]] to [[ScUncBandDM]], [[ScUncBandHTN]] "
         "and [[ScUncBandCVD]], and it did not remove the shortfall in every group (diabetes with BMI 30 or more: "
         "[[ScBandBmiDM]]). Taking the wider of the two sets for each adult kept coverage but left [[ScUncUnionDM]], "
-        "[[ScUncUnionHTN]] and [[ScUncUnionCVD]] uncertain. An uncertain answer carries no information about the "
+        "[[ScUncUnionHTN]] and [[ScUncUnionCVD]] uncertain. Giving only adults aged 60 and over their own age-band "
+        "calibration, a rule suggested by reading this table and therefore exploratory, met the criteria fixed in "
+        "advance for diabetes and CVD and not for hypertension. At 60 and over it lifted coverage to [[ScRuleCovDM]] "
+        "and [[ScRuleCovCVD]] while the share of uncertain answers moved from [[ScShipUncOldDM]] to "
+        "[[ScRuleUncOldDM]] and from [[ScShipUncOldCVD]] to [[ScRuleUncOldCVD]], which is [[ScRuleExtraDM]] and "
+        "[[ScRuleExtraCVD]] points more among all adults. For hypertension it lifted coverage to [[ScRuleCovHTN]] "
+        "but raised uncertain answers among all adults by [[ScRuleExtraHTN]] points. The same rule lifted diabetes "
+        "coverage for Black adults from [[ScCovBlackDM]] to [[ScRuleCovBlackDM]] without using ethnicity, and for "
+        "adults with BMI 30 or more to [[ScRuleCovBmiDM]]. It rests on the 2005--2016 cycles only and was not "
+        "applied to the model. An uncertain answer carries no information about the "
         "adult: the disease rate among adults answered \u201cuncertain\u201d was [[ScIllUncDM]] for diabetes (overall "
         "[[ScPrevDM]]), [[ScIllUncHTN]] for hypertension ([[ScPrevHTN]]) and [[ScIllUncCVD]] for CVD ([[ScPrevCVD]]), "
         "whereas the confident answers separated well (diabetes: [[ScIllNoDM]] ill among \u201cno\u201d answers and "
@@ -924,6 +945,16 @@ def write_paper(b: Builder) -> None:
         "[[MoAddToAllHi]]) and little for heart or stroke death ([[MoCvAddToAll]], [[MoCvAddToAllLo]] to "
         "[[MoCvAddToAllHi]]). The scores summarise inputs, among them kidney and blood measurements that predict "
         "death by themselves; they are not a better predictor of death than those inputs.")
+    b.p("Table 15 shows the search for further inputs. Of the [[NiGroups]] groups added one at a time to the 27 "
+        "inputs, only self-rated general health met the rule fixed in advance (macro AUROC gain [[NiHealth]], 95% CI "
+        "[[NiHealthLo]] to [[NiHealthHi]], better in every cycle). Its gain came from adults who already knew they "
+        "were ill: among adults already diagnosed it raised AUROC by [[NiHealthDxDM]] for diabetes and "
+        "[[NiHealthDxHTN]] for hypertension, whereas among adults who had not been told it lowered it by "
+        "[[NiHealthUndxDM]] (95% CI [[NiHealthUndxLoDM]] to [[NiHealthUndxHiDM]]) and [[NiHealthUndxHTN]] "
+        "([[NiHealthUndxLoHTN]] to [[NiHealthUndxHiHTN]]). A rating of one's own health therefore records a known "
+        "diagnosis and does not help find new cases, so it was not added to the model. No other group reached the "
+        "minimum useful gain; the largest, for the depression score, was [[NiPhq]], and all [[NiGroups]] together "
+        "gave [[NiAll]] (95% CI [[NiAllLo]] to [[NiAllHi]]), most of it from self-rated health.")
     b.in_result = False
 
     # ---- discussion
@@ -973,13 +1004,18 @@ def write_paper(b: Builder) -> None:
         "headline AUROC suggests: it picks out adults who do not know they are ill less well than adults already "
         "diagnosed (AUROC [[ScUndxAucDM]] and [[ScUndxAucHTN]]), and flagging the top fifth of scores finds only "
         "[[ScUndxCatchHTN]] of undiagnosed hypertension. Its statements of uncertainty are honest on average and not "
-        "in every group: the 90% target is missed for older adults, and the fixes we tried trade that shortfall for "
-        "many more uncertain answers (Table 13). A plausible reading, which we did not test, is that inside a "
+        "in every group: the 90% target is missed for older adults, and most of the fixes we tried trade that "
+        "shortfall for many more uncertain answers (Table 13); the exception is a separate calibration for adults "
+        "aged 60 and over, which restored coverage for diabetes and CVD for under one point more uncertain answers "
+        "among all adults, but not for hypertension. A plausible reading, which we did not test, is that inside a "
         "narrower group the inputs carry less information, so a guarantee that holds there needs wider sets. The link "
         "to later deaths shows that the scores follow real health status, but the comparison with all 27 inputs shows "
         "that they summarise those inputs and do not add knowledge beyond them. Because the later cycle was scored "
         "once, any further choice of models, inputs or calibration that used it would need a new untouched cycle; the "
-        "age-band calibration was examined on the 2005--2016 cycles only and has not been adopted.")
+        "60-and-over calibration rule was examined on the 2005--2016 cycles only and has not been applied to the "
+        "model. A search over eight further groups of inputs found nothing that helps find adults who do not know "
+        "they are ill (Table 15), which suggests that the 27 inputs already hold most of what these survey "
+        "variables can offer.")
     b.p("The limitations of this design are as follows. (1) The evidence comes from one country and one survey "
         "(NHANES). The main claims were scored once on a later cycle (2021--2023) under a protocol written "
         "beforehand, but that is a later sample of the same survey, with changed measurements and more missing "
@@ -1037,8 +1073,10 @@ def write_paper(b: Builder) -> None:
         "later cycle. These results held on a second, later survey cycle that was scored once under a written "
         "protocol, with lower absolute accuracy ([[LcMacro]] against [[LcJMacro]]). Two limits matter for use: the "
         "model finds adults who do not know they are ill less well than adults already diagnosed, and its "
-        "90% coverage target is missed for adults aged 60 and over, where the available fixes cost many more "
-        "uncertain answers. Its scores follow later deaths but add little to the inputs they summarise.")
+        "90% coverage target is missed for adults aged 60 and over, which a separate calibration for that group "
+        "repairs for diabetes and CVD at little cost but not for hypertension. Eight further groups of inputs did "
+        "not help find undiagnosed adults, and the scores follow later deaths but add little to the inputs they "
+        "summarise.")
 
     # ---- tables and figures (one per page, as in the sample)
     b.page_break()
@@ -1122,6 +1160,13 @@ def write_paper(b: Builder) -> None:
             "by the end of 2019 among adults examined in 2005--2016, from 5-fold cross-validation. The three predicted "
             "risks are the leave-one-cycle-out diabetes, hypertension and CVD probabilities. The last two rows give the "
             "paired difference made by adding them.", font_pt=10)
+    b.page_break()
+    b.table(15, "new_inputs.tex",
+            "Eight groups of inputs added one at a time to the 27 inputs (leave-one-cycle-out on 2005--2016, strict "
+            "mode, [[NiBoot]] bootstrap resamples). The rule fixed in advance: recorded for half of the adults in at "
+            "least four cycles, better in every cycle where recorded, interval above zero, and a gain of at least "
+            "0.003. Self-rated general health passed the rule but was not added, because its gain is confined to adults "
+            "already diagnosed (see text).", font_pt=10)
     b.page_break()
     b.figure("calibration.png", 4.9, 2,
              "Reliability of the cascade on the test cycle, pooled over the three diseases (10 equal-width bins "
@@ -1240,7 +1285,7 @@ def verify_claims() -> None:
     check(0.89 <= conf["reweighted_to_this_cycle"]["coverage_per_label"]["hypertension"] < 0.90, "hypertension coverage on 2021-2023 is not 'just under' 0.90")
     check(all(later["calibration_cascade_V1"][t]["ece"] < 0.03 for t in diseases), "calibration on 2021-2023 is not 'good' (ECE under 0.03)")
 
-    scr = newest_report("screening_reliability", "age_calibration")
+    scr = newest_report("screening_reliability", "older_only_decision")
     for t in ("diabetes", "hypertension"):
         u = scr["undiagnosed"][t]
         check(u["undiagnosed"]["ci95"][1] < u["already diagnosed"]["ci95"][0], f"{t}: undiagnosed AUROC is not clearly below already-diagnosed")
@@ -1263,6 +1308,27 @@ def verify_claims() -> None:
     bmi = ages["BMI: 30+"]["diabetes"]
     check(bmi["shipped (re-weighted)"]["ci95"][1] < 0.90 and bmi["age-band calibration"]["coverage"] < 0.90,
           "diabetes coverage for BMI 30+ is not short under both rules")
+
+    rule = scr["older_only_decision"]
+    check(rule["diabetes"]["adopt"] and rule["cvd"]["adopt"] and not rule["hypertension"]["adopt"],
+          "the 60-and-over rule does not pass for diabetes and CVD and fail for hypertension")
+    check(all(rule[t]["extra_uncertain_all_adults"] < 0.01 for t in ("diabetes", "cvd")) and rule["hypertension"]["extra_uncertain_all_adults"] > 0.05,
+          "the extra uncertain answers of the 60-and-over rule are not 'under one point' for diabetes and CVD and over five for hypertension")
+    check(ages["ethnicity: Non-Hispanic Black"]["diabetes"]["age 60+ only"]["coverage"] >= 0.90
+          > ages["ethnicity: Non-Hispanic Black"]["diabetes"]["shipped (re-weighted)"]["coverage"], "the 60-and-over rule does not lift Black adults' diabetes coverage to 0.90")
+    check(ages["BMI: 30+"]["diabetes"]["age 60+ only"]["coverage"] < 0.90, "diabetes coverage at BMI 30+ reaches 0.90 under the 60-and-over rule")
+
+    ni = newest_report("new_inputs", "groups")
+    groups = ni["groups"]
+    check(ni["adopted"] == ["self-rated general health"], "the rule did not adopt self-rated health alone")
+    health = groups["self-rated general health"]["by_awareness"]
+    check(all(health[t]["undiagnosed"]["ci95"][1] < 0 < health[t]["already diagnosed"]["ci95"][0] for t in ("diabetes", "hypertension")),
+          "self-rated health does not help only adults already diagnosed")
+    others = {k: g["compare"]["macro"]["difference"] for k, g in groups.items() if k != "self-rated general health"}
+    check(max(others.values()) < 0.003 and max(others, key=lambda k: others[k]) == "mood (PHQ-9 depression score)",
+          "another input group reaches the minimum gain, or the depression score is not the largest")
+    check(groups["self-rated general health"]["compare"]["macro"]["difference"] > 0.5 * ni["all_together"]["compare"]["macro"]["difference"],
+          "self-rated health is not most of the gain of all eight groups")
 
     mort = newest_report("mortality_validation", "outcomes")["outcomes"]
     for name, o in mort.items():

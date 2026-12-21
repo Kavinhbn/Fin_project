@@ -406,6 +406,9 @@ def newest(prefix: str, needs: str) -> dict[str, Any]:
 DISEASES = (("diabetes", "DM"), ("hypertension", "HTN"), ("cvd", "CVD"))
 LC_PAIRS = (("LR", "cascade V1 minus logistic V1"), ("RF", "cascade V1 minus random forest V1"),
             ("XGB", "cascade V1 minus xgboost independent V1"), ("Inputs", "cascade V1 minus cascade ORIGINAL"))
+NI_GROUPS = (("sleep hours", "Sleep"), ("physical activity and sitting", "Activity"), ("tobacco smoke exposure (serum cotinine)", "Cotinine"),
+             ("blood lead and cadmium", "Metals"), ("inflammation (C-reactive protein)", "Crp"), ("mood (PHQ-9 depression score)", "Phq"),
+             ("self-rated general health", "Health"), ("diet (one 24-hour recall)", "Diet"))
 MO_OUTCOMES = (("", "death from any cause"), ("Cv", "death from heart disease or stroke"))
 MO_MODELS = (("AgeSex", "age + sex"), ("Risks", "predicted risks only"), ("AgeSexRisks", "age + sex + predicted risks"),
              ("BmiSmoke", "age + sex + BMI + smoking"), ("All", "all 27 inputs (boosted Cox)"),
@@ -450,7 +453,7 @@ def validation_numbers(put: Any) -> None:
             put(f"LcUnc{name}{tn}", pct0(conf["uncertain_rate"][t]))
     put("LcWeightedMacro", f3(L["survey_weighted"]["cascade V1"]["weighted_macro_auroc"]))
 
-    scr = newest("screening_reliability", "age_calibration")
+    scr = newest("screening_reliability", "older_only_decision")
     for t, tn in DISEASES[:2]:
         u = scr["undiagnosed"][t]
         put(f"ScCases{tn}", f"{u['cases']:,}")
@@ -480,7 +483,42 @@ def validation_numbers(put: Any) -> None:
         put(f"ScIllUnc{tn}", pct1(buckets["uncertain"]["disease_rate"]))
         put(f"ScIllYes{tn}", pct1(buckets["confident yes"]["disease_rate"]))
         put(f"ScShareUnc{tn}", pct0(buckets["uncertain"]["share"]))
+    for t, tn in DISEASES:
+        d = scr["older_only_decision"][t]
+        put(f"ScRuleCov{tn}", f3(d["coverage_older_rule"]))
+        put(f"ScShipUncOld{tn}", pct1(d["uncertain_older_shipped"]))
+        put(f"ScRuleUncOld{tn}", pct1(d["uncertain_older_rule"]))
+        put(f"ScRuleExtra{tn}", f"{100 * d['extra_uncertain_all_adults']:.1f}")
+        put(f"ScRulePass{tn}", "passed" if d["adopt"] else "did not pass")
+    black = ac["ethnicity: Non-Hispanic Black"]["diabetes"]
+    put("ScCovBlackDM", f3(black["shipped (re-weighted)"]["coverage"]))
+    put("ScRuleCovBlackDM", f3(black["age 60+ only"]["coverage"]))
+    put("ScRuleCovBmiDM", f3(ac["BMI: 30+"]["diabetes"]["age 60+ only"]["coverage"]))
     put("ScCovBmiDM", f3(ac["BMI: 30+"]["diabetes"]["shipped (re-weighted)"]["coverage"]))
+
+    ni_run = newest_run("new_inputs", "groups")
+    ni = ni_run["results"]
+    put("NiGroups", str(len(ni["groups"])))
+    put("NiBoot", f"{ni_run['bootstrap_resamples']:,}")
+    for key, name in NI_GROUPS:
+        m = ni["groups"][key]["compare"]["macro"]
+        put(f"Ni{name}", sgn4(m["difference"]))
+        put(f"Ni{name}Lo", sgn4(m["ci95"][0]))
+        put(f"Ni{name}Hi", sgn4(m["ci95"][1]))
+    health = ni["groups"]["self-rated general health"]
+    for t, tn in DISEASES:
+        put(f"NiHealth{tn}", sgn4(health["compare"]["per_head"][t]["difference"]))
+    for t, tn in DISEASES[:2]:
+        for who, key in (("Undx", "undiagnosed"), ("Dx", "already diagnosed")):
+            v = health["by_awareness"][t][key]
+            put(f"NiHealth{who}{tn}", sgn4(v["difference"]))
+            put(f"NiHealth{who}Lo{tn}", sgn4(v["ci95"][0]))
+            put(f"NiHealth{who}Hi{tn}", sgn4(v["ci95"][1]))
+    everything = ni["all_together"]["compare"]["macro"]
+    put("NiAll", sgn4(everything["difference"]))
+    put("NiAllLo", sgn4(everything["ci95"][0]))
+    put("NiAllHi", sgn4(everything["ci95"][1]))
+    put("NiOtherMax", sgn4(max(g["compare"]["macro"]["difference"] for k, g in ni["groups"].items() if k != "self-rated general health")))
     put("ScBandBmiDM", f3(ac["BMI: 30+"]["diabetes"]["age-band calibration"]["coverage"]))
 
     mort_run = newest_run("mortality_validation", "outcomes")
@@ -511,6 +549,22 @@ def validation_numbers(put: Any) -> None:
         for t, tn in DISEASES:
             put(f"Mo{tag}HR{tn}", f"{o['hazard_ratios_per_sd_each_risk_alone'][f'risk_{t}']['hazard_ratio']:.2f}")
             put(f"Mo{tag}HRJoint{tn}", f"{o['hazard_ratios_per_sd'][f'risk_{t}']['hazard_ratio']:.2f}")
+
+
+def table_new_inputs() -> None:
+    ni = newest("new_inputs", "groups")
+    lines = [r"\begin{tabular}{llccc}", r"\toprule",
+             r"Group added to the 27 inputs & How it is collected & Macro AUROC gain (95\% CI) & Cycles better / recorded & Passed the rule \\", r"\midrule"]
+    for key, _ in NI_GROUPS:
+        g = ni["groups"][key]
+        m, d = g["compare"]["macro"], g["decision"]
+        gain = f"{sgn4(m['difference'])} ({sgn4(m['ci95'][0])}, {sgn4(m['ci95'][1])})".replace("-", "$-$")
+        lines.append(f"{key[0].upper() + key[1:]} & {g['how_collected']} & {gain} & {len(d['cycles_better'])} / {len(d['eligible_cycles'])} & "
+                     f"{'Yes' if d['adopt'] else 'No'} \\\\")
+    allm = ni["all_together"]["compare"]["macro"]
+    lines += [r"\midrule", f"All eight together & & {sgn4(allm['difference'])} ({sgn4(allm['ci95'][0])}, {sgn4(allm['ci95'][1])}) & & \\\\",
+              r"\bottomrule", r"\end{tabular}"]
+    write("new_inputs.tex", "\n".join(lines) + "\n")
 
 
 def table_untouched() -> None:
@@ -552,7 +606,7 @@ def table_untouched() -> None:
 
 
 def table_undiagnosed() -> None:
-    u = newest("screening_reliability", "age_calibration")["undiagnosed"]
+    u = newest("screening_reliability", "older_only_decision")["undiagnosed"]
     lines = [r"\begin{tabular}{llccc}", r"\toprule",
              r"Disease & Cases & Number & AUROC against healthy adults (95\% CI) & Cases found in the top 20\% of scores \\", r"\midrule"]
     for t, name in (("diabetes", "Diabetes"), ("hypertension", "Hypertension")):
@@ -565,7 +619,7 @@ def table_undiagnosed() -> None:
 
 
 def table_age_coverage() -> None:
-    ac = newest("screening_reliability", "age_calibration")["age_calibration"]
+    ac = newest("screening_reliability", "older_only_decision")["age_calibration"]
     lines = [r"\begin{tabular}{llcccc}", r"\toprule",
              r" & & \multicolumn{2}{c}{Shipped (re-weighted) sets} & \multicolumn{2}{c}{One set per age band} \\",
              r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}",
@@ -812,7 +866,7 @@ def numbers() -> None:
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
                table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection,
-               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, numbers, fig_calibration, fig_stability,
+               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, numbers, fig_calibration, fig_stability,
                fig_architecture):
         fn()
         print("ok", fn.__name__)
