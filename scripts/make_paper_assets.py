@@ -916,6 +916,104 @@ def table_mortality() -> None:
     write("mortality.tex", "\n".join(lines) + "\n")
 
 
+# ---------------------------------------------------------------- Neural models and clinical risk scores (Colab run)
+BS_MODELS = (("logistic_regression", "Lr", "Logistic regression"), ("random_forest", "Rf", "Random forest"),
+             ("lightgbm", "Lgbm", "LightGBM"), ("catboost", "Cb", "CatBoost"),
+             ("xgboost_independent", "Xgb", "XGBoost, independent heads"), ("xgboost_cascade", "Casc", "XGBoost cascade (this work)"),
+             ("mlp", "Mlp", "MLP 128-64-32"), ("realmlp", "Real", "RealMLP"), ("tabnet", "Tab", "TabNet"),
+             ("tabtransformer", "Tt", "TabTransformer"), ("age_sex_bmi", "Simple", "Logistic regression, age + sex + BMI only"))
+RS_SCORES = (("pce", "Pce"), ("framingham", "Fr"))
+
+
+def baselines_run() -> dict[str, Any]:
+    """The newest complete reports/baselines_positioning_<stamp>.json: a full run of scripts/colab_baselines_and_positioning.py,
+    never a --quick one, with every model scored (a NOT RUN row would leave a hole in the table)."""
+    for path in sorted(R.glob("baselines_positioning_*.json"), reverse=True):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not data.get("quick_mode") and all(m.get("status") == "ok" for m in data["models"].values()) \
+                and all(sc.get("status") == "ok" for sc in data["clinical_scores"].values()):
+            return data
+    raise FileNotFoundError("no complete (not quick, nothing NOT RUN) reports/baselines_positioning_*.json")
+
+
+def ci_cell(a: float, lo: float, hi: float, signed: bool = False) -> str:
+    fmt = sgn4 if signed else f3
+    return f"{fmt(a)} ({fmt(lo)}, {fmt(hi)})".replace("-", "$-$")
+
+
+def table_baselines() -> None:
+    run = baselines_run()
+    models = run["models"]
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
+             r"Model & Diabetes & Hypertension & CVD & Macro AUROC (95\% CI) & Cascade minus model (95\% CI) \\", r"\midrule"]
+    for key, _, label in BS_MODELS:
+        m = models[key]
+        diff = ("--" if key == "xgboost_cascade"
+                else ci_cell(m["cascade_minus_this"]["difference"], *m["cascade_minus_this"]["ci95"], signed=True))
+        lines.append(f"{label} & " + " & ".join(f3(m["per_label"][t]["auroc"]) for t, _ in DISEASES)
+                     + f" & {ci_cell(m['macro_auroc'], *m['macro_auroc_ci95'])} & {diff} " + r"\\")
+        if key in ("xgboost_independent", "xgboost_cascade", "tabtransformer"):
+            lines.append(r"\midrule")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("baselines.tex", "\n".join(lines) + "\n")
+
+
+def table_risk_scores() -> None:
+    run = baselines_run()
+    sc = run["clinical_scores"]
+    cols = [sc[k] for k, _ in RS_SCORES]
+
+    def row(label: str, f: Any) -> str:
+        return f"{label} & " + " & ".join(f(c) for c in cols) + r" \\"
+
+    lines = [r"\begin{tabular}{lcc}", r"\toprule",
+             r"CVD, 2017--2018 test adults & Pooled Cohort Equations (2013) & Framingham general CVD (2008) \\", r"\midrule",
+             row("Ages scored", lambda c: f"{c['age_range'][0]}--{c['age_range'][1]}"),
+             row("Adults scored (share of the test adults)", lambda c: f"{c['n_rows']:,} ({pct0(c['share_of_test'])})"),
+             row("CVD prevalence in those adults", lambda c: pct1(c["cvd_prevalence"])),
+             row("AUROC of the risk score (95\\% CI)", lambda c: ci_cell(c["auroc"]["score"], *c["auroc_ci95"]["score"])),
+             row("AUROC of the cascade, same adults", lambda c: ci_cell(c["auroc"]["xgboost_cascade"], *c["auroc_ci95"]["xgboost_cascade"])),
+             row("AUROC of logistic regression, same adults", lambda c: ci_cell(c["auroc"]["logistic_regression"], *c["auroc_ci95"]["logistic_regression"])),
+             row("AUROC of age + sex + BMI regression, same adults", lambda c: ci_cell(c["auroc"]["age_sex_bmi"], *c["auroc_ci95"]["age_sex_bmi"])),
+             row("Cascade minus risk score, paired (95\\% CI)",
+                 lambda c: ci_cell(c["cascade_minus_score"]["difference"], *c["cascade_minus_score"]["ci95"], signed=True)),
+             r"\bottomrule", r"\end{tabular}"]
+    write("risk_scores.tex", "\n".join(lines) + "\n")
+
+
+def baseline_numbers(put: Any) -> None:
+    """Macros for the neural-model and clinical-risk-score comparison (public NHANES, cycle J as a comparison, not an untouched test)."""
+    run = baselines_run()
+    put("BsBoot", f"{run['resamples']:,}")
+    put("BsNTest", f"{run['n_test']:,}")
+    for key, tag, _ in BS_MODELS:
+        m = run["models"][key]
+        put(f"Bs{tag}Macro", f3(m["macro_auroc"]))
+        put(f"Bs{tag}MacroLo", f3(m["macro_auroc_ci95"][0]))
+        put(f"Bs{tag}MacroHi", f3(m["macro_auroc_ci95"][1]))
+        put(f"Bs{tag}Ece", f3(m["macro_ece"]))
+        if key != "xgboost_cascade":
+            d = m["cascade_minus_this"]
+            put(f"Bs{tag}Diff", sgn4(d["difference"]))
+            put(f"Bs{tag}DiffLo", sgn4(d["ci95"][0]))
+            put(f"Bs{tag}DiffHi", sgn4(d["ci95"][1]))
+    for key, tag in RS_SCORES:
+        c = run["clinical_scores"][key]
+        put(f"Rs{tag}AgeLo", str(c["age_range"][0]))
+        put(f"Rs{tag}AgeHi", str(c["age_range"][1]))
+        put(f"Rs{tag}N", f"{c['n_rows']:,}")
+        put(f"Rs{tag}Share", pct0(c["share_of_test"]))
+        put(f"Rs{tag}Prev", pct1(c["cvd_prevalence"]))
+        for name, k in (("Auc", "score"), ("Casc", "xgboost_cascade"), ("Lr", "logistic_regression"), ("Simple", "age_sex_bmi")):
+            put(f"Rs{tag}{name}", f3(c["auroc"][k]))
+        put(f"Rs{tag}AucLo", f3(c["auroc_ci95"]["score"][0]))
+        put(f"Rs{tag}AucHi", f3(c["auroc_ci95"]["score"][1]))
+        d = c["cascade_minus_score"]
+        put(f"Rs{tag}Diff", sgn4(d["difference"]))
+        put(f"Rs{tag}DiffLo", sgn4(d["ci95"][0]))
+        put(f"Rs{tag}DiffHi", sgn4(d["ci95"][1]))
+
+
 # ---------------------------------------------------------------- Macros for numbers quoted in the text
 def numbers() -> None:
     """paper/tables/numbers.tex: one \\newcommand per number the prose quotes, so the text cannot drift from reports/."""
@@ -1113,6 +1211,7 @@ def numbers() -> None:
     put("LlmFlagged", str(sum(w["groq_writer"]["total_claims_flagged"] for w in (base, low, nv))))
 
     validation_numbers(put)
+    baseline_numbers(put)
 
     body = "% Generated by scripts/make_paper_assets.py from reports/*.json. Do not edit by hand.\n"
     body += "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items())
@@ -1122,7 +1221,7 @@ def numbers() -> None:
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
                table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection,
-               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, numbers, fig_calibration, fig_stability,
+               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, numbers, fig_calibration, fig_stability,
                fig_architecture):
         fn()
         print("ok", fn.__name__)

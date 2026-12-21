@@ -504,7 +504,9 @@ def write_paper(b: Builder) -> None:
         "to [[LcPairLRHi]]) but was less accurate overall ([[LcMacro]] against [[LcJMacro]]); on 1999--2004 it beat "
         "logistic regression again ([[EcPairLR]], [[EcPairLRLo]] to [[EcPairLRHi]]) with no fall in accuracy "
         "([[EcMacro]]), and so did a reduced 17-input version on Korean survey data ([[KnPairLR]], [[KnPairLRLo]] to "
-        "[[KnPairLRHi]]); it found adults who "
+        "[[KnPairLRHi]]); four neural tabular models did not beat it (the best, RealMLP, equal: [[BsRealDiff]], "
+        "[[BsRealDiffLo]] to [[BsRealDiffHi]]) and two conventional cardiovascular risk scores ranked current "
+        "disease less well ([[RsPceDiff]] and [[RsFrDiff]]); it found adults who "
         "did not know they were ill less well than diagnosed adults (AUROC [[ScUndxAucDM]] for diabetes, "
         "[[ScUndxAucHTN]] for hypertension) and missed its coverage target for adults aged 60 and over. "
         "**Conclusion:** The cascade is more accurate than the comparison models and about as accurate as "
@@ -554,7 +556,12 @@ def write_paper(b: Builder) -> None:
         "applied in genomic medicine <<papangelou2025conformal>> and to polygenic-risk prediction of cardiovascular "
         "and renal complications in diabetes <<kodji2026prs>>. A framework has been proposed to assess the clinical "
         "safety and hallucination rate of language-model summaries <<asgari2025hallucination>>, and physician-"
-        "reported safety outcomes of AI-generated hospital summaries have been studied <<grolleau2026summaries>>.")
+        "reported safety outcomes of AI-generated hospital summaries have been studied <<grolleau2026summaries>>. "
+        "The closest work we found is CardioMeta <<hossain2026cardiometa>>, a preprint that predicts the same three "
+        "diseases jointly with a shared neural encoder and post-hoc calibration, on NHANES and on hospital records. "
+        "A conference abstract describes a seven-input ensemble for prediabetes and diabetes with external tests on "
+        "NHANES 2021--2023 and Korean survey data <<yoo2025medwacs>>, and an earlier study predicted diabetes and "
+        "cardiovascular disease from NHANES 1999--2014 with cross-validation <<dinh2019data>>.")
     b.p("From the previous findings, it is concluded that the studies above each address one part of the problem "
         "(prediction, explanation, uncertainty or generated text); we did not find one that evaluates all of them "
         "together on a later, held-out survey cycle, although our search was not systematic. The aim of this study "
@@ -778,6 +785,22 @@ def write_paper(b: Builder) -> None:
         "described above, because the data terms do not allow individual-level data to be shared.")
 
     # ---- statistical analysis
+    b.p("**Neural models and clinical risk scores.** After the main results, four neural tabular models were added as "
+        "comparison models: a multilayer perceptron (128-64-32 units), RealMLP <<holzmuller2024realmlp>>, TabNet "
+        "<<arik2021tabnet>> and TabTransformer <<huang2020tabtransformer>>. They used the same inputs, the same "
+        "training rows and the same isotonic calibration as the other models, with settings fixed in a protocol "
+        "written before scoring, and were run in Google Colab on a GPU. None was tuned by us, while XGBoost was, so the "
+        "comparison favours XGBoost. A logistic regression on age, sex and BMI gave a floor. Two conventional "
+        "cardiovascular risk scores were computed from their published equations: the Pooled Cohort Equations "
+        "<<goff2014pce>>, for ages 40 to 79 (coefficients taken from an open-source implementation and checked against "
+        "its worked examples), and the Framingham general cardiovascular risk profile <<dagostino2008framingham>>, for "
+        "ages 30 to 74 (coefficients taken from a published online calculator and not checked against a worked "
+        "example). Each "
+        "score was computed only for the test adults for whom it is defined, using current smoking, a yes to taking "
+        "blood-pressure medication, and a doctor's diagnosis of diabetes. Both scores forecast a first event in 10 "
+        "years, whereas our label is current disease, so only their ranking (AUROC) is compared, not their "
+        "probabilities. The 2017--2018 cycle served here as a comparison set and not as an untouched test, because "
+        "its main results were already known.")
     b.heading("STATISTICAL ANALYSIS")
     b.p("Discrimination was measured by the area under the ROC curve (AUROC) for each disease and as the macro "
         "average over the three diseases. Macro F1 was computed at per-disease thresholds that maximise F1 on the "
@@ -788,7 +811,8 @@ def write_paper(b: Builder) -> None:
         "classes for every disease. Models were compared with a paired bootstrap: the same [[PairResamples]] "
         "resamples of the test patients were scored for every model, and the difference in macro AUROC (cascade "
         "minus comparison model) was recorded, so the interval reflects that all models are scored on the same "
-        "patients. For the stability study, cross-window and within-window distances were "
+        "patients. The same was done for the neural models ([[BsBoot]] resamples) and, for each risk score, on the "
+        "adults for whom it is defined, with the difference in AUROC for CVD. For the stability study, cross-window and within-window distances were "
         "compared with a one-sided permutation test that shuffles the window labels ([[StabPerm]] permutations); the "
         "Bonferroni level for [[StabNMetrics]] metrics is [[StabBonf]]. All statistics were computed in Python with "
         "NumPy, SciPy and scikit-learn.", after=2)
@@ -1042,6 +1066,28 @@ def write_paper(b: Builder) -> None:
         "[[KnCovRewDM]], [[KnCovRewHTN]] and [[KnCovRewCVD]], with [[KnUncRewDM]], [[KnUncRewHTN]] and [[KnUncRewCVD]] "
         "of adults left uncertain. Re-weighting did not help here: it lowered CVD coverage, to [[KnYdCovRewCVD]] in "
         "2024 alone, and left hypertension above the target.")
+    b.p("Table 20 adds four neural tabular models, scored on the same [[BsNTest]] adults of 2017--2018 (a comparison "
+        "set, not an untouched test). In this refit on Colab the cascade's macro AUROC was [[BsCascMacro]] (95% CI "
+        "[[BsCascMacroLo]]--[[BsCascMacroHi]]), the same as in Table 1 to three decimals. RealMLP, with its published "
+        "default settings, reached [[BsRealMacro]], which cannot be told apart from the cascade (difference [[BsRealDiff]], 95% CI "
+        "[[BsRealDiffLo]] to [[BsRealDiffHi]]) or from independent XGBoost ([[BsXgbMacro]]). The multilayer "
+        "perceptron ([[BsMlpMacro]]), TabNet ([[BsTabMacro]]) and TabTransformer ([[BsTtMacro]]) were less accurate "
+        "than the cascade, by [[BsMlpDiff]], [[BsTabDiff]] and [[BsTtDiff]], with paired intervals above zero. No "
+        "neural model was more accurate than the cascade or independent XGBoost. TabTransformer was the least well "
+        "calibrated of all models (macro ECE [[BsTtEce]] against [[BsCascEce]] for the cascade). A regression on age, "
+        "sex and BMI alone reached [[BsSimpleMacro]]. The neural models were not tuned, so a tuned neural model "
+        "could do better.")
+    b.p("Table 21 compares the cascade with two conventional cardiovascular risk scores, on the adults for whom "
+        "each score is defined. The Pooled Cohort Equations reached an AUROC of [[RsPceAuc]] (95% CI "
+        "[[RsPceAucLo]]--[[RsPceAucHi]]) for CVD on [[RsPceN]] adults aged [[RsPceAgeLo]] to [[RsPceAgeHi]], against "
+        "[[RsPceCasc]] for the cascade on the same adults (paired difference [[RsPceDiff]], 95% CI [[RsPceDiffLo]] to "
+        "[[RsPceDiffHi]]). The Framingham score reached [[RsFrAuc]] ([[RsFrAucLo]]--[[RsFrAucHi]]) on [[RsFrN]] adults "
+        "aged [[RsFrAgeLo]] to [[RsFrAgeHi]], against [[RsFrCasc]] for the cascade ([[RsFrDiff]], [[RsFrDiffLo]] to "
+        "[[RsFrDiffHi]]). A regression on age, sex and BMI reached [[RsPceSimple]] and [[RsFrSimple]] on the same "
+        "adults, within 0.02 of the two scores; no paired test of that difference was run. The scores were made to "
+        "forecast a first event in 10 years, and the label here is current disease, which includes adults who already "
+        "have it. The result therefore shows that these scores do not detect current disease well in this survey, "
+        "and does not show that the cascade would forecast future events better.")
     b.heading("DISCUSSION")
     b.p("The cascade (Group 1) is not more accurate than independent XGBoost heads (Group 2): the macro AUROC is "
         "[[MacroStrictCasc]] against [[MacroStrictXGB]] in strict mode, a difference much smaller than the "
@@ -1081,6 +1127,18 @@ def write_paper(b: Builder) -> None:
         "contribution is their combination under an evaluation that reports failures. The socioeconomic and "
         "lifestyle inputs follow earlier work on multimorbidity <<gong2025ses>>, but we did not run a controlled "
         "ablation of their effect; the family-history and laboratory inputs were ablated (Table 3).")
+    b.p("The closest work we found, CardioMeta <<hossain2026cardiometa>>, predicts the same three diseases with one "
+        "neural network and reports modest gains over boosting and neural tabular baselines on NHANES, plus a transfer "
+        "to hospital records that we did not attempt. Its macro AUROC cannot be compared with ours, because its "
+        "development years and test set differ from ours. Our own neural comparison (Table 20) is consistent with "
+        "small differences between neural and boosted models on these data: no neural model we ran was more accurate "
+        "than the tuned XGBoost models, and the best matched them. We differ in what is added around the model: conformal "
+        "abstention, a direct-versus-mediated explanation, checked notes, and tests on later, earlier and Korean data "
+        "under protocols written before scoring. The risk-score comparison (Table 21) is a ranking comparison only, "
+        "because the scores forecast events and the label is current disease; the Framingham coefficients were not "
+        "checked against a worked example. The abstract on a seven-input prediabetes and diabetes ensemble "
+        "<<yoo2025medwacs>> was read as an abstract only, and the earlier NHANES study <<dinh2019data>> used "
+        "cross-validation without an external test, so neither supports a closer comparison.")
     b.p("The later cycle and the follow-up analyses sharpen what the model is. The accuracy advantage over logistic "
         "regression and the random forest repeated on data that took no part in any decision, so the main comparison "
         "is not an accident of one test cycle. But accuracy was lower on the later cycle, hypertension most of all, "
@@ -1121,7 +1179,8 @@ def write_paper(b: Builder) -> None:
         "lipids and glucose are measured in a fasting subsample); its p-values come from few models per window and "
         "are uncorrected, and Shapley values were estimated with few permutations, so \u201cno detectable drift\u201d "
         "is not \u201cno drift\u201d. (6) Only XGBoost was tuned, which tilts the comparison toward it, although the comparison itself uses a "
-        "paired bootstrap. (7) The verifier was measured on probes we wrote, not on a sample of real "
+        "paired bootstrap; the neural models in Table 20 ran once with one seed and fixed settings, and the "
+        "2017--2018 cycle was a comparison set there, not an untouched one. (7) The verifier was measured on probes we wrote, not on a sample of real "
         "language-model errors; no clinician has rated the notes, and the knowledge-graph notes are unreviewed. "
         "(8) Performance is lowest in the oldest age group, conformal coverage is below target for adults aged 60 and "
         "over ([[ScCovOldDM]], [[ScCovOldHTN]] and [[ScCovOldCVD]]) and for diabetes in adults with BMI 30 or more, "
@@ -1170,7 +1229,8 @@ def write_paper(b: Builder) -> None:
         "protocol, with lower absolute accuracy ([[LcMacro]] against [[LcJMacro]]), and on an earlier era "
         "(1999--2004), where accuracy did not fall ([[EcMacro]]), and, for a reduced 17-input model, on a Korean "
         "national survey, where it beat logistic regression by [[KnPairLR]] although its CVD probabilities were too "
-        "high without refitting. Two limits matter for use: the "
+        "high without refitting. On the same test adults, four neural tabular models did not beat it and two "
+        "conventional cardiovascular risk scores ranked current disease less well. Two limits matter for use: the "
         "model finds adults who do not know they are ill less well than adults already diagnosed, and its "
         "90% coverage target is missed for adults aged 60 and over, which a separate calibration for that group "
         "repairs for diabetes and CVD at little cost but not for hypertension. For hypertension the model's "
@@ -1295,6 +1355,20 @@ def write_paper(b: Builder) -> None:
             "protocol written beforehand. Labels were rebuilt from the Korean questions (the CVD label has no "
             "heart-failure question). Differences are paired bootstrap estimates of macro AUROC with 95% intervals "
             "([[KnBoot]] resamples pooled, 300 for each year). No laboratory conversion and no recalibration was applied.",
+            font_pt=9)
+    b.page_break()
+    b.table(20, "baselines.tex",
+            "Neural tabular models and the tree and linear models on the 2017--2018 test adults (strict mode), refitted "
+            "in Google Colab under a protocol written beforehand. AUROC per disease and macro AUROC with 95% "
+            "intervals; the last column is the paired difference in macro AUROC, cascade minus the model ([[BsBoot]] "
+            "resamples). The neural models and the age + sex + BMI regression were not tuned; XGBoost was. Values may "
+            "differ from Table 1 in the third decimal because of library versions.", font_pt=9)
+    b.page_break()
+    b.table(21, "risk_scores.tex",
+            "Two conventional cardiovascular risk scores against the cascade, each on the 2017--2018 test adults for "
+            "whom it is defined. The scores forecast a first event in 10 years, whereas the label is current disease, "
+            "so only the ranking (AUROC) is compared. The Framingham coefficients come from a published calculator and "
+            "were not checked against a worked example. The difference is a paired bootstrap on the same adults.",
             font_pt=9)
     b.page_break()
     b.figure("calibration.png", 4.9, 2,
@@ -1481,6 +1555,29 @@ def verify_claims() -> None:
     kn_file = next(p for p in sorted((ROOT / "reports").glob("knhanes_K_*.json"), reverse=True) if not json.loads(p.read_text(encoding="utf-8"))["quick_mode"])
     kn_rules = json.loads(kn_file.read_text(encoding="utf-8"))["decision_rules"]
     check(len(kn_rules) == 3 and all(v["transfers"] for v in kn_rules.values()), "KNHANES: the script's own decision rules do not all say 'transfers'")
+
+    check((ROOT / "paper" / "PROTOCOL_NEURAL_AND_CLINICAL_BASELINES.md").exists(), "the written protocol for the neural models and risk scores is not in the repository")
+    bs_file = next(p for p in sorted((ROOT / "reports").glob("baselines_positioning_*.json"), reverse=True)
+                   if not json.loads(p.read_text(encoding="utf-8"))["quick_mode"])
+    bs = json.loads(bs_file.read_text(encoding="utf-8"))
+    bm = bs["models"]
+    check(all(m["status"] == "ok" for m in bm.values()) and all(c["status"] == "ok" for c in bs["clinical_scores"].values()),
+          "baselines: a model or score is NOT RUN")
+    for key in ("logistic_regression", "random_forest", "mlp", "tabnet", "tabtransformer", "age_sex_bmi"):
+        check(bm[key]["cascade_minus_this"]["ci95"][0] > 0, f"baselines: the cascade is not clearly more accurate than {key}")
+    for key in ("xgboost_independent", "realmlp"):
+        low, high = bm[key]["cascade_minus_this"]["ci95"]
+        check(low <= 0 <= high, f"baselines: the cascade can be told apart from {key}")
+    check(all(bm["realmlp"]["macro_auroc"] > bm[k]["macro_auroc"] for k in ("mlp", "tabnet", "tabtransformer")),
+          "baselines: RealMLP is not the best of the neural models")
+    check(all(bm[k]["macro_auroc"] <= bm["xgboost_cascade"]["macro_auroc"] + 0.0005 for k in ("mlp", "realmlp", "tabnet", "tabtransformer")),
+          "baselines: a neural model is more accurate than the cascade")
+    check(bm["tabtransformer"]["macro_ece"] == max(m["macro_ece"] for m in bm.values()), "baselines: TabTransformer is not the least calibrated")
+    reported = rj("metrics.json")["modes"]["strict"]["xgboost_cascade"]["multilabel"]["macro_auroc"]
+    check(round(bm["xgboost_cascade"]["macro_auroc"], 3) == round(reported, 3), "baselines: the Colab cascade macro AUROC differs from Table 1 in the third decimal")
+    for key, c in bs["clinical_scores"].items():
+        check(c["cascade_minus_score"]["ci95"][0] > 0, f"baselines: the cascade is not clearly more accurate than {key}")
+        check(abs(c["auroc"]["age_sex_bmi"] - c["auroc"]["score"]) < 0.02, f"baselines: {key} is not within 0.02 of the age-sex-BMI regression")
 
     scr = newest_report("screening_reliability", "older_only_decision")
     for t in ("diabetes", "hypertension"):

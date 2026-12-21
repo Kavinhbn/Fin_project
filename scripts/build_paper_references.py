@@ -48,6 +48,11 @@ DOIS: dict[str, tuple[str, str, tuple[int, ...], str]] = {
     "lundberg2020trees": ("10.1038/s42256-019-0138-9", "Lundberg", (2020,), "explainable AI for trees"),
     "vickers2006decision": ("10.1177/0272989X06295361", "Vickers", (2006,), "Decision curve analysis"),
     "kweon2014knhanes": ("10.1093/ije/dyt228", "Kweon", (2014,), "Korea National Health and Nutrition Examination Survey"),
+    "dinh2019data": ("10.1186/s12911-019-0918-5", "Dinh", (2019,), "predicting diabetes and cardiovascular disease with machine learning"),
+    "goff2014pce": ("10.1161/01.cir.0000437741.48606.98", "Goff", (2014,), "Assessment of Cardiovascular Risk"),
+    "dagostino2008framingham": ("10.1161/CIRCULATIONAHA.107.699579", "Agostino", (2008,), "General Cardiovascular Risk Profile"),
+    "arik2021tabnet": ("10.1609/aaai.v35i8.16826", "Arik", (2021,), "TabNet"),
+    "yoo2025medwacs": ("10.1093/eurpub/ckaf161.213", "Yoo", (2025,), "prediabetes and diabetes detection"),
 }
 
 # Crossref's record for this book lists no authors (the check below used to let an empty author through).
@@ -102,6 +107,33 @@ MANUAL = r"""
   note      = {manual entry: no DOI}
 }
 
+@misc{hossain2026cardiometa,
+  author       = {Hossain, S M Asif and Shayoni, Ruksat Khan and Mridha, M. F. and Shin, Jungpil},
+  title        = {{CardioMeta}: Calibrated Multi-Task Prediction of Diabetes, Hypertension, and Cardiovascular Disease Across Population and {EHR} Data},
+  howpublished = {arXiv preprint 2607.15721},
+  year         = {2026},
+  url          = {https://arxiv.org/abs/2607.15721},
+  note         = {manual entry: preprint, not peer reviewed; title, authors and date confirmed on arxiv.org, full text read}
+}
+
+@misc{holzmuller2024realmlp,
+  author       = {Holzm{\"u}ller, David and Grinsztajn, L{\'e}o and Steinwart, Ingo},
+  title        = {Better by Default: Strong Pre-Tuned {MLPs} and Boosted Trees on Tabular Data},
+  howpublished = {arXiv preprint 2407.04491},
+  year         = {2024},
+  url          = {https://arxiv.org/abs/2407.04491},
+  note         = {manual entry: preprint; title, authors and date confirmed on arxiv.org}
+}
+
+@misc{huang2020tabtransformer,
+  author       = {Huang, Xin and Khetan, Ashish and Cvitkovic, Milan and Karnin, Zohar},
+  title        = {{TabTransformer}: Tabular Data Modeling Using Contextual Embeddings},
+  howpublished = {arXiv preprint 2012.06678},
+  year         = {2020},
+  url          = {https://arxiv.org/abs/2012.06678},
+  note         = {manual entry: preprint; title, authors and date confirmed on arxiv.org}
+}
+
 @misc{nhanes,
   author       = {{National Center for Health Statistics}},
   title        = {National Health and Nutrition Examination Survey ({NHANES})},
@@ -117,7 +149,7 @@ DASHES = {"‐": "-", "‑": "-", "‒": "-", "–": "--", "—": "---", "‘": 
 
 # Letters that appear in the author names / titles of the references (BibTeX + IEEEtran handles
 # accent macros, not raw UTF-8). tex() raises on any other non-ASCII character instead of guessing.
-ACCENTS = {"ñ": r"{\~n}", "ç": r"{\c{c}}", "®": r"{\textregistered}"}
+ACCENTS = {"ñ": r"{\~n}", "ç": r"{\c{c}}", "®": r"{\textregistered}", "Ö": r'{\"O}'}
 
 
 def tex(text: str) -> str:
@@ -206,7 +238,7 @@ def record(key: str, doi: str, msg: dict, year: int | None) -> dict[str, Any]:
         "authors": [{"family": a.get("family", a.get("name", "")), "given": a.get("given", "")}
                     for a in people_of(key, msg)],
         "venue": html.unescape((msg.get("container-title") or [""])[0]), "volume": msg.get("volume", ""),
-        "issue": msg.get("issue", ""), "pages": str(msg.get("page") or msg.get("article-number") or ""),
+        "issue": str(msg.get("issue", "")).replace("_suppl_", " Suppl ").replace("_", " "), "pages": str(msg.get("page") or msg.get("article-number") or ""),
         "publisher": msg.get("publisher", "") if kind == "book" else "",
     }
 
@@ -232,6 +264,19 @@ MANUAL_JSON: list[dict[str, Any]] = [
      "authors": [{"family": f, "given": g} for f, g in (("Tibshirani", "Ryan J."), ("Barber", "Rina Foygel"),
                                                         ("Candes", "Emmanuel J."), ("Ramdas", "Aaditya"))],
      "venue": "Advances in Neural Information Processing Systems 32 (NeurIPS)"},
+    {"key": "hossain2026cardiometa", "kind": "web", "year": 2026,
+     "title": "CardioMeta: Calibrated Multi-Task Prediction of Diabetes, Hypertension, and Cardiovascular Disease Across Population and EHR Data",
+     "authors": [{"family": f, "given": g} for f, g in (("Hossain", "S M Asif"), ("Shayoni", "Ruksat Khan"), ("Mridha", "M. F."),
+                                                        ("Shin", "Jungpil"))],
+     "venue": "arXiv preprint 2607.15721 (not peer reviewed)", "url": "https://arxiv.org/abs/2607.15721"},
+    {"key": "holzmuller2024realmlp", "kind": "web", "year": 2024,
+     "title": "Better by Default: Strong Pre-Tuned MLPs and Boosted Trees on Tabular Data",
+     "authors": [{"family": f, "given": g} for f, g in (("Holzm\u00fcller", "David"), ("Grinsztajn", "L\u00e9o"), ("Steinwart", "Ingo"))],
+     "venue": "arXiv preprint 2407.04491", "url": "https://arxiv.org/abs/2407.04491"},
+    {"key": "huang2020tabtransformer", "kind": "web", "year": 2020,
+     "title": "TabTransformer: Tabular Data Modeling Using Contextual Embeddings",
+     "authors": [{"family": f, "given": g} for f, g in (("Huang", "Xin"), ("Khetan", "Ashish"), ("Cvitkovic", "Milan"), ("Karnin", "Zohar"))],
+     "venue": "arXiv preprint 2012.06678", "url": "https://arxiv.org/abs/2012.06678"},
     {"key": "nhanes", "kind": "web", "year": None, "title": "National Health and Nutrition Examination Survey (NHANES)",
      "authors": [{"family": "National Center for Health Statistics", "given": ""}],
      "venue": "Centers for Disease Control and Prevention", "url": "https://www.cdc.gov/nchs/nhanes/"},

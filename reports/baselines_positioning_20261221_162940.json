@@ -1,0 +1,693 @@
+{
+ "run_at": "2026-12-21T16:29:40+00:00",
+ "quick_mode": false,
+ "protocol": "paper/PROTOCOL_NEURAL_AND_CLINICAL_BASELINES.md",
+ "n_train": 33967,
+ "n_test": 5525,
+ "resamples": 1000,
+ "environment": {
+  "python": "3.13.18",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "scikit-learn": "1.6.1",
+  "xgboost": "3.4.1",
+  "device": "cuda",
+  "torch": "2.14.1+cu130",
+  "catboost": "1.2.10",
+  "lightgbm": "4.6.0"
+ },
+ "installs": {
+  "catboost": "already installed",
+  "pytabkit": "already installed",
+  "pytorch_tabnet": "already installed",
+  "tab_transformer_pytorch": "already installed"
+ },
+ "models": {
+  "logistic_regression": {
+   "label": "Logistic regression",
+   "status": "ok",
+   "per_label": {
+    "diabetes": {
+     "auroc": 0.8329398838252337,
+     "auprc": 0.5676334308914215,
+     "brier": 0.1249510791435141,
+     "ece": 0.02212334216576355
+    },
+    "hypertension": {
+     "auroc": 0.8269072838670068,
+     "auprc": 0.7881752523063751,
+     "brier": 0.16902953967892675,
+     "ece": 0.019577412789434027
+    },
+    "cvd": {
+     "auroc": 0.8486047934702753,
+     "auprc": 0.4312824398873073,
+     "brier": 0.08700383526985582,
+     "ece": 0.010465654437528284
+    }
+   },
+   "macro_auroc": 0.8361506537208386,
+   "macro_auroc_ci95": [
+    0.8288434734224472,
+    0.8432823315140383
+   ],
+   "macro_auprc": 0.5956970410283681,
+   "macro_brier": 0.12699481803076557,
+   "macro_ece": 0.017388803130908622,
+   "cascade_minus_this": {
+    "difference": 0.020092082850874826,
+    "ci95": [
+     0.016529167178929466,
+     0.024034793620196386
+    ],
+    "share_resamples_not_better": 0.0
+   },
+   "fit_seconds": 5.566380977630615
+  },
+  "random_forest": {
+   "label": "Random forest",
+   "status": "ok",
+   "per_label": {
+    "diabetes": {
+     "auroc": 0.8563614355775095,
+     "auprc": 0.6256482706112232,
+     "brier": 0.11524416780184736,
+     "ece": 0.009579653697582523
+    },
+    "hypertension": {
+     "auroc": 0.8360514126153268,
+     "auprc": 0.7895420936878171,
+     "brier": 0.16418027739680982,
+     "ece": 0.015614227793334847
+    },
+    "cvd": {
+     "auroc": 0.8452770923757011,
+     "auprc": 0.4111351831198525,
+     "brier": 0.08803929672762656,
+     "ece": 0.011589906807967577
+    }
+   },
+   "macro_auroc": 0.8458966468561792,
+   "macro_auroc_ci95": [
+    0.8383418725574021,
+    0.8526850560317146
+   ],
+   "macro_auprc": 0.6087751824729642,
+   "macro_brier": 0.12248791397542791,
+   "macro_ece": 0.012261262766294983,
+   "cascade_minus_this": {
+    "difference": 0.010346089715534301,
+    "ci95": [
+     0.008005917809770724,
+     0.012728725050697021
+    ],
+    "share_resamples_not_better": 0.0
+   },
+   "fit_seconds": 275.1357011795044
+  },
+  "lightgbm": {
+   "label": "LightGBM",
+   "status": "ok",
+   "per_label": {
+    "diabetes": {
+     "auroc": 0.8704615176493861,
+     "auprc": 0.6560493289268008,
+     "brier": 0.10985424687596408,
+     "ece": 0.011281375305594615
+    },
+    "hypertension": {
+     "auroc": 0.842668794398064,
+     "auprc": 0.8037733556830999,
+     "brier": 0.16148471980447637,
+     "ece": 0.015736055628303488
+    },
+    "cvd": {
+     "auroc": 0.8475480002658449,
+     "auprc": 0.41584060895234676,
+     "brier": 0.08722563397001694,
+     "ece": 0.009324793011294233
+    }
+   },
+   "macro_auroc": 0.853559437437765,
+   "macro_auroc_ci95": [
+    0.8463208316514332,
+    0.8602584551616725
+   ],
+   "macro_auprc": 0.6252210978540825,
+   "macro_brier": 0.11952153355015245,
+   "macro_ece": 0.012114074648397444,
+   "cascade_minus_this": {
+    "difference": 0.0026832991339484913,
+    "ci95": [
+     0.001061417359663011,
+     0.004332156490954016
+    ],
+    "share_resamples_not_better": 0.002
+   },
+   "fit_seconds": 29.824668884277344
+  },
+  "catboost": {
+   "label": "CatBoost",
+   "status": "ok",
+   "per_label": {
+    "diabetes": {
+     "auroc": 0.8643400449802646,
+     "auprc": 0.640180895621081,
+     "brier": 0.11220763024384928,
+     "ece": 0.008772533592955068
+    },
+    "hypertension": {
+     "auroc": 0.8423420394152484,
+     "auprc": 0.8018760253099494,
+     "brier": 0.16133337147012555,
+     "ece": 0.020299622008199663
+    },
+    "cvd": {
+     "auroc": 0.8527664031968443,
+     "auprc": 0.4262400933222895,
+     "brier": 0.08622894386902255,
+     "ece": 0.007860748945343275
+    }
+   },
+   "macro_auroc": 0.8531494958641191,
+   "macro_auroc_ci95": [
+    0.8460249656703155,
+    0.8597890843047348
+   ],
+   "macro_auprc": 0.6227656714177733,
+   "macro_brier": 0.11992331519433246,
+   "macro_ece": 0.012310968182166003,
+   "cascade_minus_this": {
+    "difference": 0.0030932407075943136,
+    "ci95": [
+     0.0008822842793038105,
+     0.005098469913567257
+    ],
+    "share_resamples_not_better": 0.0
+   },
+   "fit_seconds": 48.818180084228516
+  },
+  "xgboost_independent": {
+   "label": "XGBoost, independent heads",
+   "status": "ok",
+   "per_label": {
+    "diabetes": {
+     "auroc": 0.8735512072273588,
+     "auprc": 0.6590371089960285,
+     "brier": 0.1092042336886678,
+     "ece": 0.015103044311655055
+    },
+    "hypertension": {
+     "auroc": 0.8433214472582119,
+     "auprc": 0.8037964063272144,
+     "brier": 0.16081060946482828,
+     "ece": 0.021420670645269337
+    },
+    "cvd": {
+     "auroc": 0.8506418896061244,
+     "auprc": 0.42289388233992675,
+     "brier": 0.08653911332672395,
+     "ece": 0.0067464404920647035
+    }
+   },
+   "macro_auroc": 0.8558381813638983,
+   "macro_auroc_ci95": [
+    0.8490924176308541,
+    0.8623949856249701
+   ],
+   "macro_auprc": 0.6285757992210566,
+   "macro_brier": 0.11885131882674001,
+   "macro_ece": 0.01442338514966303,
+   "cascade_minus_this": {
+    "difference": 0.0004045552078151271,
+    "ci95": [
+     -0.000603291993808408,
+     0.001387364333150348
+    ],
+    "share_resamples_not_better": 0.194
+   },
+   "fit_seconds": 72.61091613769531
+  },
+  "xgboost_cascade": {
+   "label": "XGBoost cascade (this work)",
+   "status": "ok",
+   "per_label": {
+    "diabetes": {
+     "auroc": 0.8735512072273588,
+     "auprc": 0.6590371089960285,
+     "brier": 0.1092042336886678,
+     "ece": 0.015103044311655055
+    },
+    "hypertension": {
+     "auroc": 0.8433214472582119,
+     "auprc": 0.8037964063272144,
+     "brier": 0.16081060946482828,
+     "ece": 0.021420670645269337
+    },
+    "cvd": {
+     "auroc": 0.8518555552295697,
+     "auprc": 0.41607468696712824,
+     "brier": 0.08657512990746759,
+     "ece": 0.008354058797677718
+    }
+   },
+   "macro_auroc": 0.8562427365717135,
+   "macro_auroc_ci95": [
+    0.8495236830341983,
+    0.8629630057597901
+   ],
+   "macro_auprc": 0.6263027340967904,
+   "macro_brier": 0.11886332435365456,
+   "macro_ece": 0.014959257918200705,
+   "fit_seconds": 74.31659507751465
+  },
+  "age_sex_bmi": {
+   "label": "Logistic, age + sex + BMI only",
+   "status": "ok",
+   "per_label": {
+    "diabetes": {
+     "auroc": 0.7652496585581855,
+     "auprc": 0.4237460971941548,
+     "brier": 0.14457324292007187,
+     "ece": 0.03221137385163357
+    },
+    "hypertension": {
+     "auroc": 0.8025070730981753,
+     "auprc": 0.7436951616925231,
+     "brier": 0.1804276880075077,
+     "ece": 0.026003876030160727
+    },
+    "cvd": {
+     "auroc": 0.8003085955906876,
+     "auprc": 0.34715199807695735,
+     "brier": 0.09451718527797227,
+     "ece": 0.008317035251426423
+    }
+   },
+   "macro_auroc": 0.7893551090823494,
+   "macro_auroc_ci95": [
+    0.7804988599937371,
+    0.7987554504450701
+   ],
+   "macro_auprc": 0.5048644189878785,
+   "macro_brier": 0.13983937206851726,
+   "macro_ece": 0.02217742837774024,
+   "cascade_minus_this": {
+    "difference": 0.06688762748936405,
+    "ci95": [
+     0.0607113662163963,
+     0.07347218040728759
+    ],
+    "share_resamples_not_better": 0.0
+   },
+   "fit_seconds": 0.7566783428192139
+  },
+  "mlp": {
+   "label": "MLP 128-64-32",
+   "status": "ok",
+   "per_label": {
+    "diabetes": {
+     "auroc": 0.8520130418385673,
+     "auprc": 0.6021853739414188,
+     "brier": 0.11757557063503057,
+     "ece": 0.0074363363522128
+    },
+    "hypertension": {
+     "auroc": 0.8303503425257237,
+     "auprc": 0.7902466138208444,
+     "brier": 0.16750876853433821,
+     "ece": 0.016852161107494407
+    },
+    "cvd": {
+     "auroc": 0.8517634974645945,
+     "auprc": 0.42088840083264234,
+     "brier": 0.08721825335708643,
+     "ece": 0.025746990149209583
+    }
+   },
+   "macro_auroc": 0.8447089606096285,
+   "macro_auroc_ci95": [
+    0.8376140319587887,
+    0.8516015801011565
+   ],
+   "macro_auprc": 0.6044401295316352,
+   "macro_brier": 0.12410086417548509,
+   "macro_ece": 0.01667849586963893,
+   "cascade_minus_this": {
+    "difference": 0.011533775962084936,
+    "ci95": [
+     0.008599519678547718,
+     0.014870008181408172
+    ],
+    "share_resamples_not_better": 0.0
+   },
+   "fit_seconds": 68.1357307434082
+  },
+  "realmlp": {
+   "label": "RealMLP",
+   "status": "ok",
+   "per_label": {
+    "diabetes": {
+     "auroc": 0.8706550963803825,
+     "auprc": 0.6557067036910761,
+     "brier": 0.10972383292685926,
+     "ece": 0.014435300671432309
+    },
+    "hypertension": {
+     "auroc": 0.8436229505948576,
+     "auprc": 0.8031587702927507,
+     "brier": 0.1607817513169159,
+     "ece": 0.012953762824312485
+    },
+    "cvd": {
+     "auroc": 0.8529720737156669,
+     "auprc": 0.4378051327145366,
+     "brier": 0.08569837145091441,
+     "ece": 0.010769700777051307
+    }
+   },
+   "macro_auroc": 0.8557500402303023,
+   "macro_auroc_ci95": [
+    0.8488064136671082,
+    0.8624098277070834
+   ],
+   "macro_auprc": 0.6322235355661211,
+   "macro_brier": 0.11873465189822986,
+   "macro_ece": 0.012719588090932035,
+   "cascade_minus_this": {
+    "difference": 0.0004926963414111363,
+    "ci95": [
+     -0.0015861888091595056,
+     0.002712374134081219
+    ],
+    "share_resamples_not_better": 0.314
+   },
+   "fit_seconds": 2275.943345308304
+  },
+  "tabnet": {
+   "label": "TabNet",
+   "status": "ok",
+   "per_label": {
+    "diabetes": {
+     "auroc": 0.8534602124430717,
+     "auprc": 0.6145032235179797,
+     "brier": 0.11690497090814723,
+     "ece": 0.014054380705362135
+    },
+    "hypertension": {
+     "auroc": 0.8248915036320175,
+     "auprc": 0.7748997448206272,
+     "brier": 0.17030762590795756,
+     "ece": 0.015648727388371746
+    },
+    "cvd": {
+     "auroc": 0.8447817766939079,
+     "auprc": 0.40975576592977325,
+     "brier": 0.08802276630683913,
+     "ece": 0.01163142446802637
+    }
+   },
+   "macro_auroc": 0.8410444975896656,
+   "macro_auroc_ci95": [
+    0.83345613473113,
+    0.8477540581693236
+   ],
+   "macro_auprc": 0.5997195780894601,
+   "macro_brier": 0.12507845437431464,
+   "macro_ece": 0.01377817752058675,
+   "cascade_minus_this": {
+    "difference": 0.015198238982047862,
+    "ci95": [
+     0.012084996634318423,
+     0.018509220107325117
+    ],
+    "share_resamples_not_better": 0.0
+   },
+   "fit_seconds": 550.1996159553528
+  },
+  "tabtransformer": {
+   "label": "TabTransformer",
+   "status": "ok",
+   "per_label": {
+    "diabetes": {
+     "auroc": 0.8556258560623667,
+     "auprc": 0.612344521836262,
+     "brier": 0.11710146395815942,
+     "ece": 0.025879456856271476
+    },
+    "hypertension": {
+     "auroc": 0.8301448350032385,
+     "auprc": 0.7886587819956635,
+     "brier": 0.16895846073282464,
+     "ece": 0.035061392766240956
+    },
+    "cvd": {
+     "auroc": 0.851416821393566,
+     "auprc": 0.4198144652347586,
+     "brier": 0.08763777242925824,
+     "ece": 0.026667201703984764
+    }
+   },
+   "macro_auroc": 0.8457291708197238,
+   "macro_auroc_ci95": [
+    0.8384943389573345,
+    0.8529789541405333
+   ],
+   "macro_auprc": 0.6069392563555615,
+   "macro_brier": 0.12456589904008077,
+   "macro_ece": 0.029202683775499064,
+   "cascade_minus_this": {
+    "difference": 0.010513565751989695,
+    "ci95": [
+     0.007323815622351321,
+     0.013660607773449794
+    ],
+    "share_resamples_not_better": 0.0
+   },
+   "fit_seconds": 900.144204378128
+  }
+ },
+ "clinical_scores": {
+  "pce": {
+   "label": "Pooled Cohort Equations 2013 (10-year ASCVD)",
+   "age_range": [
+    40,
+    79
+   ],
+   "n_rows": 2731,
+   "share_of_test": 0.4942986425339366,
+   "cvd_prevalence": 0.13255217868912486,
+   "status": "ok",
+   "auroc": {
+    "score": 0.7228205481017469,
+    "xgboost_cascade": 0.7953486446713884,
+    "xgboost_independent": 0.7903642584114797,
+    "logistic_regression": 0.7847006336449862,
+    "age_sex_bmi": 0.7049935982499551
+   },
+   "auroc_ci95": {
+    "score": [
+     0.6959532224836377,
+     0.7502173663031501
+    ],
+    "xgboost_cascade": [
+     0.7722564664936531,
+     0.8178724537167718
+    ],
+    "xgboost_independent": [
+     0.7671204581515678,
+     0.8135723689222842
+    ],
+    "logistic_regression": [
+     0.7606289755201718,
+     0.8081571573654558
+    ],
+    "age_sex_bmi": [
+     0.6796154137416833,
+     0.7324756251113099
+    ]
+   },
+   "cascade_minus_score": {
+    "difference": 0.07252809656964154,
+    "ci95": [
+     0.05060261082995186,
+     0.09479890497546298
+    ],
+    "share_resamples_not_better": 0.0
+   }
+  },
+  "framingham": {
+   "label": "Framingham 2008 general CVD (10-year)",
+   "age_range": [
+    30,
+    74
+   ],
+   "n_rows": 3448,
+   "share_of_test": 0.6240723981900452,
+   "cvd_prevalence": 0.11165893271461717,
+   "status": "ok",
+   "auroc": {
+    "score": 0.7323886691173666,
+    "xgboost_cascade": 0.8266121407159605,
+    "xgboost_independent": 0.8220079626543877,
+    "logistic_regression": 0.8148254618381945,
+    "age_sex_bmi": 0.736613794302335
+   },
+   "auroc_ci95": {
+    "score": [
+     0.7063287399513545,
+     0.7578752799984556
+    ],
+    "xgboost_cascade": [
+     0.805074592944366,
+     0.8463414701493717
+    ],
+    "xgboost_independent": [
+     0.8011483988357279,
+     0.8414004039336362
+    ],
+    "logistic_regression": [
+     0.7931497788494749,
+     0.8347882200453977
+    ],
+    "age_sex_bmi": [
+     0.7123820195400395,
+     0.7607805056561784
+    ]
+   },
+   "cascade_minus_score": {
+    "difference": 0.0942234715985939,
+    "ci95": [
+     0.07111614366526839,
+     0.1167280275080439
+    ],
+    "share_resamples_not_better": 0.0
+   }
+  }
+ },
+ "positioning": [
+  [
+   "Aspect",
+   "Triad (this work)",
+   "CardioMeta (arXiv 2607.15721v2, full text read)",
+   "MEDWACS (Eur J Public Health 2025, conference abstract only)",
+   "Dinh et al. 2019 (BMC Med Inform Decis Mak, first part read)"
+  ],
+  [
+   "Diseases",
+   "Diabetes, hypertension, CVD in one chain",
+   "Diabetes, hypertension, CVD, joint multi-task",
+   "Prediabetes or diabetes only",
+   "Diabetes (and prediabetes) and CVD, separate models"
+  ],
+  [
+   "Data",
+   "NHANES 2005-2018, 39,492 adults; train 2005-2016, test 2017-18 (n=5,525)",
+   "NHANES 2011-2018 development (18,742); 'temporal' test 2017-Mar 2020 (8,914); MIMIC-IV (42,386) [Table 1]",
+   "NHANES 1988-2018 (17,458 for derivation); external NHANES 2021-23 (3,043) and Korea 2023 (5,492)",
+   "NHANES 1999-2014 (diabetes), 2007-2014 (CVD, n=8,459)"
+  ],
+  [
+   "Task",
+   "Current disease status (detection), not forecasting",
+   "Current status ('screening-oriented'), not incident disease",
+   "Prevalent vs incident: not stated",
+   "Not stated (labels use same-survey answers and labs)"
+  ],
+  [
+   "Label leakage",
+   "Label-defining measurements removed per disease (strict); full mode reported apart (diabetes 0.97 vs 0.87)",
+   "HbA1c, glucose, diabetes drugs / BP, BP drugs removed per head; 'full' only as sensitivity",
+   "Not stated in the abstract",
+   "'No-lab' and 'lab' models; whether glucose was removed from the lab models: not verified"
+  ],
+  [
+   "Model",
+   "XGBoost classifier chain on a clinical graph (diabetes, hypertension -> CVD)",
+   "Neural net: shared MLP encoder, gated heads, post-hoc calibration",
+   "Ensemble of six models; best is a neural-network system (7 inputs)",
+   "Logistic regression, SVM, random forest, XGBoost, weighted ensemble"
+  ],
+  [
+   "Testing",
+   "Later untouched cycle (2017-18), then pre-written protocols: NHANES 2021-23, NHANES 1999-2004, Korea KNHANES 2019-2024 (reduced model)",
+   "Temporal NHANES test whose release includes the 2017-18 cycle that is also in development data (handling not stated); MIMIC-IV hospital data, direct then fine-tuned",
+   "External: NHANES 2021-23 and Korea NHANES 2023",
+   "10-fold cross-validation only"
+  ],
+  [
+   "Plan fixed before scoring",
+   "Yes: written protocols committed first (paper/PROTOCOL_*.md)",
+   "Not stated",
+   "Not stated",
+   "Not stated"
+  ],
+  [
+   "Headline AUROC",
+   "Macro 0.856 (diabetes 0.873, hypertension 0.843, CVD 0.853), strict, 2017-18",
+   "Macro 0.839 (0.854 / 0.846 / 0.817), leakage-reduced temporal test [Tables 2-3]",
+   "0.804 internal; 0.773 US and 0.780 Korea (external)",
+   "Diabetes 0.862 and CVD 0.831 without lab data (abstract)"
+  ],
+  [
+   "Calibration",
+   "Isotonic on out-of-fold predictions; ECE 0.014 / 0.015 / 0.011 (diabetes / hypertension / CVD)",
+   "Post-hoc; ECE 0.024 macro (0.022 / 0.021 / 0.029) [Tables 2-3]",
+   "'Robust calibration' stated, no numbers in the abstract",
+   "Not stated"
+  ],
+  [
+   "Explanation",
+   "SHAP split into direct and through-another-disease effects; notes checked against the model output and a guideline knowledge graph",
+   "SHAP bars for 7 feature groups; counterfactuals mentioned, none shown",
+   "Not stated",
+   "XGBoost feature importance"
+  ],
+  [
+   "Uncertainty / abstention",
+   "Conformal sets with abstention, re-weighted for population shift; coverage checked on later, earlier and Korean data",
+   "Bootstrap intervals; no abstention",
+   "Intervals on AUROC only",
+   "Not stated"
+  ],
+  [
+   "Neural and clinical-score baselines",
+   "MLP 128-64-32, RealMLP, TabNet, TabTransformer; Pooled Cohort and Framingham 2008 scores",
+   "TabNet, TabTransformer, RealMLP, MLP; '-style' Framingham / pooled-cohort / FINDRISC scores with no coefficients given",
+   "Not stated in the text read",
+   "Logistic regression, SVM, random forest, XGBoost; neural nets excluded as 'black box'"
+  ],
+  [
+   "Hospital (EHR) transfer",
+   "Not attempted",
+   "MIMIC-IV: 0.746 direct, 0.812 after fine-tuning [Table 5]",
+   "Not stated",
+   "Not stated"
+  ],
+  [
+   "Code and data",
+   "Public GitHub repository; public CDC files",
+   "Promised in the text; no link in the PDF",
+   "Online tool mentioned; no link in the abstract",
+   "Not stated in the part read"
+  ]
+ ],
+ "positioning_markdown": [
+  "| Aspect | Triad (this work) | CardioMeta (arXiv 2607.15721v2, full text read) | MEDWACS (Eur J Public Health 2025, conference abstract only) | Dinh et al. 2019 (BMC Med Inform Decis Mak, first part read) |",
+  "|---|---|---|---|---|",
+  "| Diseases | Diabetes, hypertension, CVD in one chain | Diabetes, hypertension, CVD, joint multi-task | Prediabetes or diabetes only | Diabetes (and prediabetes) and CVD, separate models |",
+  "| Data | NHANES 2005-2018, 39,492 adults; train 2005-2016, test 2017-18 (n=5,525) | NHANES 2011-2018 development (18,742); 'temporal' test 2017-Mar 2020 (8,914); MIMIC-IV (42,386) [Table 1] | NHANES 1988-2018 (17,458 for derivation); external NHANES 2021-23 (3,043) and Korea 2023 (5,492) | NHANES 1999-2014 (diabetes), 2007-2014 (CVD, n=8,459) |",
+  "| Task | Current disease status (detection), not forecasting | Current status ('screening-oriented'), not incident disease | Prevalent vs incident: not stated | Not stated (labels use same-survey answers and labs) |",
+  "| Label leakage | Label-defining measurements removed per disease (strict); full mode reported apart (diabetes 0.97 vs 0.87) | HbA1c, glucose, diabetes drugs / BP, BP drugs removed per head; 'full' only as sensitivity | Not stated in the abstract | 'No-lab' and 'lab' models; whether glucose was removed from the lab models: not verified |",
+  "| Model | XGBoost classifier chain on a clinical graph (diabetes, hypertension -> CVD) | Neural net: shared MLP encoder, gated heads, post-hoc calibration | Ensemble of six models; best is a neural-network system (7 inputs) | Logistic regression, SVM, random forest, XGBoost, weighted ensemble |",
+  "| Testing | Later untouched cycle (2017-18), then pre-written protocols: NHANES 2021-23, NHANES 1999-2004, Korea KNHANES 2019-2024 (reduced model) | Temporal NHANES test whose release includes the 2017-18 cycle that is also in development data (handling not stated); MIMIC-IV hospital data, direct then fine-tuned | External: NHANES 2021-23 and Korea NHANES 2023 | 10-fold cross-validation only |",
+  "| Plan fixed before scoring | Yes: written protocols committed first (paper/PROTOCOL_*.md) | Not stated | Not stated | Not stated |",
+  "| Headline AUROC | Macro 0.856 (diabetes 0.873, hypertension 0.843, CVD 0.853), strict, 2017-18 | Macro 0.839 (0.854 / 0.846 / 0.817), leakage-reduced temporal test [Tables 2-3] | 0.804 internal; 0.773 US and 0.780 Korea (external) | Diabetes 0.862 and CVD 0.831 without lab data (abstract) |",
+  "| Calibration | Isotonic on out-of-fold predictions; ECE 0.014 / 0.015 / 0.011 (diabetes / hypertension / CVD) | Post-hoc; ECE 0.024 macro (0.022 / 0.021 / 0.029) [Tables 2-3] | 'Robust calibration' stated, no numbers in the abstract | Not stated |",
+  "| Explanation | SHAP split into direct and through-another-disease effects; notes checked against the model output and a guideline knowledge graph | SHAP bars for 7 feature groups; counterfactuals mentioned, none shown | Not stated | XGBoost feature importance |",
+  "| Uncertainty / abstention | Conformal sets with abstention, re-weighted for population shift; coverage checked on later, earlier and Korean data | Bootstrap intervals; no abstention | Intervals on AUROC only | Not stated |",
+  "| Neural and clinical-score baselines | MLP 128-64-32, RealMLP, TabNet, TabTransformer; Pooled Cohort and Framingham 2008 scores | TabNet, TabTransformer, RealMLP, MLP; '-style' Framingham / pooled-cohort / FINDRISC scores with no coefficients given | Not stated in the text read | Logistic regression, SVM, random forest, XGBoost; neural nets excluded as 'black box' |",
+  "| Hospital (EHR) transfer | Not attempted | MIMIC-IV: 0.746 direct, 0.812 after fine-tuning [Table 5] | Not stated | Not stated |",
+  "| Code and data | Public GitHub repository; public CDC files | Promised in the text; no link in the PDF | Online tool mentioned; no link in the abstract | Not stated in the part read |"
+ ]
+}

@@ -778,6 +778,208 @@
   "publisher": ""
  },
  {
+  "key": "dinh2019data",
+  "kind": "article",
+  "year": 2019,
+  "title": "A data-driven approach to predicting diabetes and cardiovascular disease with machine learning",
+  "doi": "10.1186/s12911-019-0918-5",
+  "authors": [
+   {
+    "family": "Dinh",
+    "given": "An"
+   },
+   {
+    "family": "Miertschin",
+    "given": "Stacey"
+   },
+   {
+    "family": "Young",
+    "given": "Amber"
+   },
+   {
+    "family": "Mohanty",
+    "given": "Somya D."
+   }
+  ],
+  "venue": "BMC Medical Informatics and Decision Making",
+  "volume": "19",
+  "issue": "1",
+  "pages": "211",
+  "publisher": ""
+ },
+ {
+  "key": "goff2014pce",
+  "kind": "article",
+  "year": 2014,
+  "title": "2013 ACC/AHA Guideline on the Assessment of Cardiovascular Risk: A Report of the American College of Cardiology/American Heart Association Task Force on Practice Guidelines",
+  "doi": "10.1161/01.cir.0000437741.48606.98",
+  "authors": [
+   {
+    "family": "Goff",
+    "given": "David C."
+   },
+   {
+    "family": "Lloyd-Jones",
+    "given": "Donald M."
+   },
+   {
+    "family": "Bennett",
+    "given": "Glen"
+   },
+   {
+    "family": "Coady",
+    "given": "Sean"
+   },
+   {
+    "family": "D’Agostino",
+    "given": "Ralph B."
+   },
+   {
+    "family": "Gibbons",
+    "given": "Raymond"
+   },
+   {
+    "family": "Greenland",
+    "given": "Philip"
+   },
+   {
+    "family": "Lackland",
+    "given": "Daniel T."
+   },
+   {
+    "family": "Levy",
+    "given": "Daniel"
+   },
+   {
+    "family": "O’Donnell",
+    "given": "Christopher J."
+   },
+   {
+    "family": "Robinson",
+    "given": "Jennifer G."
+   },
+   {
+    "family": "Schwartz",
+    "given": "J. Sanford"
+   },
+   {
+    "family": "Shero",
+    "given": "Susan T."
+   },
+   {
+    "family": "Smith",
+    "given": "Sidney C."
+   },
+   {
+    "family": "Sorlie",
+    "given": "Paul"
+   },
+   {
+    "family": "Stone",
+    "given": "Neil J."
+   },
+   {
+    "family": "Wilson",
+    "given": "Peter W. F."
+   }
+  ],
+  "venue": "Circulation",
+  "volume": "129",
+  "issue": "25 Suppl 2",
+  "pages": "",
+  "publisher": ""
+ },
+ {
+  "key": "dagostino2008framingham",
+  "kind": "article",
+  "year": 2008,
+  "title": "General Cardiovascular Risk Profile for Use in Primary Care: The Framingham Heart Study",
+  "doi": "10.1161/CIRCULATIONAHA.107.699579",
+  "authors": [
+   {
+    "family": "D’Agostino",
+    "given": "Ralph B."
+   },
+   {
+    "family": "Vasan",
+    "given": "Ramachandran S."
+   },
+   {
+    "family": "Pencina",
+    "given": "Michael J."
+   },
+   {
+    "family": "Wolf",
+    "given": "Philip A."
+   },
+   {
+    "family": "Cobain",
+    "given": "Mark"
+   },
+   {
+    "family": "Massaro",
+    "given": "Joseph M."
+   },
+   {
+    "family": "Kannel",
+    "given": "William B."
+   }
+  ],
+  "venue": "Circulation",
+  "volume": "117",
+  "issue": "6",
+  "pages": "743-753",
+  "publisher": ""
+ },
+ {
+  "key": "arik2021tabnet",
+  "kind": "article",
+  "year": 2021,
+  "title": "TabNet: Attentive Interpretable Tabular Learning",
+  "doi": "10.1609/aaai.v35i8.16826",
+  "authors": [
+   {
+    "family": "Arik",
+    "given": "Sercan Ö."
+   },
+   {
+    "family": "Pfister",
+    "given": "Tomas"
+   }
+  ],
+  "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+  "volume": "35",
+  "issue": "8",
+  "pages": "6679-6687",
+  "publisher": ""
+ },
+ {
+  "key": "yoo2025medwacs",
+  "kind": "article",
+  "year": 2025,
+  "title": "Enhancing prediabetes and diabetes detection through a machine learning-enabled self-assessment",
+  "doi": "10.1093/eurpub/ckaf161.213",
+  "authors": [
+   {
+    "family": "Yoo",
+    "given": "D"
+   },
+   {
+    "family": "Maggiore",
+    "given": "U"
+   },
+   {
+    "family": "Jolliet",
+    "given": "O"
+   }
+  ],
+  "venue": "European Journal of Public Health",
+  "volume": "35",
+  "issue": "Supplement 4",
+  "pages": "ckaf161.213",
+  "publisher": ""
+ },
+ {
   "key": "lundberg2017shap",
   "kind": "inproceedings",
   "year": 2017,
@@ -908,6 +1110,80 @@
    }
   ],
   "venue": "Advances in Neural Information Processing Systems 32 (NeurIPS)"
+ },
+ {
+  "key": "hossain2026cardiometa",
+  "kind": "web",
+  "year": 2026,
+  "title": "CardioMeta: Calibrated Multi-Task Prediction of Diabetes, Hypertension, and Cardiovascular Disease Across Population and EHR Data",
+  "authors": [
+   {
+    "family": "Hossain",
+    "given": "S M Asif"
+   },
+   {
+    "family": "Shayoni",
+    "given": "Ruksat Khan"
+   },
+   {
+    "family": "Mridha",
+    "given": "M. F."
+   },
+   {
+    "family": "Shin",
+    "given": "Jungpil"
+   }
+  ],
+  "venue": "arXiv preprint 2607.15721 (not peer reviewed)",
+  "url": "https://arxiv.org/abs/2607.15721"
+ },
+ {
+  "key": "holzmuller2024realmlp",
+  "kind": "web",
+  "year": 2024,
+  "title": "Better by Default: Strong Pre-Tuned MLPs and Boosted Trees on Tabular Data",
+  "authors": [
+   {
+    "family": "Holzmüller",
+    "given": "David"
+   },
+   {
+    "family": "Grinsztajn",
+    "given": "Léo"
+   },
+   {
+    "family": "Steinwart",
+    "given": "Ingo"
+   }
+  ],
+  "venue": "arXiv preprint 2407.04491",
+  "url": "https://arxiv.org/abs/2407.04491"
+ },
+ {
+  "key": "huang2020tabtransformer",
+  "kind": "web",
+  "year": 2020,
+  "title": "TabTransformer: Tabular Data Modeling Using Contextual Embeddings",
+  "authors": [
+   {
+    "family": "Huang",
+    "given": "Xin"
+   },
+   {
+    "family": "Khetan",
+    "given": "Ashish"
+   },
+   {
+    "family": "Cvitkovic",
+    "given": "Milan"
+   },
+   {
+    "family": "Karnin",
+    "given": "Zohar"
+   }
+  ],
+  "venue": "arXiv preprint 2012.06678",
+  "url": "https://arxiv.org/abs/2012.06678"
  },
  {
   "key": "nhanes",
