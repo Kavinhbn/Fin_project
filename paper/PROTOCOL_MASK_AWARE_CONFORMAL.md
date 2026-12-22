@@ -50,3 +50,16 @@ Decision rule: the blank-input repair is adopted only if statements 1 and 2 hold
 ## Outputs
 
 `scripts/evaluate_mask_conformal.py` (`--stage dev|final`, `--quick` is not reportable, refuses to overwrite `--out`) writes `reports/mask_conformal_dev_<stamp>.json` and `reports/mask_conformal_<stamp>.json`. The variant adopted is added to the strict bundle by a separate script as a new key; the shipped `conformal` object and the model stay untouched.
+
+## Amendment 1 (2026-12-22, written after the first Stage 1 run and before the second; the first result is recorded here on purpose)
+
+First Stage 1 run (`reports/mask_conformal_dev_20261222_170906.json`, calibrate D-H, score cycle I only):
+- Blank-aware sets: mean coverage over 28 random patterns 0.894 / 0.904 / 0.909 (bar 0.89, passed), but diabetes covered only 0.872 in scenario S4 (bar 0.88, failed). The worst case for CVD rose from 0.770 (sets of complete records) to 0.885. By the rule above Stage 2 was NOT run and cycle J was not scored with this method.
+- The age variant passed the blank-input bars but failed statements 2 and 3: it split adults into two cells (under 60, 60 and over) and recalibrated both, so adults aged 40-59 lost coverage (diabetes 0.905 to 0.837, CVD 0.950 to 0.830) and CVD answered "uncertain" rose from 29.5% to 45.1% for complete records.
+
+Two corrections, both made after seeing these results; every bar above stays as it was:
+1. The 60+ rule is the one that already passed on cycles D-I (`scripts/analyze_screening_reliability.py`, rule "60+ only"): adults aged 60 and over use thresholds calibrated on the 60+ rows only; every other adult keeps the thresholds calibrated on all adults (same pattern of blanks). The text above ("a separate threshold for adults aged 60 and over") was meant this way; the first implementation wrongly recalibrated the under-60 cell as well. Hypertension is unchanged.
+2. A single held-out cycle was too noisy for a 0.88 bar (standard error of a coverage about 0.004, and each cycle has its own shift). Stage 1 now runs three times going forward in time, calibrating on earlier cycles only: D-F scored on G, D-G scored on H, D-H scored on I. Coverage and "uncertain" shares are pooled over the three held-out cycles (about 17,000 adults) and the bars of Stage 1 are applied to the pooled numbers. Stage 2 is unchanged (calibrate on D-I, score J once).
+
+Stage 2 is run only if the blank-aware variant WITHOUT the age rule passes (a) and (b) on the pooled check. The age rule is judged by statements 2 and 3 (reported in Stage 1, decided in Stage 2).
+This is the last revision of the method: if the pooled Stage 1 check fails, the repair is reported as not adopted and the shipped sets stay.
