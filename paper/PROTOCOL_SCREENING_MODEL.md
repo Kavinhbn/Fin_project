@@ -27,3 +27,9 @@ A pass would justify a separate screening mode for adults who tell the system th
 ## Output
 
 `scripts/evaluate_screening_model.py` writes `reports/screening_model_<stamp>.json`; refuses to overwrite `--out`; `--quick` is not reportable.
+
+## Stage 1 result and Stage 2 rule (2026-12-22; Stage 1 result is recorded here, the Stage 2 rule is fixed before cycle J is scored)
+
+Stage 1 (`reports/screening_model_20261222_173224.json`, 33,967 adults, six held-out cycles, 1,000 resamples): both diseases passed the statement above. Diabetes AUROC 0.835 (shipped design) to 0.858 (screening model), difference +0.0222 (95% CI +0.0163 to +0.0274), better in 6 of 6 cycles; hypertension 0.807 to 0.837, +0.0294 (+0.0254 to +0.0339), 6 of 6. Share of undiagnosed cases in the top-scored 20%: diabetes 65.7% to 70.1%, hypertension 56.1% to 61.6%.
+
+Stage 2 (run once, cycle J, a comparison set, not an untouched test): the screening model is fitted on all adults of cycles D-I who do not know they have the disease; model A is the committed strict bundle's diabetes and hypertension heads, unchanged. Scored on the adults of cycle J who do not know they have the disease; same AUROC, same 1,000 paired resamples. Pass for a disease only if the 95% interval of B minus A lies above zero and the difference is at least +0.010. Reported either way. Cycle L, 1999-2004 and the Korean survey stay unused. Output: `reports/screening_model_J_<stamp>.json`.

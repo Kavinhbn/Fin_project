@@ -1,0 +1,156 @@
+{
+ "run_at": "2026-12-22T17:32:24+00:00",
+ "quick_mode": false,
+ "bootstrap_resamples": 1000,
+ "n": 33967,
+ "protocol": "paper/PROTOCOL_SCREENING_MODEL.md",
+ "environment": "python 3.11.0, numpy 2.4.6, pandas 2.3.3, scikit-learn 1.9.1, xgboost 3.2.0",
+ "results": {
+  "diabetes": {
+   "n_adults_who_do_not_know": 29555,
+   "undiagnosed_cases": 1276,
+   "prevalence_among_them": 0.04317374386736593,
+   "auroc_A_shipped_design": 0.8354555109793247,
+   "auroc_B_screening_model": 0.8576257086103859,
+   "difference_B_minus_A": 0.022170197631061206,
+   "difference_ci95": [
+    0.016251950672654215,
+    0.027374873445047403
+   ],
+   "share_of_undiagnosed_found": {
+    "top 10%": {
+     "A": 0.4373040752351097,
+     "B": 0.475705329153605
+    },
+    "top 20%": {
+     "A": 0.6567398119122257,
+     "B": 0.70141065830721
+    }
+   },
+   "per_cycle": {
+    "D": {
+     "n": 4437,
+     "undiagnosed_cases": 139,
+     "auroc_A": 0.8666997532732308,
+     "auroc_B": 0.8854193518149649,
+     "difference": 0.018719598541734106
+    },
+    "E": {
+     "n": 5139,
+     "undiagnosed_cases": 274,
+     "auroc_A": 0.8442824885034621,
+     "auroc_B": 0.8602928710212226,
+     "difference": 0.016010382517760546
+    },
+    "F": {
+     "n": 5413,
+     "undiagnosed_cases": 243,
+     "auroc_A": 0.8500175116014359,
+     "auroc_B": 0.8643400116213354,
+     "difference": 0.014322500019899542
+    },
+    "G": {
+     "n": 4795,
+     "undiagnosed_cases": 215,
+     "auroc_A": 0.839192647506855,
+     "auroc_B": 0.8644114958870722,
+     "difference": 0.025218848380217262
+    },
+    "H": {
+     "n": 4988,
+     "undiagnosed_cases": 197,
+     "auroc_A": 0.8205762284825504,
+     "auroc_B": 0.8512942520186433,
+     "difference": 0.030718023536092876
+    },
+    "I": {
+     "n": 4783,
+     "undiagnosed_cases": 208,
+     "auroc_A": 0.7940069356872637,
+     "auroc_B": 0.825369903320723,
+     "difference": 0.03136296763345936
+    }
+   },
+   "cycles_B_not_worse": 6,
+   "statement": {
+    "interval_above_zero": true,
+    "difference_at_least_0.01": true,
+    "not_worse_in_5_of_6_cycles": true,
+    "B_is_better": true
+   }
+  },
+  "hypertension": {
+   "n_adults_who_do_not_know": 21962,
+   "undiagnosed_cases": 2073,
+   "prevalence_among_them": 0.09439031053638103,
+   "auroc_A_shipped_design": 0.8072842020439681,
+   "auroc_B_screening_model": 0.8366753863100848,
+   "difference_B_minus_A": 0.029391184266116643,
+   "difference_ci95": [
+    0.02543258025644431,
+    0.033889125707319445
+   ],
+   "share_of_undiagnosed_found": {
+    "top 10%": {
+     "A": 0.3357452966714906,
+     "B": 0.37867824409068984
+    },
+    "top 20%": {
+     "A": 0.5605402797877472,
+     "B": 0.6160154365653642
+    }
+   },
+   "per_cycle": {
+    "D": {
+     "n": 3380,
+     "undiagnosed_cases": 330,
+     "auroc_A": 0.8104957774465971,
+     "auroc_B": 0.8469200198708396,
+     "difference": 0.03642424242424258
+    },
+    "E": {
+     "n": 3791,
+     "undiagnosed_cases": 423,
+     "auroc_A": 0.8050793029093176,
+     "auroc_B": 0.8371096623484556,
+     "difference": 0.03203035943913801
+    },
+    "F": {
+     "n": 3999,
+     "undiagnosed_cases": 357,
+     "auroc_A": 0.8131009680093895,
+     "auroc_B": 0.8411760091186392,
+     "difference": 0.028075041109249743
+    },
+    "G": {
+     "n": 3544,
+     "undiagnosed_cases": 318,
+     "auroc_A": 0.7975606998171306,
+     "auroc_B": 0.8248722057808607,
+     "difference": 0.02731150596373011
+    },
+    "H": {
+     "n": 3616,
+     "undiagnosed_cases": 298,
+     "auroc_A": 0.8061322014151001,
+     "auroc_B": 0.8383021631046438,
+     "difference": 0.03216996168954367
+    },
+    "I": {
+     "n": 3632,
+     "undiagnosed_cases": 347,
+     "auroc_A": 0.8092197088328311,
+     "auroc_B": 0.8302624364524802,
+     "difference": 0.021042727619649093
+    }
+   },
+   "cycles_B_not_worse": 6,
+   "statement": {
+    "interval_above_zero": true,
+    "difference_at_least_0.01": true,
+    "not_worse_in_5_of_6_cycles": true,
+    "B_is_better": true
+   }
+  }
+ }
+}
