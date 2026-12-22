@@ -24,6 +24,7 @@ import json
 import re
 import sys
 import unicodedata
+from itertools import pairwise
 from pathlib import Path
 from typing import Any, cast
 
@@ -508,7 +509,9 @@ def write_paper(b: Builder) -> None:
         "[[BsRealDiffLo]] to [[BsRealDiffHi]]) and two conventional cardiovascular risk scores ranked current "
         "disease less well ([[RsPceDiff]] and [[RsFrDiff]]); it found adults who "
         "did not know they were ill less well than diagnosed adults (AUROC [[ScUndxAucDM]] for diabetes, "
-        "[[ScUndxAucHTN]] for hypertension) and missed its coverage target for adults aged 60 and over. "
+        "[[ScUndxAucHTN]] for hypertension) and missed its coverage target for adults aged 60 and over. With inputs left "
+        "blank, accuracy fell step by step to [[MiBaseMacro]] (age, sex and BMI only), but the share of uncertain "
+        "answers did not rise step by step and coverage fell below 0.90 in several steps. "
         "**Conclusion:** The cascade is more accurate than the comparison models and about as accurate as "
         "independent boosted models, and adds direct-versus-mediated explanations, checked notes and abstention. "
         "The evidence comes from one cross-sectional US survey, so the system is a research prototype and not a "
@@ -801,6 +804,17 @@ def write_paper(b: Builder) -> None:
         "years, whereas our label is current disease, so only their ranking (AUROC) is compared, not their "
         "probabilities. The 2017--2018 cycle served here as a comparison set and not as an untouched test, because "
         "its main results were already known.")
+    b.p("**Blank inputs.** To see what the shipped strict model does when a clinic leaves inputs blank, the 2017--2018 "
+        "adults were scored again with groups of inputs set to missing at prediction time, in eight nested steps "
+        "(Table 22): the urine albumin/creatinine ratio; then the blood count; the blood chemistry; family history "
+        "and pulse; glucose, HbA1c, cholesterol and triglycerides; blood pressure; and finally smoking, ethnicity, "
+        "education, income and physical activity, which leaves only age, sex and BMI. The model, its thresholds and "
+        "its conformal sets were the committed ones, and nothing was refitted or recalibrated. A protocol written "
+        "before scoring fixed four statements: no step would score below a logistic regression on age, sex and BMI "
+        "alone ([[MiFloor]]); accuracy would not rise by more than 0.002 from one step to the next; the share of "
+        "adults answered \u201cuncertain\u201d would not fall by more than 0.5 points from one step to the next; "
+        "and the coverage of the 90% sets would be reported only, with the expectation that it would fall below "
+        "0.90 in the heavier steps. The 2017--2018 cycle was a comparison set here, as for the neural models.")
     b.heading("STATISTICAL ANALYSIS")
     b.p("Discrimination was measured by the area under the ROC curve (AUROC) for each disease and as the macro "
         "average over the three diseases. Macro F1 was computed at per-disease thresholds that maximise F1 on the "
@@ -812,7 +826,8 @@ def write_paper(b: Builder) -> None:
         "resamples of the test patients were scored for every model, and the difference in macro AUROC (cascade "
         "minus comparison model) was recorded, so the interval reflects that all models are scored on the same "
         "patients. The same was done for the neural models ([[BsBoot]] resamples) and, for each risk score, on the "
-        "adults for whom it is defined, with the difference in AUROC for CVD. For the stability study, cross-window and within-window distances were "
+        "adults for whom it is defined, with the difference in AUROC for CVD; the blank-input steps used [[MiBoot]] "
+        "resamples, the same for every step. For the stability study, cross-window and within-window distances were "
         "compared with a one-sided permutation test that shuffles the window labels ([[StabPerm]] permutations); the "
         "Bonferroni level for [[StabNMetrics]] metrics is [[StabBonf]]. All statistics were computed in Python with "
         "NumPy, SciPy and scikit-learn.", after=2)
@@ -1088,6 +1103,25 @@ def write_paper(b: Builder) -> None:
         "forecast a first event in 10 years, and the label here is current disease, which includes adults who already "
         "have it. The result therefore shows that these scores do not detect current disease well in this survey, "
         "and does not show that the cascade would forecast future events better.")
+    b.p("Table 22 shows the shipped strict model with inputs set to missing, scored on the same [[MiN]] adults of "
+        "2017--2018 (a comparison set; nothing was refitted or recalibrated). Accuracy fell at every step and never "
+        "rose: the macro AUROC was [[MiFullMacro]] with every input given, [[MiNoAcrMacro]] without the urine test, "
+        "[[MiNoCbcMacro]] also without the blood count, [[MiNoChemMacro]] also without the blood chemistry, "
+        "[[MiNoFamMacro]] also without family history and pulse, [[MiNoLabMacro]] also without glucose, HbA1c and "
+        "lipids, [[MiNoBpMacro]] also without blood pressure, and [[MiBaseMacro]] (95% CI [[MiBaseMacroLo]]--"
+        "[[MiBaseMacroHi]]) with only age, sex and BMI. That last value is [[MiFloorGap]] below the [[MiFloor]] of a "
+        "logistic regression fitted on those three inputs (Table 20), so the first of the four statements fixed "
+        "beforehand failed, narrowly: the gap is within the sampling interval of either number, but the rule was a "
+        "comparison of the two values. The second statement held. The third failed: the share of adults answered "
+        "\u201cuncertain\u201d was higher at the end than at the start for each disease (diabetes [[MiFullUncDM]] to "
+        "[[MiBaseUncDM]], hypertension [[MiFullUncHTN]] to [[MiBaseUncHTN]], CVD [[MiFullUncCVD]] to [[MiBaseUncCVD]]), "
+        "but it also fell at some steps for every disease, for example for CVD from [[MiNoChemUncCVD]] to "
+        "[[MiNoFamUncCVD]] when family history and pulse were removed. Coverage fell below 0.90, as expected, for "
+        "diabetes ([[MiNoFamCovDM]] without family history and pulse, [[MiBaseCovDM]] with three inputs) and CVD "
+        "([[MiNoBpCovCVD]] without blood pressure), and stayed above it for hypertension; the joint coverage was [[MiFullJoint]] with every input "
+        "and [[MiBaseJoint]] with three. Calibration drifted as well: the mean predicted risk of CVD was "
+        "[[MiNoBpPredCVD]] without blood pressure against [[MiNoBpObsCVD]] observed, and the ECE for hypertension "
+        "rose from [[MiFullEceHTN]] to [[MiBaseEceHTN]].")
     b.heading("DISCUSSION")
     b.p("The cascade (Group 1) is not more accurate than independent XGBoost heads (Group 2): the macro AUROC is "
         "[[MacroStrictCasc]] against [[MacroStrictXGB]] in strict mode, a difference much smaller than the "
@@ -1161,6 +1195,17 @@ def write_paper(b: Builder) -> None:
         "model. A search over eight further groups of inputs found nothing that helps find adults who do not know "
         "they are ill (Table 15), which suggests that the 27 inputs already hold most of what these survey "
         "variables can offer.")
+    b.p("Blank inputs are what a clinic will meet most often, and Table 22 shows what the model does and does not do. "
+        "Its accuracy falls gradually, with no cliff, and stays above the age, sex and BMI level until only those "
+        "three inputs remain, where it is slightly below ([[MiBaseMacro]] against [[MiFloor]]). Two properties we "
+        "claim for it do not follow the blanks, however: the share of uncertain answers does not rise reliably as "
+        "inputs are removed, and the 90% coverage is not kept for diabetes and CVD in several steps. The conformal "
+        "sets were calibrated on adults with the full set of inputs, and the model was never trained with blanks "
+        "in mind; we did not study why the sets fail, and no cause is claimed. The practical reading is that the "
+        "abstention claim of this paper holds for complete records only, and a deployment should show which "
+        "inputs are missing and not present the 90% figure for incomplete records. A repair (training with random "
+        "blanks, or calibrating separately for each pattern of blanks) was not tried; it would need its own "
+        "protocol, development on the 2005--2016 cycles only, and a single scoring on a set not used for the choice.")
     b.p("The limitations of this design are as follows. (1) The training data and most of the evidence come from "
         "one country and one survey (NHANES). The main claims were scored once on a later cycle (2021--2023), on an "
         "earlier era (1999--2004) and, with a reduced model, on a Korean national survey (KNHANES), each under a "
@@ -1203,7 +1248,9 @@ def write_paper(b: Builder) -> None:
         "US scale, and four samples from one survey programme, two of them (2020 and 2021) collected during the "
         "COVID-19 pandemic, which may have changed who took part. It shows that the ranking advantage and the "
         "coverage target largely carry over, not that the production model is accurate or calibrated in Korea: its "
-        "CVD probabilities were too high, and re-weighting lowered CVD coverage there. A methodological "
+        "CVD probabilities were too high, and re-weighting lowered CVD coverage there. (13) The blank-input test "
+        "(Table 22) used one fixed order of removal and one comparison set, and showed only that coverage and "
+        "abstention are not reliable for incomplete records, not why. A methodological "
         "warning follows from the first stability run, which produced a convincing but false drift signal because "
         "models of the same window shared training rows: studies that compare retrained models should check that "
         "the noise floor is estimated on data that are as disjoint as the quantity being tested. The system is a "
@@ -1230,11 +1277,13 @@ def write_paper(b: Builder) -> None:
         "(1999--2004), where accuracy did not fall ([[EcMacro]]), and, for a reduced 17-input model, on a Korean "
         "national survey, where it beat logistic regression by [[KnPairLR]] although its CVD probabilities were too "
         "high without refitting. On the same test adults, four neural tabular models did not beat it and two "
-        "conventional cardiovascular risk scores ranked current disease less well. Two limits matter for use: the "
+        "conventional cardiovascular risk scores ranked current disease less well. Three limits matter for use: the "
         "model finds adults who do not know they are ill less well than adults already diagnosed, and its "
         "90% coverage target is missed for adults aged 60 and over, which a separate calibration for that group "
         "repairs for diabetes and CVD at little cost but not for hypertension. For hypertension the model's "
-        "advantage over a rule that uses only age, sex and BMI is also small. Eight further groups of inputs did "
+        "advantage over a rule that uses only age, sex and BMI is also small. When inputs are left blank, accuracy "
+        "falls gradually, but the uncertain answers and the 90% coverage do not follow, so they hold for complete "
+        "records only. Eight further groups of inputs did "
         "not help find undiagnosed adults, and the scores follow later deaths but add little to the inputs they "
         "summarise.")
 
@@ -1369,6 +1418,14 @@ def write_paper(b: Builder) -> None:
             "whom it is defined. The scores forecast a first event in 10 years, whereas the label is current disease, "
             "so only the ranking (AUROC) is compared. The Framingham coefficients come from a published calculator and "
             "were not checked against a worked example. The difference is a paired bootstrap on the same adults.",
+            font_pt=9)
+    b.page_break()
+    b.table(22, "missing_inputs.tex",
+            "The shipped strict model on the 2017--2018 test adults with groups of inputs set to missing at "
+            "prediction time, in nested steps (each step adds to the inputs already blank). The model, thresholds "
+            "and conformal sets are unchanged. Macro AUROC with 95% intervals, the paired change from the "
+            "full-input scenario ([[MiBoot]] resamples, the same for every step), the share of adults answered "
+            "\u201cuncertain\u201d, and the coverage of the 90% sets for diabetes (DM), hypertension (HTN) and CVD.",
             font_pt=9)
     b.page_break()
     b.figure("calibration.png", 4.9, 2,
@@ -1638,6 +1695,34 @@ def verify_claims() -> None:
     check(cvd_death["differences"][ceiling]["difference"] < 0.01, "adding the scores to all inputs changes the C-index for heart or stroke death by 0.01 or more")
     check(any_death["differences"]["age + sex + predicted risks minus all 27 inputs (boosted Cox)"]["ci95"][1] < 0,
           "age, sex and the scores are not below the all-inputs model for any death")
+    check((ROOT / "paper" / "PROTOCOL_MISSING_INPUTS.md").exists(), "the written protocol for the blank-input test is not in the repository")
+    mi_file = next(p for p in sorted((ROOT / "reports").glob("missing_inputs_*.json"), reverse=True)
+                   if not json.loads(p.read_text(encoding="utf-8"))["quick_mode"])
+    mi = json.loads(mi_file.read_text(encoding="utf-8"))["results"]
+    sc = mi["scenarios"]
+    st = mi["statements"]
+    macro = [s["macro_auroc"] for s in sc]
+    check(len(sc) == 8 and [s["id"] for s in sc] == [f"S{i}" for i in range(8)], "blank inputs: not eight scenarios S0-S7")
+    check(abs(macro[0] - reported) < 0.0005, "blank inputs: the all-inputs scenario does not reproduce the strict macro AUROC of reports/metrics.json")
+    check(all(a > b for a, b in pairwise(macro)), "blank inputs: accuracy does not fall at every step")
+    check(max(a - b for a, b in pairwise(macro)) < 0.02, "blank inputs: a single step costs 0.02 or more (the text says there is no cliff)")
+    check(st["1_floor"]["scenarios_below_floor"] == ["S7"] and not st["1_floor"]["holds"], "blank inputs: the floor statement did not fail at S7 only")
+    check(macro[6] > st["1_floor"]["age_sex_bmi_macro_auroc"], "blank inputs: the model is not above the age + sex + BMI floor before the last step")
+    check(st["2_order"]["holds"], "blank inputs: accuracy rises by more than 0.002 at some step")
+    check(not st["3_abstention_reacts"]["holds"] and all(st["3_abstention_reacts"]["falls"][t] for t in ("diabetes", "hypertension", "cvd")),
+          "blank inputs: the uncertain share does not fall at some step for every disease")
+    check(all(sc[7]["per_label"][t]["uncertain_rate"] > sc[0]["per_label"][t]["uncertain_rate"] for t in ("diabetes", "hypertension", "cvd")),
+          "blank inputs: the uncertain share is not higher at the end than at the start for every disease")
+    cov = {t: [s["per_label"][t]["coverage"] for s in sc] for t in ("diabetes", "hypertension", "cvd")}
+    check(min(cov["diabetes"]) < 0.90 and min(cov["cvd"]) < 0.90 and min(cov["hypertension"]) > 0.90,
+          "blank inputs: coverage is not below 0.90 for diabetes and CVD and above it for hypertension")
+    check(sc[4]["per_label"]["diabetes"]["coverage"] < 0.90 and sc[7]["per_label"]["diabetes"]["coverage"] < 0.90
+          and sc[6]["per_label"]["cvd"]["coverage"] == min(cov["cvd"]), "blank inputs: the coverage values quoted in the text are not the ones in the report")
+    check(sc[6]["per_label"]["cvd"]["mean_predicted"] > sc[6]["per_label"]["cvd"]["observed"], "blank inputs: CVD risk is not over-predicted without blood pressure")
+    check(sc[7]["per_label"]["hypertension"]["ece"] > sc[0]["per_label"]["hypertension"]["ece"], "blank inputs: hypertension ECE did not rise")
+    check(sc[7]["coverage_joint"] < sc[0]["coverage_joint"], "blank inputs: joint coverage did not fall")
+    check(st["4_coverage_reported_only"]["expectation_stated_before_scoring"].startswith("coverage falls below 0.90"),
+          "blank inputs: the expectation recorded before scoring is not the one the text quotes")
     if problems:
         raise SystemExit("The paper text is not supported by the reports:\n  - " + "\n  - ".join(problems))
     print(f"verify_claims: {counted[0]} claims checked against reports/, all supported")

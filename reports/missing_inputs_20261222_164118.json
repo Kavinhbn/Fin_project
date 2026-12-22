@@ -1,0 +1,653 @@
+{
+ "run_at": "2026-12-22T16:41:18+00:00",
+ "quick_mode": false,
+ "bootstrap_resamples": 1000,
+ "n": 5525,
+ "model_version": "xgb-cascade-nhanes-v1",
+ "protocol": "paper/PROTOCOL_MISSING_INPUTS.md",
+ "environment": "python 3.11.0, numpy 2.4.6, pandas 2.3.3, scikit-learn 1.9.1, xgboost 3.2.0",
+ "results": {
+  "scenarios": [
+   {
+    "id": "S0",
+    "name": "All inputs",
+    "n_inputs_missing": 0,
+    "missing": [],
+    "per_label": {
+     "diabetes": {
+      "auroc": 0.8734583995472873,
+      "auroc_ci95": [
+       0.86247694111437,
+       0.8844295012372514
+      ],
+      "ece": 0.013995423357411205,
+      "mean_predicted": 0.2107895165681839,
+      "observed": 0.21122171945701357,
+      "coverage": 0.9076923076923077,
+      "uncertain_rate": 0.30081447963800906
+     },
+     "hypertension": {
+      "auroc": 0.8429037731629461,
+      "auroc_ci95": [
+       0.8331231543441712,
+       0.8531386795491629
+      ],
+      "ece": 0.014721008350406845,
+      "mean_predicted": 0.45458582043647766,
+      "observed": 0.4604524886877828,
+      "coverage": 0.916923076923077,
+      "uncertain_rate": 0.39565610859728506
+     },
+     "cvd": {
+      "auroc": 0.8526188113980386,
+      "auroc_ci95": [
+       0.8381849874844755,
+       0.86605841481845
+      ],
+      "ece": 0.010731255016984985,
+      "mean_predicted": 0.12790028750896454,
+      "observed": 0.12506787330316743,
+      "coverage": 0.9402714932126697,
+      "uncertain_rate": 0.35058823529411764
+     }
+    },
+    "macro_auroc": 0.8563269947027573,
+    "macro_auroc_ci95": [
+     0.8499518243109853,
+     0.8632093475856032
+    ],
+    "macro_minus_S0": {
+     "difference": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "coverage_joint": 0.7891402714932126
+   },
+   {
+    "id": "S1",
+    "name": "no urine test",
+    "n_inputs_missing": 1,
+    "missing": [
+     "ACR"
+    ],
+    "per_label": {
+     "diabetes": {
+      "auroc": 0.8629834208517622,
+      "auroc_ci95": [
+       0.8520915462700713,
+       0.8742814529475147
+      ],
+      "ece": 0.02550370282582029,
+      "mean_predicted": 0.23652923107147217,
+      "observed": 0.21122171945701357,
+      "coverage": 0.890316742081448,
+      "uncertain_rate": 0.33122171945701356
+     },
+     "hypertension": {
+      "auroc": 0.8330351265562397,
+      "auroc_ci95": [
+       0.8231995012006845,
+       0.8447783114477491
+      ],
+      "ece": 0.017834063437999113,
+      "mean_predicted": 0.4610603451728821,
+      "observed": 0.4604524886877828,
+      "coverage": 0.9216289592760181,
+      "uncertain_rate": 0.4343891402714932
+     },
+     "cvd": {
+      "auroc": 0.8515826750579438,
+      "auroc_ci95": [
+       0.8375461651319082,
+       0.8651458980629219
+      ],
+      "ece": 0.03390199994474514,
+      "mean_predicted": 0.15896987915039062,
+      "observed": 0.12506787330316743,
+      "coverage": 0.921447963800905,
+      "uncertain_rate": 0.392579185520362
+     }
+    },
+    "macro_auroc": 0.8492004074886484,
+    "macro_auroc_ci95": [
+     0.8428932869471851,
+     0.8562751953874783
+    ],
+    "macro_minus_S0": {
+     "difference": -0.007126587214108859,
+     "ci95": [
+      -0.009152786893273191,
+      -0.004971820569035733
+     ]
+    },
+    "coverage_joint": 0.7697737556561086
+   },
+   {
+    "id": "S2",
+    "name": "+ no blood count",
+    "n_inputs_missing": 5,
+    "missing": [
+     "ACR",
+     "LBXWBCSI",
+     "LBXHGB",
+     "LBXPLTSI",
+     "LBXRDW"
+    ],
+    "per_label": {
+     "diabetes": {
+      "auroc": 0.8578831276030883,
+      "auroc_ci95": [
+       0.8468406079214799,
+       0.8693696637652288
+      ],
+      "ece": 0.008791080832616241,
+      "mean_predicted": 0.20648588240146637,
+      "observed": 0.21122171945701357,
+      "coverage": 0.9102262443438914,
+      "uncertain_rate": 0.33918552036199096
+     },
+     "hypertension": {
+      "auroc": 0.8323933523426144,
+      "auroc_ci95": [
+       0.8223640515405863,
+       0.8435794388238381
+      ],
+      "ece": 0.02649208007894491,
+      "mean_predicted": 0.4366311728954315,
+      "observed": 0.4604524886877828,
+      "coverage": 0.9306787330316743,
+      "uncertain_rate": 0.47366515837104073
+     },
+     "cvd": {
+      "auroc": 0.8472127004389434,
+      "auroc_ci95": [
+       0.8332126902128981,
+       0.8608444209364862
+      ],
+      "ece": 0.02042067607974305,
+      "mean_predicted": 0.14548854529857635,
+      "observed": 0.12506787330316743,
+      "coverage": 0.931945701357466,
+      "uncertain_rate": 0.3998190045248869
+     }
+    },
+    "macro_auroc": 0.8458297267948819,
+    "macro_auroc_ci95": [
+     0.839074763487653,
+     0.8531481878152348
+    ],
+    "macro_minus_S0": {
+     "difference": -0.010497267907875418,
+     "ci95": [
+      -0.012995861977853341,
+      -0.007953818878065228
+     ]
+    },
+    "coverage_joint": 0.7967420814479638
+   },
+   {
+    "id": "S3",
+    "name": "+ no blood chemistry",
+    "n_inputs_missing": 12,
+    "missing": [
+     "ACR",
+     "LBXWBCSI",
+     "LBXHGB",
+     "LBXPLTSI",
+     "LBXRDW",
+     "LBXSCR",
+     "LBXSUA",
+     "LBXSATSI",
+     "LBXSASSI",
+     "LBXSGTSI",
+     "LBXSAL",
+     "LBXSBU"
+    ],
+    "per_label": {
+     "diabetes": {
+      "auroc": 0.8418975945900987,
+      "auroc_ci95": [
+       0.8299712624189961,
+       0.8539155096673439
+      ],
+      "ece": 0.015454041150765182,
+      "mean_predicted": 0.20591431856155396,
+      "observed": 0.21122171945701357,
+      "coverage": 0.9008144796380091,
+      "uncertain_rate": 0.34081447963800904
+     },
+     "hypertension": {
+      "auroc": 0.8211632925720338,
+      "auroc_ci95": [
+       0.8109573552731846,
+       0.8328199356680236
+      ],
+      "ece": 0.02140872969616592,
+      "mean_predicted": 0.46628880500793457,
+      "observed": 0.4604524886877828,
+      "coverage": 0.9167420814479638,
+      "uncertain_rate": 0.44506787330316744
+     },
+     "cvd": {
+      "auroc": 0.8425500869085175,
+      "auroc_ci95": [
+       0.8281193007758488,
+       0.8561681061290394
+      ],
+      "ece": 0.023531593247506415,
+      "mean_predicted": 0.14616891741752625,
+      "observed": 0.12506787330316743,
+      "coverage": 0.9444343891402714,
+      "uncertain_rate": 0.4461538461538462
+     }
+    },
+    "macro_auroc": 0.8352036580235499,
+    "macro_auroc_ci95": [
+     0.828290493157136,
+     0.8425958919052667
+    ],
+    "macro_minus_S0": {
+     "difference": -0.021123336679207405,
+     "ci95": [
+      -0.024601808020605288,
+      -0.017317955763970848
+     ]
+    },
+    "coverage_joint": 0.7893212669683258
+   },
+   {
+    "id": "S4",
+    "name": "+ no family history or pulse",
+    "n_inputs_missing": 15,
+    "missing": [
+     "ACR",
+     "LBXWBCSI",
+     "LBXHGB",
+     "LBXPLTSI",
+     "LBXRDW",
+     "LBXSCR",
+     "LBXSUA",
+     "LBXSATSI",
+     "LBXSASSI",
+     "LBXSGTSI",
+     "LBXSAL",
+     "LBXSBU",
+     "FAM_HEART_ATTACK",
+     "FAM_DIABETES",
+     "BPXPLS"
+    ],
+    "per_label": {
+     "diabetes": {
+      "auroc": 0.8148175129665307,
+      "auroc_ci95": [
+       0.80210678730036,
+       0.8277920057052918
+      ],
+      "ece": 0.023628602667092203,
+      "mean_predicted": 0.21796059608459473,
+      "observed": 0.21122171945701357,
+      "coverage": 0.8832579185520362,
+      "uncertain_rate": 0.3665158371040724
+     },
+     "hypertension": {
+      "auroc": 0.8160510539496476,
+      "auroc_ci95": [
+       0.8052780987864182,
+       0.828162878496365
+      ],
+      "ece": 0.04502981344499199,
+      "mean_predicted": 0.41814735531806946,
+      "observed": 0.4604524886877828,
+      "coverage": 0.9277828054298642,
+      "uncertain_rate": 0.5187330316742081
+     },
+     "cvd": {
+      "auroc": 0.825253555525352,
+      "auroc_ci95": [
+       0.8098314350899979,
+       0.8392998094673744
+      ],
+      "ece": 0.044654267832839115,
+      "mean_predicted": 0.16972213983535767,
+      "observed": 0.12506787330316743,
+      "coverage": 0.9026244343891403,
+      "uncertain_rate": 0.41013574660633484
+     }
+    },
+    "macro_auroc": 0.8187073741471768,
+    "macro_auroc_ci95": [
+     0.8110096306997511,
+     0.8263934229334663
+    ],
+    "macro_minus_S0": {
+     "difference": -0.037619620555580546,
+     "ci95": [
+      -0.041939237731235236,
+      -0.03277123993255134
+     ]
+    },
+    "coverage_joint": 0.7502262443438914
+   },
+   {
+    "id": "S5",
+    "name": "+ no glucose, HbA1c, cholesterol or triglycerides",
+    "n_inputs_missing": 21,
+    "missing": [
+     "ACR",
+     "LBXWBCSI",
+     "LBXHGB",
+     "LBXPLTSI",
+     "LBXRDW",
+     "LBXSCR",
+     "LBXSUA",
+     "LBXSATSI",
+     "LBXSASSI",
+     "LBXSGTSI",
+     "LBXSAL",
+     "LBXSBU",
+     "FAM_HEART_ATTACK",
+     "FAM_DIABETES",
+     "BPXPLS",
+     "LBXGH",
+     "LBXGLU",
+     "LBXTC",
+     "LBDHDD",
+     "LBDLDL",
+     "LBXTR"
+    ],
+    "per_label": {
+     "diabetes": {
+      "auroc": 0.7816725870888002,
+      "auroc_ci95": [
+       0.7684550417110726,
+       0.7946263650118843
+      ],
+      "ece": 0.05673780369070862,
+      "mean_predicted": 0.1548912078142166,
+      "observed": 0.21122171945701357,
+      "coverage": 0.936289592760181,
+      "uncertain_rate": 0.4514027149321267
+     },
+     "hypertension": {
+      "auroc": 0.8121744317786231,
+      "auroc_ci95": [
+       0.801376538812687,
+       0.8238310114787518
+      ],
+      "ece": 0.05663901183669921,
+      "mean_predicted": 0.4069286584854126,
+      "observed": 0.4604524886877828,
+      "coverage": 0.9292307692307692,
+      "uncertain_rate": 0.5446153846153846
+     },
+     "cvd": {
+      "auroc": 0.8079046335442328,
+      "auroc_ci95": [
+       0.7921493169036689,
+       0.8221199540568411
+      ],
+      "ece": 0.0463669885088146,
+      "mean_predicted": 0.1713295578956604,
+      "observed": 0.12506787330316743,
+      "coverage": 0.8937556561085973,
+      "uncertain_rate": 0.40434389140271493
+     }
+    },
+    "macro_auroc": 0.8005838841372187,
+    "macro_auroc_ci95": [
+     0.7933052403213139,
+     0.8080985467071665
+    ],
+    "macro_minus_S0": {
+     "difference": -0.0557431105655386,
+     "ci95": [
+      -0.061044367321688164,
+      -0.05047769946731813
+     ]
+    },
+    "coverage_joint": 0.7820814479638009
+   },
+   {
+    "id": "S6",
+    "name": "+ no blood pressure",
+    "n_inputs_missing": 23,
+    "missing": [
+     "ACR",
+     "LBXWBCSI",
+     "LBXHGB",
+     "LBXPLTSI",
+     "LBXRDW",
+     "LBXSCR",
+     "LBXSUA",
+     "LBXSATSI",
+     "LBXSASSI",
+     "LBXSGTSI",
+     "LBXSAL",
+     "LBXSBU",
+     "FAM_HEART_ATTACK",
+     "FAM_DIABETES",
+     "BPXPLS",
+     "LBXGH",
+     "LBXGLU",
+     "LBXTC",
+     "LBDHDD",
+     "LBDLDL",
+     "LBXTR",
+     "SBP_MEAN",
+     "DBP_MEAN"
+    ],
+    "per_label": {
+     "diabetes": {
+      "auroc": 0.7734016924817521,
+      "auroc_ci95": [
+       0.7603021154583887,
+       0.7870899588033548
+      ],
+      "ece": 0.06562793672185949,
+      "mean_predicted": 0.14605093002319336,
+      "observed": 0.21122171945701357,
+      "coverage": 0.9489592760180996,
+      "uncertain_rate": 0.4809049773755656
+     },
+     "hypertension": {
+      "auroc": 0.8121744317786231,
+      "auroc_ci95": [
+       0.801376538812687,
+       0.8238310114787518
+      ],
+      "ece": 0.05663901183669921,
+      "mean_predicted": 0.4069286584854126,
+      "observed": 0.4604524886877828,
+      "coverage": 0.9292307692307692,
+      "uncertain_rate": 0.5446153846153846
+     },
+     "cvd": {
+      "auroc": 0.8082098461991668,
+      "auroc_ci95": [
+       0.7925019656681107,
+       0.8220956393318565
+      ],
+      "ece": 0.058128420327583606,
+      "mean_predicted": 0.1831962913274765,
+      "observed": 0.12506787330316743,
+      "coverage": 0.8609954751131221,
+      "uncertain_rate": 0.370316742081448
+     }
+    },
+    "macro_auroc": 0.7979286568198473,
+    "macro_auroc_ci95": [
+     0.7906840558763126,
+     0.8058920129232571
+    ],
+    "macro_minus_S0": {
+     "difference": -0.058398337882910045,
+     "ci95": [
+      -0.0639117066497002,
+      -0.052522242285980056
+     ]
+    },
+    "coverage_joint": 0.7583710407239819
+   },
+   {
+    "id": "S7",
+    "name": "age, sex and BMI only",
+    "n_inputs_missing": 28,
+    "missing": [
+     "ACR",
+     "LBXWBCSI",
+     "LBXHGB",
+     "LBXPLTSI",
+     "LBXRDW",
+     "LBXSCR",
+     "LBXSUA",
+     "LBXSATSI",
+     "LBXSASSI",
+     "LBXSGTSI",
+     "LBXSAL",
+     "LBXSBU",
+     "FAM_HEART_ATTACK",
+     "FAM_DIABETES",
+     "BPXPLS",
+     "LBXGH",
+     "LBXGLU",
+     "LBXTC",
+     "LBDHDD",
+     "LBDLDL",
+     "LBXTR",
+     "SBP_MEAN",
+     "DBP_MEAN",
+     "SMOKER",
+     "RIDRETH1",
+     "EDUCATION",
+     "INCOME_RATIO",
+     "VIGOROUS_ACTIVITY"
+    ],
+    "per_label": {
+     "diabetes": {
+      "auroc": 0.765342957804359,
+      "auroc_ci95": [
+       0.7519570639693711,
+       0.7793312389277085
+      ],
+      "ece": 0.03190765578552608,
+      "mean_predicted": 0.20845654606819153,
+      "observed": 0.21122171945701357,
+      "coverage": 0.8707692307692307,
+      "uncertain_rate": 0.39149321266968323
+     },
+     "hypertension": {
+      "auroc": 0.8034370325478556,
+      "auroc_ci95": [
+       0.7920968490214584,
+       0.8153902730664883
+      ],
+      "ece": 0.07636489574860662,
+      "mean_predicted": 0.3871704339981079,
+      "observed": 0.4604524886877828,
+      "coverage": 0.9306787330316743,
+      "uncertain_rate": 0.6025339366515837
+     },
+     "cvd": {
+      "auroc": 0.7896885723232745,
+      "auroc_ci95": [
+       0.7737809417959177,
+       0.804508351958861
+      ],
+      "ece": 0.04135230200356757,
+      "mean_predicted": 0.16297383606433868,
+      "observed": 0.12506787330316743,
+      "coverage": 0.8955656108597285,
+      "uncertain_rate": 0.4065158371040724
+     }
+    },
+    "macro_auroc": 0.7861561875584964,
+    "macro_auroc_ci95": [
+     0.7782345019208978,
+     0.7948278553378418
+    ],
+    "macro_minus_S0": {
+     "difference": -0.07017080714426094,
+     "ci95": [
+      -0.07615843536021762,
+      -0.06385239658811423
+     ]
+    },
+    "coverage_joint": 0.7375565610859729
+   }
+  ],
+  "statements": {
+   "1_floor": {
+    "age_sex_bmi_macro_auroc": 0.7893551090823494,
+    "scenarios_below_floor": [
+     "S7"
+    ],
+    "holds": false
+   },
+   "2_order": {
+    "allowed_rise": 0.002,
+    "rises": [],
+    "holds": true
+   },
+   "3_abstention_reacts": {
+    "allowed_fall": 0.005,
+    "falls": {
+     "diabetes": [
+      {
+       "from": "S6",
+       "to": "S7",
+       "fall": 0.08941176470588236
+      }
+     ],
+     "hypertension": [
+      {
+       "from": "S2",
+       "to": "S3",
+       "fall": 0.02859728506787329
+      }
+     ],
+     "cvd": [
+      {
+       "from": "S3",
+       "to": "S4",
+       "fall": 0.03601809954751134
+      },
+      {
+       "from": "S4",
+       "to": "S5",
+       "fall": 0.005791855203619911
+      },
+      {
+       "from": "S5",
+       "to": "S6",
+       "fall": 0.034027149321266936
+      }
+     ]
+    },
+    "holds": false
+   },
+   "4_coverage_reported_only": {
+    "scenarios_with_coverage_below_0.90": {
+     "S1": [
+      "diabetes"
+     ],
+     "S4": [
+      "diabetes"
+     ],
+     "S5": [
+      "cvd"
+     ],
+     "S6": [
+      "cvd"
+     ],
+     "S7": [
+      "diabetes",
+      "cvd"
+     ]
+    },
+    "expectation_stated_before_scoring": "coverage falls below 0.90 in the heavier scenarios"
+   }
+  }
+ }
+}
