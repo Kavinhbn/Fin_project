@@ -49,6 +49,14 @@ EDUCATION_OPTIONS: dict[int, str] = {
     4: "Some college or AA degree", 5: "College graduate or above",
 }
 
+# Shown when whole groups of inputs are left blank. The numbers come from reports/missing_inputs_20261222_164118.json
+# (paper Table 22): with inputs blank, coverage of the 90% sets fell as low as 0.86 and the "uncertain" share did not rise reliably.
+BLANK_INPUTS_NOTICE: str = (
+    "Some inputs were left blank (see the list). The model still answers, but its \u201cuncertain\u201d flag and its 90% "
+    "reliability figure were checked on complete records only; with inputs blank, tests found the reliability can drop below "
+    "90% and the flag may not react. Treat the flag with extra caution."
+)
+
 DISCLAIMER: str = (
     "This output comes from an assistive Decision Support Tool. It is not a diagnosis and "
     "requires review and sign-off by a licensed physician."

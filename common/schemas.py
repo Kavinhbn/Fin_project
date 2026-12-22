@@ -141,6 +141,9 @@ class Assessment(BaseModel):
     model_version: str
     disclaimer: str
     note: Note | None = None
+    # Groups of inputs the clinic left blank (all inputs of the group missing) and the matching caution; empty for complete records.
+    blank_input_groups: list[str] = Field(default_factory=list)
+    completeness_note: str | None = None
 
 
 class Me(BaseModel):

@@ -1,0 +1,64 @@
+{
+ "run_at": "2026-12-22T17:42:01+00:00",
+ "quick_mode": false,
+ "stage": "final (cycle J, once)",
+ "bootstrap_resamples": 1000,
+ "n_train": 33967,
+ "n_test": 5525,
+ "protocol": "paper/PROTOCOL_SCREENING_MODEL.md",
+ "environment": "python 3.11.0, numpy 2.4.6, pandas 2.3.3, scikit-learn 1.9.1, xgboost 3.2.0",
+ "results": {
+  "diabetes": {
+   "n_adults_who_do_not_know": 4583,
+   "undiagnosed_cases": 225,
+   "auroc_A_committed_model": 0.8232298199989802,
+   "auroc_B_screening_model": 0.8440018357044516,
+   "difference_B_minus_A": 0.02077201570547149,
+   "difference_ci95": [
+    0.007310037505653069,
+    0.033800974005750786
+   ],
+   "share_of_undiagnosed_found": {
+    "top 10%": {
+     "A": 0.37777777777777777,
+     "B": 0.43555555555555553
+    },
+    "top 20%": {
+     "A": 0.5911111111111111,
+     "B": 0.64
+    }
+   },
+   "statement": {
+    "interval_above_zero": true,
+    "difference_at_least_0.01": true,
+    "B_is_better": true
+   }
+  },
+  "hypertension": {
+   "n_adults_who_do_not_know": 3426,
+   "undiagnosed_cases": 445,
+   "auroc_A_committed_model": 0.8060499266892567,
+   "auroc_B_screening_model": 0.8358525342148212,
+   "difference_B_minus_A": 0.029802607525564517,
+   "difference_ci95": [
+    0.019530462146400293,
+    0.04114116909942311
+   ],
+   "share_of_undiagnosed_found": {
+    "top 10%": {
+     "A": 0.32808988764044944,
+     "B": 0.34831460674157305
+    },
+    "top 20%": {
+     "A": 0.5280898876404494,
+     "B": 0.5662921348314607
+    }
+   },
+   "statement": {
+    "interval_above_zero": true,
+    "difference_at_least_0.01": true,
+    "B_is_better": true
+   }
+  }
+ }
+}

@@ -79,6 +79,20 @@ test('valid submit shows three risks, then detail drawer with note flow', async 
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
+test('blank input groups are named in a caution on the summary; groups that were given are not', async ({ page }) => {
+  await page.goto('/')
+  await fillValid(page) // blood pressure and HbA1c given; blood count, chemistry, urine, lipids, family history and lifestyle left blank
+  await page.getByRole('button', { name: 'Estimate risk' }).click()
+  await page.getByRole('button', { name: 'Open full assessment' }).click()
+  const caution = page.getByRole('dialog').getByRole('status').filter({ hasText: 'Incomplete record' })
+  await expect(caution).toBeVisible()
+  await expect(caution).toContainText('complete records only')
+  await expect(caution).toContainText('blood count')
+  await expect(caution).toContainText('blood chemistry')
+  await expect(caution).not.toContainText('blood pressure')
+  await expect(caution).not.toContainText('glucose and HbA1c')
+})
+
 test('assessments list filters and paginates footer', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Assessments' }).click()

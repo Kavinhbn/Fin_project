@@ -120,6 +120,9 @@ export interface Assessment {
   model_version: string
   disclaimer: string
   note: Note | null
+  /** Input groups the clinic left blank; the 90% reliability figure was only checked on complete records. */
+  blank_input_groups?: string[]
+  completeness_note?: string | null
 }
 
 export interface Metric {

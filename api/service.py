@@ -6,10 +6,12 @@ import json
 from datetime import datetime, timezone
 
 from api.store import Repository, VersionConflict
-from common.config import DISCLAIMER
-from common.schemas import Assessment, AuditEntry, CreateAssessmentRequest, Me
+from common.config import BLANK_INPUTS_NOTICE, DISCLAIMER
+from common.schemas import Assessment, AuditEntry, CreateAssessmentRequest, Me, PatientInput
 from llm.note import NoteWriter, build_note
 from models.base import RiskModel
+from models.conformal_masked import blank_groups, pattern_of_row
+from models.trained import API_BOOL_TO_FEATURE, API_TO_FEATURE
 
 
 class NotFound(Exception):
@@ -37,12 +39,20 @@ def _audit(repo: Repository, a: Assessment, user: Me, verifier: str, fingerprint
     ))
 
 
+def blank_input_groups(patient: PatientInput) -> list[str]:
+    """Names of the input groups the clinic left completely blank (a group counts only when ALL its inputs are missing)."""
+    row = {col: getattr(patient, field) for field, col in {**API_TO_FEATURE, **API_BOOL_TO_FEATURE}.items()}
+    return blank_groups(pattern_of_row(row))
+
+
 def create_assessment(repo: Repository, model: RiskModel, user: Me, req: CreateAssessmentRequest) -> Assessment:
     out = model.predict(req.input, req.mode)
+    blank = blank_input_groups(req.input)
     a = Assessment(
         id=repo.next_id(), version=1, created_at=datetime.now(timezone.utc), created_by=user.email,
         mode=req.mode, input=req.input, risks=out.risks, explanation=out.explanation,
         cvd_pathways=out.cvd_pathways, model_version=model.version, disclaimer=DISCLAIMER, note=None,
+        blank_input_groups=blank, completeness_note=BLANK_INPUTS_NOTICE if blank else None,
     )
     repo.add(a)
     _audit(repo, a, user, "not_run", input_hash(req, model.version))

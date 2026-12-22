@@ -122,6 +122,13 @@ function showValue(key: keyof PatientInput, v: PatientInput[keyof PatientInput],
 function SummaryTab({ a }: { a: Assessment }) {
   return (
     <div className="flex flex-col gap-6">
+      {a.completeness_note && (
+        <section role="status" aria-labelledby="blank-inputs" className="rounded-xl border border-[var(--color-warning)] bg-[var(--color-warning-bg)] p-4 shadow-xs">
+          <h3 id="blank-inputs" className="text-[12px] font-bold text-[var(--color-text-primary)]">Incomplete record: the “uncertain” flag is less reliable</h3>
+          <p className="mt-1 text-[12px] text-[var(--color-text-primary)]">{a.completeness_note}</p>
+          <p className="mt-1 text-[12px] text-[var(--color-text-primary)]"><span className="font-medium">Left blank:</span> {(a.blank_input_groups ?? []).join('; ')}.</p>
+        </section>
+      )}
       <section aria-labelledby="sum-risk" className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xs">
         <h3 id="sum-risk" className="eyebrow mb-2">Estimated risk</h3>
         <div className="divide-y divide-[var(--color-border)]">{DISEASES.map((d) => <RiskRow key={d} disease={d} risk={a.risks[d]} />)}</div>

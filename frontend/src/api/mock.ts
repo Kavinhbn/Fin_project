@@ -2,6 +2,7 @@
 // Demo data only: risks are a fixed heuristic, NOT a trained model, and every metric on the
 // Model & Evidence page is a placeholder. The UI shows a "Demo data" banner in this mode.
 // Role can be switched for testing with ?role=viewer|admin|clinician.
+import { BLANK_INPUTS_NOTICE, blankInputGroups } from './blankGroups'
 import { validateInput } from './ranges'
 import { ApiError } from './types'
 import type {
@@ -110,6 +111,8 @@ function buildAssessment(id: string, input: PatientInput, mode: FeatureMode, by:
       via_hypertension: Number((htnShare / total).toFixed(3)),
     },
     model_version: MODEL_VERSION, disclaimer: DISCLAIMER, note: null,
+    blank_input_groups: blankInputGroups(input),
+    completeness_note: blankInputGroups(input).length ? BLANK_INPUTS_NOTICE : null,
   }
 }
 
