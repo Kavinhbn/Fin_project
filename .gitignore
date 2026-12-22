@@ -22,3 +22,6 @@ reports/explanation_stability_cache*/
 paper/Paper_Sample_Format.docx
 paper/figures/
 paper/tables/
+
+# Department documents (name a staff member contact and the college); local reference only, never push to the public repo.
+paper/department_reference/

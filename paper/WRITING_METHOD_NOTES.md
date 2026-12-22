@@ -8,6 +8,8 @@ A friend's shared Claude chat (a different project, an API-security tool, 281 me
 
 His own words in that chat: his paper showed "3 percent plagiarism" and an asterisk for AI on Turnitin. That is his statement; the chat has no screenshot. Turnitin shows an asterisk when its AI score is under 20%, so it is not proof that the text is "not AI".
 
+The department's own sample paper and slides are kept **locally only** in `paper/department_reference/` (gitignored; see the README there for the rules and where our paper differs).
+
 ## 2. The method that worked in that chat (steps to follow)
 
 1. **Audit first, write second.** Build a table of what the project really does, what the results files really say, and where they disagree. Fix the disagreements before any sentence is written.
