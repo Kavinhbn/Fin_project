@@ -1,0 +1,566 @@
+{
+ "purpose": "feasibility of a lung-disease extension; no change to the production model",
+ "population": "39,492 US adults, NHANES 2005-2018 (the same rows as the three existing labels)",
+ "test_cycle": "J",
+ "resamples": 1000,
+ "seed": 42,
+ "hyperparameters": "reports/best_params.json (tuned for diabetes/hypertension/CVD, not for lung)",
+ "labels_and_prevalence": {
+  "chronic_lung": {
+   "definition": "told emphysema (MCQ160G) or chronic bronchitis (MCQ160K)",
+   "excluded_undetermined": 86,
+   "per_cycle": {
+    "D": {
+     "n": 4927,
+     "prevalence": 0.06961639943170286
+    },
+    "E": {
+     "n": 5881,
+     "prevalence": 0.08093861588165278
+    },
+    "F": {
+     "n": 6161,
+     "prevalence": 0.06297678948222692
+    },
+    "G": {
+     "n": 5520,
+     "prevalence": 0.06394927536231884
+    },
+    "H": {
+     "n": 5736,
+     "prevalence": 0.06450488145048815
+    },
+    "I": {
+     "n": 5666,
+     "prevalence": 0.06689022237910343
+    },
+    "J": {
+     "n": 5515,
+     "prevalence": 0.08014505893019039
+    }
+   }
+  },
+  "asthma": {
+   "definition": "told asthma (MCQ010)",
+   "excluded_undetermined": 33,
+   "per_cycle": {
+    "D": {
+     "n": 4932,
+     "prevalence": 0.1305758313057583
+    },
+    "E": {
+     "n": 5888,
+     "prevalence": 0.13094429347826086
+    },
+    "F": {
+     "n": 6167,
+     "prevalence": 0.13653316036970975
+    },
+    "G": {
+     "n": 5530,
+     "prevalence": 0.14538878842676312
+    },
+    "H": {
+     "n": 5741,
+     "prevalence": 0.1520641003309528
+    },
+    "I": {
+     "n": 5681,
+     "prevalence": 0.14715719063545152
+    },
+    "J": {
+     "n": 5520,
+     "prevalence": 0.15018115942028987
+    }
+   }
+  },
+  "components_per_cycle": {
+   "emphysema (MCQ160G)": {
+    "D": {
+     "asked": 4932,
+     "share_yes": 0.019261962692619625
+    },
+    "E": {
+     "asked": 5886,
+     "share_yes": 0.027692830445124023
+    },
+    "F": {
+     "asked": 6171,
+     "share_yes": 0.02203856749311295
+    },
+    "G": {
+     "asked": 5525,
+     "share_yes": 0.017737556561085974
+    },
+    "H": {
+     "asked": 5743,
+     "share_yes": 0.016367752045969006
+    },
+    "I": {
+     "asked": 5679,
+     "share_yes": 0.02201091741503786
+    },
+    "J": {
+     "asked": 5514,
+     "share_yes": 0.018679724338048605
+    }
+   },
+   "chronic bronchitis (MCQ160K)": {
+    "D": {
+     "asked": 4928,
+     "share_yes": 0.05783279220779221
+    },
+    "E": {
+     "asked": 5886,
+     "share_yes": 0.06269113149847094
+    },
+    "F": {
+     "asked": 6159,
+     "share_yes": 0.050170482221139796
+    },
+    "G": {
+     "asked": 5526,
+     "share_yes": 0.053203040173724216
+    },
+    "H": {
+     "asked": 5738,
+     "share_yes": 0.05507145346810736
+    },
+    "I": {
+     "asked": 5671,
+     "share_yes": 0.053077058719802506
+    },
+    "J": {
+     "asked": 5520,
+     "share_yes": 0.07047101449275363
+    }
+   },
+   "COPD (MCQ160O)": {
+    "D": "not asked in this cycle",
+    "E": "not asked in this cycle",
+    "F": "not asked in this cycle",
+    "G": "not asked in this cycle",
+    "H": {
+     "asked": 5742,
+     "share_yes": 0.03308951584813654
+    },
+    "I": {
+     "asked": 5678,
+     "share_yes": 0.03399084184572032
+    },
+    "J": {
+     "asked": 5518,
+     "share_yes": 0.05219282348677057
+    }
+   },
+   "asthma (MCQ010)": {
+    "D": {
+     "asked": 4932,
+     "share_yes": 0.1305758313057583
+    },
+    "E": {
+     "asked": 5888,
+     "share_yes": 0.13094429347826086
+    },
+    "F": {
+     "asked": 6167,
+     "share_yes": 0.13653316036970975
+    },
+    "G": {
+     "asked": 5530,
+     "share_yes": 0.14538878842676312
+    },
+    "H": {
+     "asked": 5741,
+     "share_yes": 0.1520641003309528
+    },
+    "I": {
+     "asked": 5681,
+     "share_yes": 0.14715719063545152
+    },
+    "J": {
+     "asked": 5520,
+     "share_yes": 0.15018115942028987
+    }
+   }
+  }
+ },
+ "outcomes": {
+  "chronic_lung": {
+   "n_train": 33891,
+   "n_test": 5515,
+   "positives_train": 2309,
+   "positives_test": 442,
+   "train_prevalence": 0.06813018205423269,
+   "test_prevalence": 0.08014505893019039,
+   "input_selection_training_cycles_only": {
+    "per_cycle_auroc": {
+     "without": {
+      "D": 0.7339173141208616,
+      "E": 0.7551036233179674,
+      "F": 0.7681111055553671,
+      "G": 0.7387605259132509,
+      "H": 0.7626854771282651,
+      "I": 0.762896795195863
+     },
+     "with smoking status": {
+      "D": 0.7340063549728044,
+      "E": 0.7536202084904268,
+      "F": 0.7668280263080354,
+      "G": 0.7447354671260358,
+      "H": 0.7667057851739179,
+      "I": 0.7641938483051722
+     }
+    },
+    "gain_per_cycle": {
+     "D": 8.904085194283429e-05,
+     "E": -0.0014834148275406633,
+     "F": -0.001283079247331731,
+     "G": 0.005974941212784857,
+     "H": 0.004020308045652787,
+     "I": 0.0012970531093092763
+    },
+    "mean_gain": 0.0014358081908028935,
+    "cycles_improved": 4,
+    "n_cycles": 6,
+    "adopt_smoking_status": false
+   },
+   "headline_model": "xgboost: all current inputs",
+   "test_cycle_results": {
+    "logistic: age + sex": {
+     "auroc": 0.6347536376148057,
+     "auroc_ci95": [
+      0.6089127231750793,
+      0.6593143741967024
+     ],
+     "auprc": 0.12023604189160914,
+     "auprc_ci95": [
+      0.10474883879091999,
+      0.138576420678238
+     ],
+     "brier": 0.07267330709882214,
+     "ece": 0.008906817228679087,
+     "mean_predicted": 0.0712382417015113,
+     "observed_prevalence": 0.08014505893019039
+    },
+    "logistic: age + sex + ever-smoked": {
+     "auroc": 0.7161425094078937,
+     "auroc_ci95": [
+      0.6934863447025778,
+      0.7379086355723943
+     ],
+     "auprc": 0.16264025905076218,
+     "auprc_ci95": [
+      0.1420039344788214,
+      0.1856501371648321
+     ],
+     "brier": 0.07076856932868503,
+     "ece": 0.013030678803628848,
+     "mean_predicted": 0.06869419405975849,
+     "observed_prevalence": 0.08014505893019039
+    },
+    "logistic: all current inputs": {
+     "auroc": 0.7568000406731404,
+     "auroc_ci95": [
+      0.734283531603571,
+      0.7797041707180403
+     ],
+     "auprc": 0.21035128555349858,
+     "auprc_ci95": [
+      0.18210360061746006,
+      0.2469691713395467
+     ],
+     "brier": 0.0687191628136424,
+     "ece": 0.007883922774355335,
+     "mean_predicted": 0.07453086909630455,
+     "observed_prevalence": 0.08014505893019039
+    },
+    "xgboost: all current inputs": {
+     "auroc": 0.7677347379838074,
+     "auroc_ci95": [
+      0.7450545761319394,
+      0.7894747256656184
+     ],
+     "auprc": 0.22775675851060587,
+     "auprc_ci95": [
+      0.19700602800454386,
+      0.26586071065302336
+     ],
+     "brier": 0.06769946217536926,
+     "ece": 0.007936122686562496,
+     "mean_predicted": 0.0722089484333992,
+     "observed_prevalence": 0.08014505893019039
+    },
+    "xgboost: all current inputs + smoking status": {
+     "auroc": 0.770072551606277,
+     "auroc_ci95": [
+      0.7471161012075525,
+      0.7914418026714982
+     ],
+     "auprc": 0.2362843715590837,
+     "auprc_ci95": [
+      0.2033066400676547,
+      0.2732654580738769
+     ],
+     "brier": 0.06739369034767151,
+     "ece": 0.010004428099310625,
+     "mean_predicted": 0.07184597849845886,
+     "observed_prevalence": 0.08014505893019039
+    }
+   },
+   "paired_auroc_differences": {
+    "xgboost: all current inputs minus logistic: all current inputs": {
+     "auroc_difference": 0.010934697310666985,
+     "ci95": [
+      -0.0010753131449516395,
+      0.022418704529009976
+     ],
+     "share_of_resamples_not_better": 0.035
+    },
+    "xgboost: all current inputs minus logistic: age + sex + ever-smoked": {
+     "auroc_difference": 0.05159222857591372,
+     "ci95": [
+      0.03182442235337207,
+      0.06994595657415267
+     ],
+     "share_of_resamples_not_better": 0.0
+    },
+    "xgboost: all current inputs minus logistic: age + sex": {
+     "auroc_difference": 0.13298110036900168,
+     "ci95": [
+      0.10710901461329866,
+      0.1611278957117458
+     ],
+     "share_of_resamples_not_better": 0.0
+    }
+   },
+   "headline_at_f1_threshold": {
+    "threshold": 0.13999999999999999,
+    "sensitivity": 0.40497737556561086,
+    "specificity": 0.8864577173270254,
+    "ppv": 0.2370860927152318,
+    "share_flagged": 0.13689936536718042
+   },
+   "headline_by_smoking": {
+    "ever smoked": {
+     "n": 2303,
+     "positives": 310,
+     "auroc": 0.70294417558228,
+     "auroc_ci95": [
+      0.6730812544819141,
+      0.7326338983968492
+     ]
+    },
+    "never smoked": {
+     "n": 3212,
+     "positives": 132,
+     "auroc": 0.7455172668240849,
+     "auroc_ci95": [
+      0.7045301851057926,
+      0.78466948814965
+     ]
+    }
+   },
+   "headline_top_inputs_gain_not_causal": {
+    "SMOKER": 0.2196536809206009,
+    "FAM_HEART_ATTACK": 0.055332958698272705,
+    "RIDRETH1": 0.04481857270002365,
+    "RIDAGEYR": 0.042879730463027954,
+    "SEX_MALE": 0.04046817496418953,
+    "LBXSAL": 0.032142460346221924,
+    "LBXRDW": 0.029252607375383377,
+    "INCOME_RATIO": 0.027356335893273354,
+    "FAM_DIABETES": 0.026605883613228798,
+    "BMXBMI": 0.025838706642389297
+   }
+  },
+  "asthma": {
+   "n_train": 33939,
+   "n_test": 5520,
+   "positives_train": 4770,
+   "positives_test": 829,
+   "train_prevalence": 0.1405462741978255,
+   "test_prevalence": 0.15018115942028987,
+   "input_selection_training_cycles_only": {
+    "per_cycle_auroc": {
+     "without": {
+      "D": 0.6617925150064893,
+      "E": 0.6550943968212568,
+      "F": 0.6509382980384285,
+      "G": 0.6309665173918811,
+      "H": 0.6300987537190301,
+      "I": 0.6455362653749488
+     },
+     "with smoking status": {
+      "D": 0.6615037197552609,
+      "E": 0.65386074799117,
+      "F": 0.6537345689337928,
+      "G": 0.6318318479544721,
+      "H": 0.6292071747984124,
+      "I": 0.6513908434187072
+     }
+    },
+    "gain_per_cycle": {
+     "D": -0.0002887952512283798,
+     "E": -0.0012336488300868087,
+     "F": 0.0027962708953642723,
+     "G": 0.0008653305625909713,
+     "H": -0.0008915789206177527,
+     "I": 0.0058545780437584405
+    },
+    "mean_gain": 0.001183692749963457,
+    "cycles_improved": 3,
+    "n_cycles": 6,
+    "adopt_smoking_status": false
+   },
+   "headline_model": "xgboost: all current inputs",
+   "test_cycle_results": {
+    "logistic: age + sex": {
+     "auroc": 0.5491662164466053,
+     "auroc_ci95": [
+      0.5291684720138526,
+      0.568589634511053
+     ],
+     "auprc": 0.16731881233607152,
+     "auprc_ci95": [
+      0.15333344968210794,
+      0.18357745309689338
+     ],
+     "brier": 0.12735670826103707,
+     "ece": 0.012869719617133237,
+     "mean_predicted": 0.1386811957534861,
+     "observed_prevalence": 0.15018115942028987
+    },
+    "logistic: age + sex + ever-smoked": {
+     "auroc": 0.568293261819273,
+     "auroc_ci95": [
+      0.548184986160133,
+      0.588766452885398
+     ],
+     "auprc": 0.1867151903884609,
+     "auprc_ci95": [
+      0.16908143341087628,
+      0.20705971400699477
+     ],
+     "brier": 0.1267954881066721,
+     "ece": 0.013227355553260722,
+     "mean_predicted": 0.13695380386702916,
+     "observed_prevalence": 0.15018115942028987
+    },
+    "logistic: all current inputs": {
+     "auroc": 0.6184727626934414,
+     "auroc_ci95": [
+      0.5969341465479722,
+      0.6392389018629642
+     ],
+     "auprc": 0.2344843600899777,
+     "auprc_ci95": [
+      0.2117894961726609,
+      0.26036686222663374
+     ],
+     "brier": 0.12414352132711358,
+     "ece": 0.0061509852670839135,
+     "mean_predicted": 0.1465581043890698,
+     "observed_prevalence": 0.15018115942028987
+    },
+    "xgboost: all current inputs": {
+     "auroc": 0.629176471435305,
+     "auroc_ci95": [
+      0.607695439101976,
+      0.6516924347871077
+     ],
+     "auprc": 0.2427494180265422,
+     "auprc_ci95": [
+      0.21725705665482845,
+      0.269762702920545
+     ],
+     "brier": 0.1230868324637413,
+     "ece": 0.008965450756089852,
+     "mean_predicted": 0.14482611417770386,
+     "observed_prevalence": 0.15018115942028987
+    },
+    "xgboost: all current inputs + smoking status": {
+     "auroc": 0.6295354474690261,
+     "auroc_ci95": [
+      0.6082179439274561,
+      0.6504911567770477
+     ],
+     "auprc": 0.2383830524017882,
+     "auprc_ci95": [
+      0.21392654774472245,
+      0.265199435749352
+     ],
+     "brier": 0.12330401688814163,
+     "ece": 0.005225637413399375,
+     "mean_predicted": 0.1450238972902298,
+     "observed_prevalence": 0.15018115942028987
+    }
+   },
+   "paired_auroc_differences": {
+    "xgboost: all current inputs minus logistic: all current inputs": {
+     "auroc_difference": 0.010703708741863549,
+     "ci95": [
+      -0.005373244578955927,
+      0.02695772724858217
+     ],
+     "share_of_resamples_not_better": 0.09
+    },
+    "xgboost: all current inputs minus logistic: age + sex + ever-smoked": {
+     "auroc_difference": 0.060883209616032,
+     "ci95": [
+      0.040573509774706966,
+      0.08365612111473592
+     ],
+     "share_of_resamples_not_better": 0.0
+    },
+    "xgboost: all current inputs minus logistic: age + sex": {
+     "auroc_difference": 0.08001025498869963,
+     "ci95": [
+      0.056363726912952154,
+      0.10364388139069461
+     ],
+     "share_of_resamples_not_better": 0.0
+    }
+   },
+   "headline_at_f1_threshold": {
+    "threshold": 0.14999999999999997,
+    "sensitivity": 0.5162846803377563,
+    "specificity": 0.682157322532509,
+    "ppv": 0.22303282959874934,
+    "share_flagged": 0.3476449275362319
+   },
+   "headline_by_smoking": {
+    "ever smoked": {
+     "n": 2307,
+     "positives": 395,
+     "auroc": 0.6363705577035115,
+     "auroc_ci95": [
+      0.6075715720109519,
+      0.6690325181004128
+     ]
+    },
+    "never smoked": {
+     "n": 3213,
+     "positives": 434,
+     "auroc": 0.6154357981105825,
+     "auroc_ci95": [
+      0.5890249043387349,
+      0.6426289565645009
+     ]
+    }
+   },
+   "headline_top_inputs_gain_not_causal": {
+    "FAM_HEART_ATTACK": 0.07206163555383682,
+    "RIDRETH1": 0.06084255129098892,
+    "SEX_MALE": 0.04578689485788345,
+    "SMOKER": 0.04248935729265213,
+    "BMXBMI": 0.04220663383603096,
+    "FAM_DIABETES": 0.039972107857465744,
+    "RIDAGEYR": 0.03602096810936928,
+    "EDUCATION": 0.03124590404331684,
+    "INCOME_RATIO": 0.03095390647649765,
+    "LBXTR": 0.028774796053767204
+   }
+  }
+ }
+}
