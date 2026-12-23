@@ -49,3 +49,37 @@ Known deviations, stated now:
 - No result was computed.
 - The shipped model (and, for the yardstick, the screening model) is now refitted on 2005-2016 with the identical recipe of `models/package.py` / `models/package_screening.py`.
 - Nothing else changes.
+
+## Result (Colab, full run, 2026-12-23, `reports/yardstick_20261223_172949.json`)
+
+The refitted shipped design reproduces the published strict numbers (0.874 / 0.843 / 0.852).
+
+| Recipe (re-implemented) | Diabetes | CVD | Published by the paper |
+|---|---|---|---|
+| Ours | 0.874 | 0.852 | |
+| Yu 2010 SVM | 0.741 (ours +0.133 [+0.118, +0.149]) | - | 0.835 |
+| Dinh 2019, no lab | 0.810 (+0.064 [+0.053, +0.073]) | 0.803 (+0.048 [+0.037, +0.059]) | 0.862 / 0.830 |
+| Dinh 2019, lab | 0.853 (+0.021 [+0.015, +0.026]) | 0.829 (+0.023 [+0.016, +0.030]) | 0.957 / 0.838 |
+| TriScreen-MTL network | 0.845 (+0.029 [+0.020, +0.038]) | 0.838 (+0.014 [+0.006, +0.022]) | 0.875 / 0.836 (2021-23) |
+| XGBoost on TriScreen's inputs | 0.843 (+0.031 [+0.022, +0.038]) | 0.834 (+0.018 [+0.011, +0.025]) | - |
+
+Undiagnosed diabetes (2017-18 adults without a known diagnosis: 4,583 adults, 225 cases):
+
+| Model | AUROC |
+|---|---|
+| Our screening model | 0.841 |
+| Our main model | 0.824 |
+| Korean 4-input (XGBoost / logistic) | 0.713 / 0.726 |
+| Korean 7-input (XGBoost / logistic) | 0.717 / 0.720 |
+
+Our screening model minus each Korean recipe: +0.115 to +0.128, all intervals above zero.
+
+What it shows:
+- On one common test, every published recipe scores below its own published number. Dinh's lab model falls from 0.957 to 0.853, Yu's from 0.835 to 0.741. Ours is higher than each, with paired intervals above zero.
+- TriScreen's network and plain XGBoost on the same inputs score alike (0.845 vs 0.843; 0.838 vs 0.834). The architecture adds about nothing again; the difference from ours comes from inputs.
+
+Caveats:
+- Recipes are re-implementations from what each paper reports, not exact replications.
+- Our model was tuned and its inputs chosen on 2005-2016, while the recipes use library defaults. This favours ours.
+- 2017-18 is a comparison set.
+- The Korean recipes were built for Korea and are tested here on US adults.
