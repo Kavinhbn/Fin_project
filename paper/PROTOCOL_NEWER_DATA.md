@@ -60,3 +60,38 @@ Result of that diagnostic (`reports/data_curve_20261223_134846.json`, macro AURO
 - D-I plus A-C scored 0.8571 (+0.0011, interval -0.0001 to +0.0021).
 
 So the model is near its data ceiling for this survey era, and any gain from B on cycle L would have to come from learning 2021-23's own measurement era, not from quantity.
+
+## Result (scored once, 2026-12-23, `reports/newer_data_20261223_140114.json`)
+
+| On all 7,751 adults of 2021-23 | Macro | Diabetes | Hypertension | CVD |
+|---|---|---|---|---|
+| A, shipped (2005-2016) | 0.8291 | 0.848 | 0.807 | 0.832 |
+| B, every year (1999-2018 + other half of 2021-23) | 0.8318 | 0.853 | 0.806 | 0.836 |
+| B without 1999-2004 | 0.8324 | 0.853 | 0.808 | 0.837 |
+
+- **Rule 1, passed.** B minus A is +0.0027, interval +0.0010 to +0.0042.
+- **Rule 2, passed.** Hypertension is -0.001, within the 0.005 bar.
+- **Rule 3, passed.** ECE for A / B:
+
+  | | Diabetes | Hypertension | CVD |
+  |---|---|---|---|
+  | A | 0.011 | 0.017 | 0.050 |
+  | B | 0.018 | 0.018 | 0.018 |
+
+  CVD calibration improved a lot: A over-predicts CVD on 2021-23.
+- **Rule 4, FAILED.** Coverage for A / B:
+
+  | | Diabetes | Hypertension | CVD |
+  |---|---|---|---|
+  | A | 0.927 | 0.916 | 0.886 |
+  | B | 0.904 | 0.910 | 0.895 |
+
+  Every B value is above 0.88, but diabetes falls by 0.023, more than the 0.02 bar. It fails because A over-covers, which is the same pattern as statement 3 of the blank-aware protocol.
+- Older years: B-noAC minus B is +0.0006 (interval -0.0006 to +0.0019). They neither help nor hurt, so they would stay.
+
+**Decision by the pre-set rules: B is NOT adopted. The shipped v1 model stays.** We are not adopting it after the fact. One post-hoc adoption is already on record (the blank-aware sets), and the gain (+0.003) is too small to justify a second.
+
+What it shows:
+- Learning from every US year adds about 0.003 on 2021-23 and fixes CVD calibration there.
+- The learning curve is flat.
+- The model is at its data and input ceiling for this survey.

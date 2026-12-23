@@ -1,0 +1,98 @@
+{
+ "run_at": "2026-12-23T14:01:14+00:00",
+ "quick_mode": false,
+ "protocol": "paper/PROTOCOL_NEWER_DATA.md",
+ "split_seed": 42,
+ "n": {
+  "D_J": 39492,
+  "A_C": 15077,
+  "L": 7751
+ },
+ "environment": "python 3.11.0, xgboost 3.2.0",
+ "results": {
+  "uncertain_share": {
+   "A": {
+    "diabetes": 0.3635659914849697,
+    "hypertension": 0.45903754354276866,
+    "cvd": 0.37582247451941686
+   },
+   "B": {
+    "diabetes": 0.3291188233776287,
+    "hypertension": 0.4525867629983228,
+    "cvd": 0.31492710617984776
+   }
+  },
+  "A_shipped": {
+   "auroc": {
+    "diabetes": 0.8482955858006391,
+    "hypertension": 0.806875065193052,
+    "cvd": 0.8322064747771724
+   },
+   "macro_auroc": 0.8291257085902878,
+   "ece": {
+    "diabetes": 0.011032108448656302,
+    "hypertension": 0.01691377912220871,
+    "cvd": 0.050149114733510684
+   },
+   "coverage": {
+    "diabetes": 0.9269771642368727,
+    "hypertension": 0.9157528060895368,
+    "cvd": 0.8859501999741969
+   }
+  },
+  "B_every_year": {
+   "auroc": {
+    "diabetes": 0.852755173412683,
+    "hypertension": 0.8062472033372307,
+    "cvd": 0.8363946177464499
+   },
+   "macro_auroc": 0.8317989981654544,
+   "ece": {
+    "diabetes": 0.018130310131564926,
+    "hypertension": 0.018406396952579424,
+    "cvd": 0.01782140846188412
+   },
+   "coverage": {
+    "diabetes": 0.9042704167204232,
+    "hypertension": 0.9095600567668688,
+    "cvd": 0.8954973551799768
+   }
+  },
+  "B_noAC": {
+   "auroc": {
+    "diabetes": 0.8525789945786192,
+    "hypertension": 0.8076592882430271,
+    "cvd": 0.8370893609267748
+   },
+   "macro_auroc": 0.8324425479161404,
+   "ece": {
+    "diabetes": 0.007020734773670994,
+    "hypertension": 0.011934587900895584,
+    "cvd": 0.00621225769554545
+   },
+   "coverage": {}
+  },
+  "B_minus_A": {
+   "difference": 0.0026732895751666597,
+   "ci95": [
+    0.0010191154468394748,
+    0.004221666157831061
+   ]
+  },
+  "BnoAC_minus_B": {
+   "difference": 0.0006435497506859233,
+   "ci95": [
+    -0.0005762446042451463,
+    0.0018769164871700022
+   ]
+  },
+  "rules": {
+   "1_macro_interval_above_zero": true,
+   "2_no_disease_down_more_than_0.005": true,
+   "3_ece_not_worse_by_0.01": true,
+   "4_coverage_at_least_0.88_and_within_0.02": false
+  },
+  "adopt_B": false,
+  "keep_older_years": true
+ }
+}
