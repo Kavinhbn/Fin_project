@@ -10,6 +10,7 @@ from common.config import (
     BLANK_INPUTS_ADJUSTED_NOTICE,
     BLANK_INPUTS_NOTICE,
     DISCLAIMER,
+    PREGNANCY_NOTICE,
     SCREENING_NOTICE,
 )
 from common.schemas import Assessment, AuditEntry, CreateAssessmentRequest, Me, PatientInput
@@ -60,6 +61,7 @@ def create_assessment(repo: Repository, model: RiskModel, user: Me, req: CreateA
         blank_input_groups=blank,
         completeness_note=(BLANK_INPUTS_ADJUSTED_NOTICE if out.uncertainty_adjusted_for_blanks else BLANK_INPUTS_NOTICE) if blank else None,
         screening=out.screening, screening_note=SCREENING_NOTICE if out.screening else None,
+        pregnancy_note=PREGNANCY_NOTICE if req.input.pregnant else None,
     )
     repo.add(a)
     _audit(repo, a, user, "not_run", input_hash(req, model.version))

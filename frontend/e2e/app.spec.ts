@@ -106,6 +106,15 @@ test('screening estimate appears only for a disease the adult says they have no 
   await expect(screening).toContainText('DEMO VALUES')
 })
 
+test('answering "currently pregnant" adds a not-validated warning to the summary', async ({ page }) => {
+  await page.goto('/')
+  await fillValid(page)
+  await page.getByRole('radiogroup', { name: 'Currently pregnant' }).getByText('Yes', { exact: true }).click()
+  await page.getByRole('button', { name: 'Estimate risk' }).click()
+  await page.getByRole('button', { name: 'Open full assessment' }).click()
+  await expect(page.getByRole('dialog').getByRole('status').filter({ hasText: 'Not validated in pregnancy' })).toBeVisible()
+})
+
 test('assessments list filters and paginates footer', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Assessments' }).click()

@@ -38,3 +38,21 @@ def test_the_api_returns_the_groups_and_the_caution_only_for_incomplete_records(
     b = client.post("/assessments", json={"input": {"age": 58, "sex": "male", "bmi": 31}, "mode": "strict"}).json()
     assert b["blank_input_groups"] == GROUP_NAMES and b["completeness_note"] == BLANK_INPUTS_NOTICE
     assert "complete records only" in b["completeness_note"]
+
+
+def test_the_pregnancy_notice_appears_only_when_the_record_says_pregnant():
+    from common.config import PREGNANCY_NOTICE
+    client = make()
+    base = {"age": 30, "sex": "female", "bmi": 24}
+    assert client.post("/assessments", json={"input": base, "mode": "strict"}).json()["pregnancy_note"] is None
+    no = client.post("/assessments", json={"input": {**base, "pregnant": False}, "mode": "strict"}).json()
+    assert no["pregnancy_note"] is None
+    yes = client.post("/assessments", json={"input": {**base, "pregnant": True}, "mode": "strict"}).json()
+    assert yes["pregnancy_note"] == PREGNANCY_NOTICE and "Not validated in pregnancy" in yes["pregnancy_note"]
+
+
+def test_the_mock_api_mirrors_the_pregnancy_notice_word_for_word():
+    from pathlib import Path
+
+    from common.config import PREGNANCY_NOTICE
+    assert f"'{PREGNANCY_NOTICE}'" in Path("frontend/src/api/mock.ts").read_text(encoding="utf-8")

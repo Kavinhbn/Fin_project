@@ -49,6 +49,8 @@ export interface PatientInput {
   /** Existing diagnosis, used only for the screening estimate (not a model input). false = no known diagnosis. */
   known_diabetes?: boolean | null
   known_hypertension?: boolean | null
+  /** Not a model input: true only adds the 'not validated in pregnancy' notice. */
+  pregnant?: boolean | null
 }
 
 export const RACE_ETHNICITY_OPTIONS: readonly { value: number; label: string }[] = [
@@ -129,6 +131,7 @@ export interface Assessment {
   /** Chance that measurement would find a so-far undiagnosed disease (screening model); only for diseases the adult does not know they have. */
   screening?: Partial<Record<'diabetes' | 'hypertension', number>>
   screening_note?: string | null
+  pregnancy_note?: string | null
 }
 
 export interface Metric {

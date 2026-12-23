@@ -66,6 +66,13 @@ BLANK_INPUTS_ADJUSTED_NOTICE: str = (
     "inputs that are only partly filled in were not tested. Accuracy is lower with fewer inputs."
 )
 
+# Shown when the record says the patient is pregnant. reports/pregnancy_sensitivity_20261223_164133.json: the 55 pregnant women of the
+# 2017-18 test set had too few cases (4 / 3 / 1) to judge performance, so the model is not validated in pregnancy.
+PREGNANCY_NOTICE: str = (
+    "Not validated in pregnancy. Pregnancy changes blood pressure, HbA1c and other blood tests, and too few pregnant women were in our "
+    "test data to check the model for them. Do not rely on these estimates during pregnancy."
+)
+
 # Shown with the screening estimate (models/screening.py).
 SCREENING_NOTICE: str = (
     "Screening estimate for adults who do not already know they have the disease: the chance that measurement would find it. It comes "

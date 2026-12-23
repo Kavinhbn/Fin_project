@@ -114,8 +114,12 @@ function buildAssessment(id: string, input: PatientInput, mode: FeatureMode, by:
     blank_input_groups: blankInputGroups(input),
     completeness_note: blankInputGroups(input).length ? BLANK_INPUTS_NOTICE : null,
     ...mockScreening(input, mode, { diabetes: dm.risk.probability, hypertension: htn.risk.probability }),
+    pregnancy_note: input.pregnant ? PREGNANCY_NOTICE : null,
   }
 }
+
+// Mirror of common/config.py::PREGNANCY_NOTICE (keep in sync).
+const PREGNANCY_NOTICE = 'Not validated in pregnancy. Pregnancy changes blood pressure, HbA1c and other blood tests, and too few pregnant women were in our test data to check the model for them. Do not rely on these estimates during pregnancy.'
 
 // Demo only: a made-up fraction of the mock risk, shown so the screen can be tried. The real value comes from the screening model on the server.
 const MOCK_SCREENING_NOTE = 'DEMO VALUES from the mock API, not a model output. The live server uses a separate screening model trained on adults without a known diagnosis.'

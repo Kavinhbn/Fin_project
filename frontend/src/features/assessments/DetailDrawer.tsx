@@ -122,6 +122,12 @@ function showValue(key: keyof PatientInput, v: PatientInput[keyof PatientInput],
 function SummaryTab({ a }: { a: Assessment }) {
   return (
     <div className="flex flex-col gap-6">
+      {a.pregnancy_note && (
+        <section role="status" aria-labelledby="pregnancy" className="rounded-xl border border-[var(--color-warning)] bg-[var(--color-warning-bg)] p-4 shadow-xs">
+          <h3 id="pregnancy" className="text-[12px] font-bold text-[var(--color-text-primary)]">Not validated in pregnancy</h3>
+          <p className="mt-1 text-[12px] text-[var(--color-text-primary)]">{a.pregnancy_note}</p>
+        </section>
+      )}
       {a.completeness_note && (
         <section role="status" aria-labelledby="blank-inputs" className="rounded-xl border border-[var(--color-warning)] bg-[var(--color-warning-bg)] p-4 shadow-xs">
           <h3 id="blank-inputs" className="text-[12px] font-bold text-[var(--color-text-primary)]">Incomplete record: read the “uncertain” flag with care</h3>

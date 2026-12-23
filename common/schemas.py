@@ -66,6 +66,8 @@ class PatientInput(BaseModel):
     # medicine for it; True or None = no screening estimate for that disease.
     known_diabetes: bool | None = None
     known_hypertension: bool | None = None
+    # Not a model input: True only adds the 'not validated in pregnancy' notice.
+    pregnant: bool | None = None
 
     @field_validator("dbp")
     @classmethod
@@ -154,6 +156,7 @@ class Assessment(BaseModel):
     completeness_note: str | None = None
     screening: dict[str, float] = Field(default_factory=dict)
     screening_note: str | None = None
+    pregnancy_note: str | None = None
 
 
 class Me(BaseModel):
