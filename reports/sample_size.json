@@ -1,0 +1,112 @@
+{
+ "method": "Riley et al. BMJ 2020 (development), Riley, Van Calster & Collins Stat Med 2020 (R2 from C), Riley et al. Stat Med 2021 (evaluation)",
+ "available": {
+  "Training 2005-2016": {
+   "n": 33967,
+   "diabetes": 5688,
+   "hypertension": 14078,
+   "cvd": 3750
+  },
+  "Test 2017-18": {
+   "n": 5525,
+   "diabetes": 1167,
+   "hypertension": 2544,
+   "cvd": 691
+  },
+  "Later set 2021-23": {
+   "n": 7751,
+   "diabetes": 1367,
+   "hypertension": 3299,
+   "cvd": 979
+  }
+ },
+ "per_disease": {
+  "diabetes": {
+   "auroc_used": 0.8734583995472873,
+   "prevalence_train": 0.16745664910059763,
+   "prevalence_test": 0.21122171945701357,
+   "development": {
+    "parameters": 29,
+    "anticipated_cox_snell_r2": 0.25995277889895285,
+    "max_r2": 0.5949159835788234,
+    "n_criterion_1_shrinkage": 851.0,
+    "n_criterion_2_optimism": 826.0,
+    "n_criterion_3_overall_risk": 215.0,
+    "n_required": 851.0,
+    "events_required": 143.0,
+    "events_per_parameter_required": 4.913986496020986
+   },
+   "evaluation": {
+    "n_oe": 1440.0,
+    "n_c_statistic": 297.0,
+    "n_calibration_slope": 1991.0,
+    "n_required": 1991.0,
+    "events_required": 421.0
+   },
+   "train_n_available": 33967,
+   "train_events_available": 5688,
+   "test_n_available": 5525,
+   "test_events_available": 1167,
+   "later_n_available": 7751,
+   "later_events_available": 1367
+  },
+  "hypertension": {
+   "auroc_used": 0.8429037731629461,
+   "prevalence_train": 0.4144610945918097,
+   "prevalence_test": 0.4604524886877828,
+   "development": {
+    "parameters": 29,
+    "anticipated_cox_snell_r2": 0.32866988291656907,
+    "max_r2": 0.7425377779532912,
+    "n_criterion_1_shrinkage": 639.0,
+    "n_criterion_2_optimism": 628.0,
+    "n_criterion_3_overall_risk": 373.0,
+    "n_required": 639.0,
+    "events_required": 265.0,
+    "events_per_parameter_required": 9.13243584290229
+   },
+   "evaluation": {
+    "n_oe": 452.0,
+    "n_c_statistic": 245.0,
+    "n_calibration_slope": 1637.0,
+    "n_required": 1637.0,
+    "events_required": 754.0
+   },
+   "train_n_available": 33967,
+   "train_events_available": 14078,
+   "test_n_available": 5525,
+   "test_events_available": 2544,
+   "later_n_available": 7751,
+   "later_events_available": 3299
+  },
+  "cvd": {
+   "auroc_used": 0.8526188113980386,
+   "prevalence_train": 0.1104012718226514,
+   "prevalence_test": 0.12506787330316743,
+   "development": {
+    "parameters": 31,
+    "anticipated_cox_snell_r2": 0.1730308345415832,
+    "max_r2": 0.5007792727413567,
+    "n_criterion_1_shrinkage": 1452.0,
+    "n_criterion_2_optimism": 1111.0,
+    "n_criterion_3_overall_risk": 151.0,
+    "n_required": 1452.0,
+    "events_required": 161.0,
+    "events_per_parameter_required": 5.171053118919026
+   },
+   "evaluation": {
+    "n_oe": 2697.0,
+    "n_c_statistic": 521.0,
+    "n_calibration_slope": 2856.0,
+    "n_required": 2856.0,
+    "events_required": 358.0
+   },
+   "train_n_available": 33967,
+   "train_events_available": 3750,
+   "test_n_available": 5525,
+   "test_events_available": 691,
+   "later_n_available": 7751,
+   "later_events_available": 979
+  }
+ }
+}

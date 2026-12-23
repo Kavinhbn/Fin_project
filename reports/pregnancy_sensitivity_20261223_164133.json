@@ -1,0 +1,70 @@
+{
+ "run_at": "2026-12-23T16:41:33+00:00",
+ "protocol": "paper/PROTOCOL_PREGNANCY_SENSITIVITY.md",
+ "environment": "python 3.11.0, xgboost 3.2.0",
+ "results": {
+  "counts": {
+   "pregnant_train": 653,
+   "pregnant_test": 55,
+   "undetermined_code3_train": 501,
+   "undetermined_code3_test": 89,
+   "pregnant_by_cycle": {
+    "D": 336,
+    "E": 57,
+    "F": 68,
+    "G": 57,
+    "H": 65,
+    "I": 70,
+    "J": 55
+   }
+  },
+  "test_rows_non_pregnant": 5470,
+  "A_shipped": {
+   "auroc": {
+    "diabetes": 0.8735738038478823,
+    "hypertension": 0.8412261512761218,
+    "cvd": 0.8520879570674913
+   },
+   "macro_auroc": 0.8556293040638318,
+   "ece": {
+    "diabetes": 0.014201242165806854,
+    "hypertension": 0.015084252452692345,
+    "cvd": 0.010912597126291699
+   }
+  },
+  "B_excluded": {
+   "auroc": {
+    "diabetes": 0.8734629043763067,
+    "hypertension": 0.8421087070641682,
+    "cvd": 0.8504955733430356
+   },
+   "macro_auroc": 0.8553557282611702,
+   "ece": {
+    "diabetes": 0.016309025404222265,
+    "hypertension": 0.018013189878771037,
+    "cvd": 0.00844957536627867
+   }
+  },
+  "B_minus_A": {
+   "difference": -0.0002735758026615187,
+   "ci95": [
+    -0.0012915631525037634,
+    0.0007188239138287087
+   ]
+  },
+  "pregnant_test_women_shipped_model": {
+   "n": 55,
+   "cases": {
+    "diabetes": 4,
+    "hypertension": 3,
+    "cvd": 1
+   },
+   "shipped_auroc": {
+    "diabetes": 0.6887254901960784,
+    "hypertension": 0.7403846153846153,
+    "cvd": 0.42592592592592593
+   }
+  },
+  "no_material_effect": true
+ }
+}
