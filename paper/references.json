@@ -1412,6 +1412,40 @@
   "publisher": ""
  },
  {
+  "key": "yu2010svm",
+  "kind": "article",
+  "year": 2010,
+  "title": "Application of support vector machine modeling for prediction of common diseases: the case of diabetes and pre-diabetes",
+  "doi": "10.1186/1472-6947-10-16",
+  "authors": [
+   {
+    "family": "Yu",
+    "given": "Wei"
+   },
+   {
+    "family": "Liu",
+    "given": "Tiebin"
+   },
+   {
+    "family": "Valdez",
+    "given": "Rodolfo"
+   },
+   {
+    "family": "Gwinn",
+    "given": "Marta"
+   },
+   {
+    "family": "Khoury",
+    "given": "Muin J"
+   }
+  ],
+  "venue": "BMC Medical Informatics and Decision Making",
+  "volume": "10",
+  "issue": "1",
+  "pages": "16",
+  "publisher": ""
+ },
+ {
   "key": "lundberg2017shap",
   "kind": "inproceedings",
   "year": 2017,

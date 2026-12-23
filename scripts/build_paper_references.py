@@ -59,6 +59,7 @@ DOIS: dict[str, tuple[str, str, tuple[int, ...], str]] = {
     "navarro2021bias": ("10.1136/bmj.n2281", "Andaur Navarro", (2021,), "Risk of bias in studies on prediction models"),
     "goorbergh2022imbalance": ("10.1093/jamia/ocac093", "van den Goorbergh", (2022,), "harm of class imbalance corrections"),
     "iqbal2026triscreen": ("10.3390/diseases14120481", "Iqbal", (2026,), "Interpretable Multitask Machine Learning"),
+    "yu2010svm": ("10.1186/1472-6947-10-16", "Yu", (2010,), "support vector machine modeling"),
 }
 
 # Crossref's record for this book lists no authors (the check below used to let an empty author through).
