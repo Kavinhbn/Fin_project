@@ -1077,6 +1077,250 @@ def baseline_numbers(put: Any) -> None:
 
 
 # ---------------------------------------------------------------- Macros for numbers quoted in the text
+# ------------------------------------------------------------------ work added 2026-12-22/23 (screening model, blank-aware sets,
+# newer data, inflation audit, participant table, sample size, pregnancy, literature screen)
+def latest(prefix: str, exclude: str = "\0") -> dict[str, Any]:
+    """Newest reports/<prefix>_<stamp>.json that is not a --quick run (and whose name does not contain `exclude`)."""
+    for path in sorted(R.glob(f"{prefix}_*.json"), reverse=True):
+        if exclude in path.name:
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not data.get("quick_mode"):
+            return {"_file": path.name, **data}
+    raise FileNotFoundError(f"no full reports/{prefix}_*.json")
+
+
+def pm(x: float, d: int = 3) -> str:
+    """Signed number for LaTeX, rounding to zero shown unsigned."""
+    s = f"{x:+.{d}f}"
+    if float(s) == 0:
+        s = f"{0:.{d}f}"
+    return s.replace("-", "$-$")
+
+
+def ci3(lo: float, hi: float, signed: bool = False) -> str:
+    fmt = (lambda v: pm(v)) if signed else f3
+    return f"({fmt(lo)}, {fmt(hi)})"
+
+
+SCREEN_DISEASES = (("diabetes", "Diabetes"), ("hypertension", "Hypertension"))
+
+
+def table_screening_model() -> None:
+    s1, s2 = latest("screening_model", exclude="_J_")["results"], latest("screening_model_J")["results"]
+    header = (r"Disease & Undiagnosed cases / adults without a known diagnosis & Shipped design & Screening model & Difference (95\% CI) "
+              r"& Undiagnosed found in top 20\%, shipped $\rightarrow$ screening \\")
+    lines = [r"\begin{tabular}{lcccccc}", r"\toprule", header, r"\midrule",
+             r"\multicolumn{6}{l}{Stage 1: leave-one-cycle-out on 2005--2016} \\"]
+    for d, name in SCREEN_DISEASES:
+        r = s1[d]
+        top = r["share_of_undiagnosed_found"]["top 20%"]
+        lines.append(f"{name} & {r['undiagnosed_cases']:,} / {r['n_adults_who_do_not_know']:,} & {f3(r['auroc_A_shipped_design'])} & "
+                     f"{f3(r['auroc_B_screening_model'])} & {pm(r['difference_B_minus_A'])} {ci3(*r['difference_ci95'], signed=True)} & "
+                     f"{100 * top['A']:.1f}\\% $\\rightarrow$ {100 * top['B']:.1f}\\% \\\\")
+    lines.append(r"\multicolumn{6}{l}{Stage 2: fitted on 2005--2016, scored once on 2017--2018} \\")
+    for d, name in SCREEN_DISEASES:
+        r = s2[d]
+        top = r["share_of_undiagnosed_found"]["top 20%"]
+        lines.append(f"{name} & {r['undiagnosed_cases']:,} / {r['n_adults_who_do_not_know']:,} & {f3(r['auroc_A_committed_model'])} & "
+                     f"{f3(r['auroc_B_screening_model'])} & {pm(r['difference_B_minus_A'])} {ci3(*r['difference_ci95'], signed=True)} & "
+                     f"{100 * top['A']:.1f}\\% $\\rightarrow$ {100 * top['B']:.1f}\\% \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("screening_model.tex", "\n".join(lines) + "\n")
+
+
+def mask_run() -> dict[str, Any]:
+    run = latest("mask_conformal", exclude="_dev_")
+    if run.get("stage", "").startswith("dev"):
+        raise FileNotFoundError("newest mask_conformal report is a development run")
+    return run
+
+
+def nested_patterns() -> dict[str, str]:
+    from models.conformal_masked import GROUP_NAMES, pattern_of
+    sizes = {"S0": 0, "S1": 1, "S2": 2, "S3": 3, "S4": 4, "S5": 6, "S6": 7, "S7": 8}
+    return {k: str(pattern_of(list(GROUP_NAMES[:n]))) for k, n in sizes.items()}
+
+
+def mask_summary(res: dict[str, Any], variant: str) -> dict[str, Any]:
+    pats = nested_patterns()
+    by = res[variant]
+    cov0, unc0 = by[pats["S0"]]["coverage"], by[pats["S0"]]["uncertain"]
+    worst = {t: min(by[p]["coverage"][t] for p in pats.values()) for t, _ in DISEASES}
+    g = res["group_coverage_S0"][variant]["age: 60+"]
+    return {"cov0": cov0, "unc0": unc0, "worst": worst, "age60": g}
+
+
+def table_mask_conformal() -> None:
+    res = mask_run()["results"]
+    st = res["statements"]
+    rows = [("Shipped sets (committed)", "shipped (committed)", None), ("Blank-aware", "blank-aware", st["blank-aware"]),
+            ("Blank-aware + 60+ rule (switched on, post hoc)", "blank-aware + 60+", st["blank-aware + 60+"])]
+    header = (r"Uncertain sets & Coverage, complete records (DM / HTN / CVD) & Answered ``uncertain'', \% & Worst coverage over the 8 "
+              r"blank-input steps & Coverage at age 60+ (DM / CVD) & Pre-set statements 1 / 2 / 3 \\")
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule", header, r"\midrule"]
+    for label, key, s in rows:
+        m = mask_summary(res, key)
+        stm = "--" if s is None else " / ".join("pass" if s[k]["holds"] else "fail" for k in ("1_blanks", "2_complete_records", "3_age_60_plus"))
+        cov = " / ".join(f3(m["cov0"][t]) for t, _ in DISEASES)
+        unc = " / ".join(f"{100 * m['unc0'][t]:.1f}" for t, _ in DISEASES)
+        worst = " / ".join(f3(m["worst"][t]) for t, _ in DISEASES)
+        lines.append(f"{label} & {cov} & {unc} & {worst} & {f3(m['age60']['diabetes'])} / {f3(m['age60']['cvd'])} & {stm} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("mask_conformal.tex", "\n".join(lines) + "\n")
+
+
+def table_newer_data() -> None:
+    res = latest("newer_data")["results"]
+    rows = [("Shipped (2005--2016)", "A_shipped"), ("Every year (1999--2018 + other half of 2021--2023)", "B_every_year"),
+            ("Every year without 1999--2004", "B_noAC")]
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
+             r"Training data & Macro AUROC & Diabetes & Hypertension & CVD & ECE (DM / HTN / CVD) \\", r"\midrule"]
+    for label, key in rows:
+        r = res[key]
+        lines.append(f"{label} & {f3(r['macro_auroc'])} & " + " & ".join(f3(r["auroc"][t]) for t, _ in DISEASES) + " & "
+                     + " / ".join(f3(r["ece"][t]) for t, _ in DISEASES) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("newer_data.tex", "\n".join(lines) + "\n")
+
+
+INFLATION_ROWS = (("S0 honest", "Honest reference: strict inputs, later-years test"),
+                  ("S1 label-defining inputs", "Inputs that define the label (glucose, HbA1c, blood pressure)"),
+                  ("S2 consequence inputs", "Inputs that follow from care (cholesterol treatment, chest pain)"),
+                  ("S3 random split", "Random split instead of later years"),
+                  ("S4 SMOTE before split", "Synthetic oversampling before the split"),
+                  ("S5 best of 8 on test", "Best of 8 models chosen on the test set"),
+                  ("ALL shortcuts", "All shortcuts together"))
+
+
+def table_inflation() -> None:
+    run = latest("inflation_audit")
+    res = run["results"]
+    lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
+             r"Scenario & Macro AUROC & Diabetes & Hypertension & CVD & Accuracy & Accuracy of always answering ``healthy'' \\", r"\midrule"]
+    for key, label in INFLATION_ROWS:
+        r = res[key]
+        lines.append(f"{label} & {f3(r['macro_auroc'])} & " + " & ".join(f3(r["per_disease"][t]["auroc"]) for t, _ in DISEASES)
+                     + f" & {f3(r['macro_accuracy'])} & {f3(r['macro_always_healthy_accuracy'])} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("inflation.tex", "\n".join(lines) + "\n")
+
+
+CHAR_ROWS = ("N", "Age, years, mean (SD)", "Male, %", "BMI, kg/m², mean (SD)", "Systolic BP, mmHg, mean (SD)", "HbA1c, %, median (IQR)",
+             "Race/ethnicity: Non-Hispanic White, %", "Race/ethnicity: Non-Hispanic Black, %", "Race/ethnicity: Mexican American, %",
+             "Education: College graduate or above, %", "Ever smoked (100+ cigarettes), %", "Relative has diabetes, %",
+             "Diabetes, n (%)", "Hypertension, n (%)", "Cardiovascular disease, n (%)", "Missing: SBP_MEAN, %", "Missing: LBXGH, %",
+             "Missing: LBXSCR, %")
+CHAR_LABEL = {"Missing: SBP_MEAN, %": "Blood pressure missing, %", "Missing: LBXGH, %": "HbA1c missing, %",
+              "Missing: LBXSCR, %": "Creatinine missing, %", "BMI, kg/m², mean (SD)": "BMI, kg/m$^2$, mean (SD)"}
+
+
+def table_characteristics() -> None:
+    tab = load("table1.json")
+    cols = list(tab)
+    lines = [r"\begin{tabular}{l" + "c" * len(cols) + "}", r"\toprule",
+             "Characteristic & " + " & ".join(c.replace("2005-2016", "2005--2016").replace("2017-18", "2017--2018").replace("2021-23", "2021--2023")
+                                              for c in cols) + r" \\", r"\midrule"]
+    for row in CHAR_ROWS:
+        label = CHAR_LABEL.get(row, row).replace("%", r"\%")
+        cells = [tab[c].get(row, "").replace("%", r"\%").replace("-", "--") for c in cols]
+        lines.append(f"{label} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("characteristics.tex", "\n".join(lines) + "\n")
+
+
+def new_work_numbers(put: Any) -> None:
+    """Macros for the work added on 2026-12-22/23; every value read from reports/."""
+    s1, s2 = latest("screening_model", exclude="_J_")["results"], latest("screening_model_J")["results"]
+    for d, tag in (("diabetes", "DM"), ("hypertension", "HTN")):
+        put(f"ScmOne{tag}A", f3(s1[d]["auroc_A_shipped_design"]))
+        put(f"ScmOne{tag}B", f3(s1[d]["auroc_B_screening_model"]))
+        put(f"ScmOne{tag}Diff", pm(s1[d]["difference_B_minus_A"]).replace("$-$", "-"))
+        put(f"ScmTwo{tag}A", f3(s2[d]["auroc_A_committed_model"]))
+        put(f"ScmTwo{tag}B", f3(s2[d]["auroc_B_screening_model"]))
+        put(f"ScmTwo{tag}Diff", pm(s2[d]["difference_B_minus_A"]).replace("$-$", "-"))
+        lo, hi = s2[d]["difference_ci95"]
+        put(f"ScmTwo{tag}Lo", pm(lo).replace("$-$", "-"))
+        put(f"ScmTwo{tag}Hi", pm(hi).replace("$-$", "-"))
+        put(f"ScmOne{tag}Cycles", str(s1[d]["cycles_B_not_worse"]))
+    res = mask_run()["results"]
+    ship, rep = mask_summary(res, "shipped (committed)"), mask_summary(res, "blank-aware + 60+")
+    for t, tag in (("diabetes", "DM"), ("hypertension", "HTN"), ("cvd", "CVD")):
+        put(f"MkShipWorst{tag}", f3(ship["worst"][t]))
+        put(f"MkRepWorst{tag}", f3(rep["worst"][t]))
+        put(f"MkRepCov{tag}", f3(rep["cov0"][t]))
+        put(f"MkRepUnc{tag}", f"{100 * rep['unc0'][t]:.1f}\\%")
+    for t, tag in (("diabetes", "DM"), ("cvd", "CVD")):
+        put(f"MkShipSixty{tag}", f3(ship["age60"][t]))
+        put(f"MkRepSixty{tag}", f3(rep["age60"][t]))
+    loss = res["statements"]["blank-aware + 60+"]["3_age_60_plus"]["worst_group_loss_vs_reference"]["cvd"]
+    put("MkStatThreeLoss", f3(loss))
+    put("MkStatThreeMiss", f3(loss - 0.02))
+    nd = latest("newer_data")
+    r = nd["results"]
+    put("NdA", f3(r["A_shipped"]["macro_auroc"]))
+    put("NdB", f3(r["B_every_year"]["macro_auroc"]))
+    put("NdDiff", pm(r["B_minus_A"]["difference"]).replace("$-$", "-"))
+    put("NdLo", pm(r["B_minus_A"]["ci95"][0]).replace("$-$", "-"))
+    put("NdHi", pm(r["B_minus_A"]["ci95"][1]).replace("$-$", "-"))
+    put("NdCovADM", f3(r["A_shipped"]["coverage"]["diabetes"]))
+    put("NdCovBDM", f3(r["B_every_year"]["coverage"]["diabetes"]))
+    put("NdEceACVD", f3(r["A_shipped"]["ece"]["cvd"]))
+    put("NdEceBCVD", f3(r["B_every_year"]["ece"]["cvd"]))
+    put("NdN", f"{nd['n']['L']:,}")
+    dc = latest("data_curve")["results"]
+    put("DcHalf", f"{dc['learning_curve']['0.5']['mean_macro_auroc']:.4f}")
+    put("DcThreeQ", f"{dc['learning_curve']['0.75']['mean_macro_auroc']:.4f}")
+    put("DcFull", f"{dc['full_D_I']['macro_auroc']:.4f}")
+    put("DcNewest", f"{dc['recency']['I']['macro_auroc']:.4f}")
+    put("DcOlderDiff", pm(dc["older_years_A_C_plus_D_I"]["minus_full_D_I"], 4).replace("$-$", "-"))
+    infl = latest("inflation_audit")["results"]
+    put("InHonest", f3(infl["S0 honest"]["macro_auroc"]))
+    put("InLabel", f3(infl["S1 label-defining inputs"]["macro_auroc"]))
+    put("InConseq", f3(infl["S2 consequence inputs"]["macro_auroc"]))
+    put("InRandom", f3(infl["S3 random split"]["macro_auroc"]))
+    put("InSmote", f3(infl["S4 SMOTE before split"]["macro_auroc"]))
+    put("InSmoteCVD", f3(infl["S4 SMOTE before split"]["per_disease"]["cvd"]["auroc"]))
+    put("InBest", f3(infl["S5 best of 8 on test"]["macro_auroc"]))
+    put("InAll", f3(infl["ALL shortcuts"]["macro_auroc"]))
+    put("InAllAcc", f"{100 * infl['ALL shortcuts']['macro_accuracy']:.0f}\\%")
+    put("InHonestAcc", f"{100 * infl['S0 honest']['macro_accuracy']:.0f}\\%")
+    put("InHealthyAcc", f"{100 * infl['S0 honest']['macro_always_healthy_accuracy']:.0f}\\%")
+    pg = latest("pregnancy_sensitivity")["results"]
+    put("PgTrain", f"{pg['counts']['pregnant_train']:,}")
+    put("PgTest", str(pg["counts"]["pregnant_test"]))
+    put("PgDiff", pm(pg["B_minus_A"]["difference"], 4).replace("$-$", "-"))
+    put("PgLo", pm(pg["B_minus_A"]["ci95"][0], 4).replace("$-$", "-"))
+    put("PgHi", pm(pg["B_minus_A"]["ci95"][1], 4).replace("$-$", "-"))
+    ss = load("sample_size.json")["per_disease"]
+    put("SsDevMax", f"{max(v['development']['n_required'] for v in ss.values()):,.0f}")
+    put("SsEvalMax", f"{max(v['evaluation']['n_required'] for v in ss.values()):,.0f}")
+    put("SsDevRatioMin", f"{min(v['train_n_available'] / v['development']['n_required'] for v in ss.values()):.0f}")
+    tab = load("table1.json")
+    tr, te, la = tab["Training 2005-2016"], tab["Test 2017-18"], tab["Later set 2021-23"]
+    put("TaMissBpTrain", tr["Missing: SBP_MEAN, %"] + "\\%")
+    put("TaMissBpL", la["Missing: SBP_MEAN, %"] + "\\%")
+    put("TaMissCrTrain", tr["Missing: LBXSCR, %"] + "\\%")
+    put("TaMissCrL", la["Missing: LBXSCR, %"] + "\\%")
+    put("TaAgeTrain", tr["Age, years, mean (SD)"].split(" ")[0])
+    put("TaAgeTest", te["Age, years, mean (SD)"].split(" ")[0])
+    put("TaAgeL", la["Age, years, mean (SD)"].split(" ")[0])
+    lin = load("literature_lineage.json")
+    put("LinCiting", f"{lin['screen']['citing_articles']:,}")
+    put("LinNhanes", str(lin["screen"]["nhanes_auc_target_disease"]))
+    put("LinTripod", str(lin["screen"]["abstracts_mentioning_tripod_or_probast"]))
+    put("LinAbstracts", str(lin["screen"]["with_abstract"]))
+    put("LinProbastHigh", f"{100 * lin['adherence_reviews']['probast_high_risk_share']:.0f}\\%")
+    put("LinTripodMedian", f"{100 * lin['adherence_reviews']['tripod_median_adherence']:.1f}\\%")
+    pub = lin["published_numbers"]
+    put("LinYu", f3(pub["yu2010_diabetes_scheme1"]))
+    put("LinDinhNoLab", f3(pub["dinh2019_diabetes_nolab_xgb"]))
+    put("LinDinhLab", f3(pub["dinh2019_diabetes_lab_xgb"]))
+    put("LinTriDM", f3(pub["triscreen2026_diabetes_2021_23"]))
+    put("LinTriCVD", f3(pub["triscreen2026_cvd_2021_23"]))
+    put("LinTriMtlGain", f"{pub['triscreen2026_mtl_minus_single_diabetes']:.3f}")
+
+
 def numbers() -> None:
     """paper/tables/numbers.tex: one \\newcommand per number the prose quotes, so the text cannot drift from reports/."""
     macros: dict[str, str] = {}
@@ -1275,6 +1519,7 @@ def numbers() -> None:
     validation_numbers(put)
     baseline_numbers(put)
     missing_numbers(put)
+    new_work_numbers(put)
 
     body = "% Generated by scripts/make_paper_assets.py from reports/*.json. Do not edit by hand.\n"
     body += "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items())
@@ -1284,7 +1529,7 @@ def numbers() -> None:
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
                table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection,
-               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, table_missing, numbers, fig_calibration, fig_stability,
+               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, table_missing, table_screening_model, table_mask_conformal, table_newer_data, table_inflation, table_characteristics, numbers, fig_calibration, fig_stability,
                fig_architecture):
         fn()
         print("ok", fn.__name__)

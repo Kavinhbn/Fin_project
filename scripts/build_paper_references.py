@@ -53,6 +53,12 @@ DOIS: dict[str, tuple[str, str, tuple[int, ...], str]] = {
     "dagostino2008framingham": ("10.1161/CIRCULATIONAHA.107.699579", "Agostino", (2008,), "General Cardiovascular Risk Profile"),
     "arik2021tabnet": ("10.1609/aaai.v35i8.16826", "Arik", (2021,), "TabNet"),
     "yoo2025medwacs": ("10.1093/eurpub/ckaf161.213", "Yoo", (2025,), "prediabetes and diabetes detection"),
+    "collins2024tripodai": ("10.1136/bmj-2023-078378", "Collins", (2024,), "TRIPOD+AI statement"),
+    "moons2025probastai": ("10.1136/bmj-2024-082505", "Moons", (2025,), "PROBAST+AI"),
+    "riley2020samplesize": ("10.1136/bmj.m441", "Riley", (2020,), "sample size required for developing a clinical prediction model"),
+    "navarro2021bias": ("10.1136/bmj.n2281", "Andaur Navarro", (2021,), "Risk of bias in studies on prediction models"),
+    "goorbergh2022imbalance": ("10.1093/jamia/ocac093", "van den Goorbergh", (2022,), "harm of class imbalance corrections"),
+    "iqbal2026triscreen": ("10.3390/diseases14120481", "Iqbal", (2026,), "Interpretable Multitask Machine Learning"),
 }
 
 # Crossref's record for this book lists no authors (the check below used to let an empty author through).
@@ -105,6 +111,15 @@ MANUAL = r"""
   booktitle = {Advances in Neural Information Processing Systems 32 (NeurIPS)},
   year      = {2019},
   note      = {manual entry: no DOI}
+}
+
+@inproceedings{zaffran2023missing,
+  author    = {Zaffran, Margaux and Dieuleveut, Aymeric and Josse, Julie and Romano, Yaniv},
+  title     = {Conformal Prediction with Missing Values},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)},
+  year      = {2023},
+  url       = {https://arxiv.org/abs/2306.02732},
+  note      = {manual entry: no DOI; title, authors and venue confirmed on arxiv.org}
 }
 
 @misc{hossain2026cardiometa,
@@ -264,6 +279,10 @@ MANUAL_JSON: list[dict[str, Any]] = [
      "authors": [{"family": f, "given": g} for f, g in (("Tibshirani", "Ryan J."), ("Barber", "Rina Foygel"),
                                                         ("Candes", "Emmanuel J."), ("Ramdas", "Aaditya"))],
      "venue": "Advances in Neural Information Processing Systems 32 (NeurIPS)"},
+    {"key": "zaffran2023missing", "kind": "inproceedings", "year": 2023, "title": "Conformal Prediction with Missing Values",
+     "authors": [{"family": f, "given": g} for f, g in (("Zaffran", "Margaux"), ("Dieuleveut", "Aymeric"), ("Josse", "Julie"),
+                                                        ("Romano", "Yaniv"))],
+     "venue": "Proceedings of the 40th International Conference on Machine Learning (ICML)"},
     {"key": "hossain2026cardiometa", "kind": "web", "year": 2026,
      "title": "CardioMeta: Calibrated Multi-Task Prediction of Diabetes, Hypertension, and Cardiovascular Disease Across Population and EHR Data",
      "authors": [{"family": f, "given": g} for f, g in (("Hossain", "S M Asif"), ("Shayoni", "Ruksat Khan"), ("Mridha", "M. F."),

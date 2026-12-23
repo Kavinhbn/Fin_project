@@ -980,6 +980,438 @@
   "publisher": ""
  },
  {
+  "key": "collins2024tripodai",
+  "kind": "article",
+  "year": 2024,
+  "title": "TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods",
+  "doi": "10.1136/bmj-2023-078378",
+  "authors": [
+   {
+    "family": "Collins",
+    "given": "Gary S"
+   },
+   {
+    "family": "Moons",
+    "given": "Karel G M"
+   },
+   {
+    "family": "Dhiman",
+    "given": "Paula"
+   },
+   {
+    "family": "Riley",
+    "given": "Richard D"
+   },
+   {
+    "family": "Beam",
+    "given": "Andrew L"
+   },
+   {
+    "family": "Van Calster",
+    "given": "Ben"
+   },
+   {
+    "family": "Ghassemi",
+    "given": "Marzyeh"
+   },
+   {
+    "family": "Liu",
+    "given": "Xiaoxuan"
+   },
+   {
+    "family": "Reitsma",
+    "given": "Johannes B"
+   },
+   {
+    "family": "van Smeden",
+    "given": "Maarten"
+   },
+   {
+    "family": "Boulesteix",
+    "given": "Anne-Laure"
+   },
+   {
+    "family": "Camaradou",
+    "given": "Jennifer Catherine"
+   },
+   {
+    "family": "Celi",
+    "given": "Leo Anthony"
+   },
+   {
+    "family": "Denaxas",
+    "given": "Spiros"
+   },
+   {
+    "family": "Denniston",
+    "given": "Alastair K"
+   },
+   {
+    "family": "Glocker",
+    "given": "Ben"
+   },
+   {
+    "family": "Golub",
+    "given": "Robert M"
+   },
+   {
+    "family": "Harvey",
+    "given": "Hugh"
+   },
+   {
+    "family": "Heinze",
+    "given": "Georg"
+   },
+   {
+    "family": "Hoffman",
+    "given": "Michael M"
+   },
+   {
+    "family": "Kengne",
+    "given": "André Pascal"
+   },
+   {
+    "family": "Lam",
+    "given": "Emily"
+   },
+   {
+    "family": "Lee",
+    "given": "Naomi"
+   },
+   {
+    "family": "Loder",
+    "given": "Elizabeth W"
+   },
+   {
+    "family": "Maier-Hein",
+    "given": "Lena"
+   },
+   {
+    "family": "Mateen",
+    "given": "Bilal A"
+   },
+   {
+    "family": "McCradden",
+    "given": "Melissa D"
+   },
+   {
+    "family": "Oakden-Rayner",
+    "given": "Lauren"
+   },
+   {
+    "family": "Ordish",
+    "given": "Johan"
+   },
+   {
+    "family": "Parnell",
+    "given": "Richard"
+   },
+   {
+    "family": "Rose",
+    "given": "Sherri"
+   },
+   {
+    "family": "Singh",
+    "given": "Karandeep"
+   },
+   {
+    "family": "Wynants",
+    "given": "Laure"
+   },
+   {
+    "family": "Logullo",
+    "given": "Patricia"
+   }
+  ],
+  "venue": "BMJ",
+  "volume": "385",
+  "issue": "",
+  "pages": "e078378",
+  "publisher": ""
+ },
+ {
+  "key": "moons2025probastai",
+  "kind": "article",
+  "year": 2025,
+  "title": "PROBAST+AI: an updated quality, risk of bias, and applicability assessment tool for prediction models using regression or artificial intelligence methods",
+  "doi": "10.1136/bmj-2024-082505",
+  "authors": [
+   {
+    "family": "Moons",
+    "given": "Karel G M"
+   },
+   {
+    "family": "Damen",
+    "given": "Johanna A A"
+   },
+   {
+    "family": "Kaul",
+    "given": "Tabea"
+   },
+   {
+    "family": "Hooft",
+    "given": "Lotty"
+   },
+   {
+    "family": "Andaur Navarro",
+    "given": "Constanza"
+   },
+   {
+    "family": "Dhiman",
+    "given": "Paula"
+   },
+   {
+    "family": "Beam",
+    "given": "Andrew L"
+   },
+   {
+    "family": "Van Calster",
+    "given": "Ben"
+   },
+   {
+    "family": "Celi",
+    "given": "Leo Anthony"
+   },
+   {
+    "family": "Denaxas",
+    "given": "Spiros"
+   },
+   {
+    "family": "Denniston",
+    "given": "Alastair K"
+   },
+   {
+    "family": "Ghassemi",
+    "given": "Marzyeh"
+   },
+   {
+    "family": "Heinze",
+    "given": "Georg"
+   },
+   {
+    "family": "Kengne",
+    "given": "André Pascal"
+   },
+   {
+    "family": "Maier-Hein",
+    "given": "Lena"
+   },
+   {
+    "family": "Liu",
+    "given": "Xiaoxuan"
+   },
+   {
+    "family": "Logullo",
+    "given": "Patricia"
+   },
+   {
+    "family": "McCradden",
+    "given": "Melissa D"
+   },
+   {
+    "family": "Liu",
+    "given": "Nan"
+   },
+   {
+    "family": "Oakden-Rayner",
+    "given": "Lauren"
+   },
+   {
+    "family": "Singh",
+    "given": "Karandeep"
+   },
+   {
+    "family": "Ting",
+    "given": "Daniel S"
+   },
+   {
+    "family": "Wynants",
+    "given": "Laure"
+   },
+   {
+    "family": "Yang",
+    "given": "Bada"
+   },
+   {
+    "family": "Reitsma",
+    "given": "Johannes B"
+   },
+   {
+    "family": "Riley",
+    "given": "Richard D"
+   },
+   {
+    "family": "Collins",
+    "given": "Gary S"
+   },
+   {
+    "family": "van Smeden",
+    "given": "Maarten"
+   }
+  ],
+  "venue": "BMJ",
+  "volume": "388",
+  "issue": "",
+  "pages": "e082505",
+  "publisher": ""
+ },
+ {
+  "key": "riley2020samplesize",
+  "kind": "article",
+  "year": 2020,
+  "title": "Calculating the sample size required for developing a clinical prediction model",
+  "doi": "10.1136/bmj.m441",
+  "authors": [
+   {
+    "family": "Riley",
+    "given": "Richard D"
+   },
+   {
+    "family": "Ensor",
+    "given": "Joie"
+   },
+   {
+    "family": "Snell",
+    "given": "Kym I E"
+   },
+   {
+    "family": "Harrell",
+    "given": "Frank E"
+   },
+   {
+    "family": "Martin",
+    "given": "Glen P"
+   },
+   {
+    "family": "Reitsma",
+    "given": "Johannes B"
+   },
+   {
+    "family": "Moons",
+    "given": "Karel G M"
+   },
+   {
+    "family": "Collins",
+    "given": "Gary"
+   },
+   {
+    "family": "van Smeden",
+    "given": "Maarten"
+   }
+  ],
+  "venue": "BMJ",
+  "volume": "",
+  "issue": "",
+  "pages": "m441",
+  "publisher": ""
+ },
+ {
+  "key": "navarro2021bias",
+  "kind": "article",
+  "year": 2021,
+  "title": "Risk of bias in studies on prediction models developed using supervised machine learning techniques: systematic review",
+  "doi": "10.1136/bmj.n2281",
+  "authors": [
+   {
+    "family": "Andaur Navarro",
+    "given": "Constanza L"
+   },
+   {
+    "family": "Damen",
+    "given": "Johanna A A"
+   },
+   {
+    "family": "Takada",
+    "given": "Toshihiko"
+   },
+   {
+    "family": "Nijman",
+    "given": "Steven W J"
+   },
+   {
+    "family": "Dhiman",
+    "given": "Paula"
+   },
+   {
+    "family": "Ma",
+    "given": "Jie"
+   },
+   {
+    "family": "Collins",
+    "given": "Gary S"
+   },
+   {
+    "family": "Bajpai",
+    "given": "Ram"
+   },
+   {
+    "family": "Riley",
+    "given": "Richard D"
+   },
+   {
+    "family": "Moons",
+    "given": "Karel G M"
+   },
+   {
+    "family": "Hooft",
+    "given": "Lotty"
+   }
+  ],
+  "venue": "BMJ",
+  "volume": "",
+  "issue": "",
+  "pages": "n2281",
+  "publisher": ""
+ },
+ {
+  "key": "goorbergh2022imbalance",
+  "kind": "article",
+  "year": 2022,
+  "title": "The harm of class imbalance corrections for risk prediction models: illustration and simulation using logistic regression",
+  "doi": "10.1093/jamia/ocac093",
+  "authors": [
+   {
+    "family": "van den Goorbergh",
+    "given": "Ruben"
+   },
+   {
+    "family": "van Smeden",
+    "given": "Maarten"
+   },
+   {
+    "family": "Timmerman",
+    "given": "Dirk"
+   },
+   {
+    "family": "Van Calster",
+    "given": "Ben"
+   }
+  ],
+  "venue": "Journal of the American Medical Informatics Association",
+  "volume": "29",
+  "issue": "9",
+  "pages": "1525-1534",
+  "publisher": ""
+ },
+ {
+  "key": "iqbal2026triscreen",
+  "kind": "article",
+  "year": 2026,
+  "title": "Interpretable Multitask Machine Learning for the Simultaneous Screening of Diabetes, Chronic Kidney Disease, and Cardiovascular Disease Using Routinely Available Clinical Data: Temporal Validation in a Nationally Representative U.S. Population",
+  "doi": "10.3390/diseases14120481",
+  "authors": [
+   {
+    "family": "Iqbal",
+    "given": "Imran"
+   }
+  ],
+  "venue": "Diseases",
+  "volume": "14",
+  "issue": "12",
+  "pages": "481",
+  "publisher": ""
+ },
+ {
   "key": "lundberg2017shap",
   "kind": "inproceedings",
   "year": 2017,
@@ -1110,6 +1542,31 @@
    }
   ],
   "venue": "Advances in Neural Information Processing Systems 32 (NeurIPS)"
+ },
+ {
+  "key": "zaffran2023missing",
+  "kind": "inproceedings",
+  "year": 2023,
+  "title": "Conformal Prediction with Missing Values",
+  "authors": [
+   {
+    "family": "Zaffran",
+    "given": "Margaux"
+   },
+   {
+    "family": "Dieuleveut",
+    "given": "Aymeric"
+   },
+   {
+    "family": "Josse",
+    "given": "Julie"
+   },
+   {
+    "family": "Romano",
+    "given": "Yaniv"
+   }
+  ],
+  "venue": "Proceedings of the 40th International Conference on Machine Learning (ICML)"
  },
  {
   "key": "hossain2026cardiometa",
