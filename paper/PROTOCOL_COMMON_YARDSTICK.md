@@ -42,3 +42,10 @@ Known deviations, stated now:
 - Each paper's own published number beside it, with its source.
 - Undiagnosed diabetes: KN-4, KN-7, our main model and our screening model on the same 2017-18 non-knowers.
 - `--quick` numbers are not reportable.
+
+## Amendment 1 (2026-12-23, before any number was produced)
+
+- The first Colab run stopped while loading the committed model bundle: it was saved with different (newer) pandas/scikit-learn versions than Colab provides.
+- No result was computed.
+- The shipped model (and, for the yardstick, the screening model) is now refitted on 2005-2016 with the identical recipe of `models/package.py` / `models/package_screening.py`.
+- Nothing else changes.

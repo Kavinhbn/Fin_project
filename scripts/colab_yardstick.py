@@ -28,7 +28,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evaluate_untouched_cycle as euc  # clones/finds the repository and puts it on sys.path
 
 ROOT = euc.ROOT
-import joblib
 import numpy as np
 import pandas as pd
 import sklearn
@@ -42,8 +41,8 @@ from sklearn.svm import SVC
 
 from common.config import SEED, TARGETS, set_global_seed
 from data_preprocessing import nhanes
-from models.cascade import xgb_factory
-from models.screening import knows_diagnosis
+from models.cascade import CascadeModel, xgb_factory
+from models.screening import ScreeningModel, knows_diagnosis
 
 RAW = ROOT / "data" / "raw"
 EXTRA = {"BMX": ["BMXWT", "BMXHT", "BMXWAIST", "BMXLEG"],
@@ -241,7 +240,10 @@ def main() -> None:
     rng = np.random.RandomState(SEED)
     n_boot = 30 if args.quick else args.boot
     idx_all = rng.randint(0, len(test), size=(n_boot, len(test)))
-    shipped = joblib.load(ROOT / "models" / "artifacts" / "strict" / "bundle.joblib")["model"]
+    # The committed bundle cannot be unpickled with Colab's newer pandas/scikit-learn, so the shipped design is refitted with the identical
+    # recipe of models/package.py (strict cascade, shipped hyper-parameters, 2005-2016). Protocol amendment 1.
+    log("refitting the shipped strict cascade (models/package.py recipe) ...")
+    shipped = CascadeModel(xgb_factory(params), "strict").fit(train, train[list(TARGETS)].astype(int))
     ours = shipped.predict_proba(test)
     res: dict[str, Any] = {"OURS": {d: auc_ci(test[d].astype(int).to_numpy(), ours[d].to_numpy(), idx_all) for d in TARGETS}}
     log("OURS " + "  ".join(f"{d} {res['OURS'][d]['auroc']:.3f}" for d in TARGETS))
@@ -272,17 +274,15 @@ def main() -> None:
     yu = te_u["diabetes"].astype(int).to_numpy()
     idx_u = rng.randint(0, len(yu), size=(n_boot, len(yu)))
     ours_u = shipped.predict_proba(te_u)["diabetes"].to_numpy()
-    screen_path = ROOT / "models" / "artifacts" / "screening" / "bundle.joblib"
     und: dict[str, Any] = {"n": len(yu), "cases": int(yu.sum()), "OURS main": auc_ci(yu, ours_u, idx_u)}
-    if screen_path.exists():
-        ours_s = joblib.load(screen_path)["model"].predict_proba(te_u)["diabetes"].to_numpy()
-        und["OURS screening"] = auc_ci(yu, ours_s, idx_u)
+    log("refitting the screening model (models/package_screening.py recipe) ...")
+    ours_s = ScreeningModel().fit(train, params).predict_proba(te_u)["diabetes"].to_numpy()
+    und["OURS screening"] = auc_ci(yu, ours_s, idx_u)
     for name, cols in (("KN-4", KN4), ("KN-7", KN7)):
         for kind in ("xgb_default", "logistic"):
             p = fit_score(kind, tr_u[cols], tr_u["diabetes"].astype(int).to_numpy(), te_u[cols], params, args.quick)
             und[f"{name} {kind}"] = auc_ci(yu, p, idx_u)
-            if "OURS screening" in und:
-                pairs[f"OURS screening - {name} {kind} undiagnosed"] = paired(yu, ours_s, p, idx_u)
+            pairs[f"OURS screening - {name} {kind} undiagnosed"] = paired(yu, ours_s, p, idx_u)
     res["undiagnosed_diabetes"] = und
     log("undiagnosed diabetes: " + "  ".join(f"{k} {v['auroc']:.3f}" for k, v in und.items() if isinstance(v, dict)))
     env = f"python {platform.python_version()}, scikit-learn {sklearn.__version__}, xgboost {xgboost.__version__}"

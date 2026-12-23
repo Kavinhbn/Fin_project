@@ -20,3 +20,10 @@ The project brief names SHAP and LIME; only SHAP is built into the app. This che
 4. Self-stability: top-5 Jaccard between two runs of the same method (SHAP vs SHAP, LIME vs LIME).
 
 `--quick` numbers are not reportable.
+
+## Amendment 1 (2026-12-23, before any number was produced)
+
+- The first Colab run stopped while loading the committed model bundle: it was saved with different (newer) pandas/scikit-learn versions than Colab provides.
+- No result was computed.
+- The shipped model (and, for the yardstick, the screening model) is now refitted on 2005-2016 with the identical recipe of `models/package.py` / `models/package_screening.py`.
+- Nothing else changes.

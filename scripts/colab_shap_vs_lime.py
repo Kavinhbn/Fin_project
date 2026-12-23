@@ -25,7 +25,6 @@ import evaluate_untouched_cycle as euc  # clones/finds the repository and puts i
 ROOT = euc.ROOT
 if importlib.util.find_spec("lime") is None:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "lime"], check=False)
-import joblib
 import numpy as np
 import pandas as pd
 import shap
@@ -35,6 +34,7 @@ from scipy.stats import spearmanr
 from common.config import SEED, TARGETS, set_global_seed
 from data_preprocessing import nhanes
 from explainability.mediation import MEDIATORS, all_input_columns
+from models.cascade import CascadeModel, xgb_factory
 
 RAW = ROOT / "data" / "raw"
 TOP = 5
@@ -104,13 +104,17 @@ def main() -> None:
     years = {letter: int(span.split("-")[0]) for letter, span in nhanes.CYCLES.items()}
     euc.ensure_files([(c, letter, y) for letter, y in years.items() for c in nhanes.COMPONENTS], RAW)
     df = nhanes.build_dataset(RAW)
-    bundle = joblib.load(ROOT / "models" / "artifacts" / "strict" / "bundle.joblib")
-    model = bundle["model"]
+    train, test = df[df["CYCLE"] != "J"].reset_index(drop=True), df[df["CYCLE"] == "J"]
+    # The committed bundle cannot be unpickled with Colab's newer pandas/scikit-learn: refit the shipped design with the identical recipe
+    # of models/package.py (strict cascade, shipped hyper-parameters, 2005-2016; background = 500 training rows, seed 42). Amendment 1.
+    params = {k: v for k, v in json.loads((ROOT / "reports" / "best_params.json").read_text()).items() if k != "cv_macro_auroc"}
+    log("refitting the shipped strict cascade ...")
+    model = CascadeModel(xgb_factory(params), "strict").fit(train, train[list(TARGETS)].astype(int))
+    background = train.sample(500, random_state=SEED)
     cols = all_input_columns(model)
-    train, test = df[df["CYCLE"] != "J"], df[df["CYCLE"] == "J"]
     med = train[cols].median()
-    bg_lime = bundle["background"][cols].fillna(med).to_numpy(dtype=float)
-    bg_shap = bundle["background"][cols].sample(50, random_state=SEED).fillna(med).to_numpy(dtype=float)
+    bg_lime = background[cols].fillna(med).to_numpy(dtype=float)
+    bg_shap = background[cols].sample(50, random_state=SEED).fillna(med).to_numpy(dtype=float)
     n = 10 if args.quick else args.patients
     rows = test[cols].sample(n, random_state=42).fillna(med).to_numpy(dtype=float)
     metrics: dict[str, dict[str, list[float]]] = {d: {k: [] for k in ("shap_lime_top5_jaccard", "spearman_abs", "sign_agreement_top5",
