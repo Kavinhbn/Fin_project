@@ -1,0 +1,338 @@
+{
+ "run_at": "2026-12-23T14:40:11+00:00",
+ "quick_mode": false,
+ "protocol": "paper/PROTOCOL_INFLATION_AUDIT.md",
+ "environment": "python 3.13.18, scikit-learn 1.6.1, xgboost 3.4.1",
+ "consequence_inputs": [
+  "BPQ080",
+  "BPQ090D",
+  "CDQ001",
+  "CDQ010"
+ ],
+ "results": {
+  "S0 honest": {
+   "macro_auroc": 0.8561650550993115,
+   "macro_accuracy": 0.8298642533936652,
+   "macro_always_healthy_accuracy": 0.734419306184012,
+   "per_disease": {
+    "diabetes": {
+     "auroc": 0.8736946462159438,
+     "ci95": [
+      0.8641161067860862,
+      0.8841010565607939
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.8448868778280543,
+     "always_healthy_accuracy": 0.7887782805429864,
+     "n_test": 5525,
+     "n_inputs": 29
+    },
+    "hypertension": {
+     "auroc": 0.8435037470014494,
+     "ci95": [
+      0.834165710652261,
+      0.8545317103992449
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.765972850678733,
+     "always_healthy_accuracy": 0.5395475113122172,
+     "n_test": 5525,
+     "n_inputs": 29
+    },
+    "cvd": {
+     "auroc": 0.8512967720805414,
+     "ci95": [
+      0.8354499569033925,
+      0.8643124087869501
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.8787330316742081,
+     "always_healthy_accuracy": 0.8749321266968326,
+     "n_test": 5525,
+     "n_inputs": 31
+    }
+   }
+  },
+  "S1 label-defining inputs": {
+   "macro_auroc": 0.911155206083925,
+   "macro_accuracy": 0.8854901960784313,
+   "macro_always_healthy_accuracy": 0.734419306184012,
+   "per_disease": {
+    "diabetes": {
+     "auroc": 0.9679524462885382,
+     "ci95": [
+      0.9626799332639482,
+      0.973466495478374
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.945158371040724,
+     "always_healthy_accuracy": 0.7887782805429864,
+     "n_test": 5525,
+     "n_inputs": 31
+    },
+    "hypertension": {
+     "auroc": 0.9142163998826952,
+     "ci95": [
+      0.9075968129746237,
+      0.921718350676716
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.832579185520362,
+     "always_healthy_accuracy": 0.5395475113122172,
+     "n_test": 5525,
+     "n_inputs": 31
+    },
+    "cvd": {
+     "auroc": 0.8512967720805414,
+     "ci95": [
+      0.8354499569033925,
+      0.8643124087869501
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.8787330316742081,
+     "always_healthy_accuracy": 0.8749321266968326,
+     "n_test": 5525,
+     "n_inputs": 31
+    }
+   }
+  },
+  "S2 consequence inputs": {
+   "macro_auroc": 0.8726426105084725,
+   "macro_accuracy": 0.8356561085972851,
+   "macro_always_healthy_accuracy": 0.734419306184012,
+   "per_disease": {
+    "diabetes": {
+     "auroc": 0.8802861543918679,
+     "ci95": [
+      0.8702176289759845,
+      0.889798728938531
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.8504977375565611,
+     "always_healthy_accuracy": 0.7887782805429864,
+     "n_test": 5525,
+     "n_inputs": 33
+    },
+    "hypertension": {
+     "auroc": 0.8512936490857189,
+     "ci95": [
+      0.8415404231149505,
+      0.8612193194096811
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.7683257918552037,
+     "always_healthy_accuracy": 0.5395475113122172,
+     "n_test": 5525,
+     "n_inputs": 33
+    },
+    "cvd": {
+     "auroc": 0.8863480280478304,
+     "ci95": [
+      0.8738419630829993,
+      0.8977332663942954
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.8881447963800905,
+     "always_healthy_accuracy": 0.8749321266968326,
+     "n_test": 5525,
+     "n_inputs": 35
+    }
+   }
+  },
+  "S3 random split": {
+   "macro_auroc": 0.8660870739625578,
+   "macro_accuracy": 0.8444106848968224,
+   "macro_always_healthy_accuracy": 0.7643583575980082,
+   "per_disease": {
+    "diabetes": {
+     "auroc": 0.8877723386035669,
+     "ci95": [
+      0.8790781631434369,
+      0.8961482511872502
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.8696037473097861,
+     "always_healthy_accuracy": 0.8264337257880745,
+     "n_test": 7899,
+     "n_inputs": 29
+    },
+    "hypertension": {
+     "auroc": 0.8469746951550279,
+     "ci95": [
+      0.8386525259363758,
+      0.8553543841181384
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.7711102671224206,
+     "always_healthy_accuracy": 0.5790606405874161,
+     "n_test": 7899,
+     "n_inputs": 29
+    },
+    "cvd": {
+     "auroc": 0.8635141881290788,
+     "ci95": [
+      0.851724381367761,
+      0.8739142114686126
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.8925180402582605,
+     "always_healthy_accuracy": 0.887580706418534,
+     "n_test": 7899,
+     "n_inputs": 31
+    }
+   }
+  },
+  "S4 SMOTE before split": {
+   "macro_auroc": 0.9473876518138131,
+   "macro_accuracy": 0.8837565980219947,
+   "macro_always_healthy_accuracy": 0.5000246534322096,
+   "per_disease": {
+    "diabetes": {
+     "auroc": 0.9732404677628674,
+     "ci95": [
+      0.9710549361681368,
+      0.9757303263944364
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.9169666794331673,
+     "always_healthy_accuracy": 0.5000382995021064,
+     "n_test": 13055,
+     "n_inputs": 29
+    },
+    "hypertension": {
+     "auroc": 0.8864505783435165,
+     "ci95": [
+      0.8795289088965447,
+      0.8927056423497108
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.7982072584171404,
+     "always_healthy_accuracy": 0.5,
+     "n_test": 9148,
+     "n_inputs": 29
+    },
+    "cvd": {
+     "auroc": 0.9824719093350557,
+     "ci95": [
+      0.9804182671212773,
+      0.9842918147759706
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.9360958562156765,
+     "always_healthy_accuracy": 0.5000356607945224,
+     "n_test": 14021,
+     "n_inputs": 31
+    }
+   }
+  },
+  "S5 best of 8 on test": {
+   "macro_auroc": 0.8571946550886138,
+   "macro_accuracy": 0.829683257918552,
+   "macro_always_healthy_accuracy": 0.734419306184012,
+   "per_disease": {
+    "diabetes": {
+     "auroc": 0.8736946462159438,
+     "ci95": [
+      0.8641161067860862,
+      0.8841010565607939
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.8448868778280543,
+     "always_healthy_accuracy": 0.7887782805429864,
+     "n_test": 5525,
+     "n_inputs": 29
+    },
+    "hypertension": {
+     "auroc": 0.8435037470014494,
+     "ci95": [
+      0.834165710652261,
+      0.8545317103992449
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.765972850678733,
+     "always_healthy_accuracy": 0.5395475113122172,
+     "n_test": 5525,
+     "n_inputs": 29
+    },
+    "cvd": {
+     "auroc": 0.8543855720484484,
+     "ci95": [
+      0.8390967459884803,
+      0.8677031860342226
+     ],
+     "model": "xgboost d2 lr0.05",
+     "accuracy": 0.8781900452488688,
+     "always_healthy_accuracy": 0.8749321266968326,
+     "n_test": 5525,
+     "n_inputs": 31
+    }
+   }
+  },
+  "ALL shortcuts": {
+   "macro_auroc": 0.9730452961391531,
+   "macro_accuracy": 0.9231392300936969,
+   "macro_always_healthy_accuracy": 0.5000246534322096,
+   "per_disease": {
+    "diabetes": {
+     "auroc": 0.9943148811347736,
+     "ci95": [
+      0.9933115459352411,
+      0.995310872490542
+     ],
+     "model": "random forest",
+     "accuracy": 0.9694369973190349,
+     "always_healthy_accuracy": 0.5000382995021064,
+     "n_test": 13055,
+     "n_inputs": 35
+    },
+    "hypertension": {
+     "auroc": 0.9375319886608382,
+     "ci95": [
+      0.9330862378409747,
+      0.9422330267501673
+     ],
+     "model": "xgboost shipped",
+     "accuracy": 0.854613030170529,
+     "always_healthy_accuracy": 0.5,
+     "n_test": 9148,
+     "n_inputs": 35
+    },
+    "cvd": {
+     "auroc": 0.9872890186218478,
+     "ci95": [
+      0.9856703535204193,
+      0.9886804033059321
+     ],
+     "model": "random forest",
+     "accuracy": 0.945367662791527,
+     "always_healthy_accuracy": 0.5000356607945224,
+     "n_test": 14021,
+     "n_inputs": 35
+    }
+   }
+  }
+ },
+ "paired_vs_S0": {
+  "S1 label-defining inputs": {
+   "difference": 0.05499015098461346,
+   "ci95": [
+    0.05088958996527886,
+    0.058763783937672294
+   ]
+  },
+  "S2 consequence inputs": {
+   "difference": 0.01647755540916096,
+   "ci95": [
+    0.013487501590065471,
+    0.019403263539155346
+   ]
+  },
+  "S5 best of 8 on test": {
+   "difference": 0.001029599989302299,
+   "ci95": [
+    8.192264543670508e-05,
+    0.0019412896604867056
+   ]
+  }
+ }
+}

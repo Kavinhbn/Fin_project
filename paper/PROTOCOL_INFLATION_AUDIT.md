@@ -36,3 +36,33 @@ Published NHANES models report 0.90 to 0.99 without new data. On OUR data, how m
 - The numbers show inflation, not achievement, and must be written up that way.
 - `--quick` numbers are not reportable.
 - No pass/fail rule applies. The result is the table itself, reported in full.
+
+## Result (Colab, full run, 2026-12-23, `reports/inflation_audit_20261223_144011.json`)
+
+The honest reference reproduces the shipped headline exactly (macro 0.856), which checks the script.
+
+| Scenario | Macro AUROC | Diabetes | Hypertension | CVD | Accuracy | "Always healthy" accuracy |
+|---|---|---|---|---|---|---|
+| S0 honest | 0.856 | 0.874 | 0.844 | 0.851 | 0.830 | 0.734 |
+| S1 label-defining inputs | 0.911 | 0.968 | 0.914 | 0.851 | 0.885 | 0.734 |
+| S2 consequence inputs | 0.873 | 0.880 | 0.851 | 0.886 | 0.836 | 0.734 |
+| S3 random split | 0.866 | 0.888 | 0.847 | 0.864 | 0.844 | 0.764 |
+| S4 SMOTE before split | 0.947 | 0.973 | 0.886 | 0.982 | 0.884 | 0.500 |
+| S5 best of 8 on test | 0.857 | 0.874 | 0.844 | 0.854 | 0.830 | 0.734 |
+| ALL shortcuts | **0.973** | 0.994 | 0.938 | 0.987 | 0.923 | 0.500 |
+
+Paired differences from S0 (same test rows):
+- S1: +0.055 [+0.051, +0.059].
+- S2: +0.017 [+0.014, +0.019]. CVD alone goes up +0.035, from chest pain and cholesterol-treatment questions.
+- S5: +0.001 [+0.000, +0.002].
+
+S3 and S4 use different test rows (no pairing):
+- S3 adds +0.010.
+- S4 adds +0.091 over S0. CVD reaches 0.982 because synthetic copies of training patients sit in the test set.
+
+What it shows:
+- Biggest inflators: oversampling before the split (+0.09) and label-defining inputs (+0.055).
+- Consequence-of-care inputs add +0.017 overall (+0.035 for CVD); a random split adds +0.010.
+- Choosing the best model on the test set adds only +0.001 here, because tuned XGBoost was already the best.
+- Stacked, the same data reach 0.973 AUROC and 92% "accuracy", against 0.856 honest.
+- "Accuracy" misleads on its own: the honest model's 0.830 compares with 0.734 for always answering "healthy".
