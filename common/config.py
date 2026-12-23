@@ -57,6 +57,23 @@ BLANK_INPUTS_NOTICE: str = (
     "90% and the flag may not react. Treat the flag with extra caution."
 )
 
+# Used instead of BLANK_INPUTS_NOTICE when the strict model's \u201cuncertain\u201d sets were recalibrated for the blank input groups
+# (models/conformal_masked.py; adopted AFTER cycle J was scored, with one pre-set criterion missed by 0.003: see
+# paper/PROTOCOL_MASK_AWARE_CONFORMAL.md, Decision record).
+BLANK_INPUTS_ADJUSTED_NOTICE: str = (
+    "Some inputs were left blank (see the list). The model still answers, and its \u201cuncertain\u201d flag was recalibrated for the "
+    "inputs that are missing, which kept its reliability near 90% in our tests on 2017-18 adults. That check is not independent, and "
+    "inputs that are only partly filled in were not tested. Accuracy is lower with fewer inputs."
+)
+
+# Shown with the screening estimate (models/screening.py).
+SCREENING_NOTICE: str = (
+    "Screening estimate for adults who do not already know they have the disease: the chance that measurement would find it. It comes "
+    "from a separate model trained only on such adults (NHANES 2005-2016). In tests it ranked these adults better than the main model "
+    "(AUROC +0.02 to +0.03, again on 2017-18). On 2017-18 adults its probabilities were close for diabetes but a little low for high blood "
+    "pressure. It has no \u201cuncertain\u201d flag and has not been tested on hospital patients."
+)
+
 DISCLAIMER: str = (
     "This output comes from an assistive Decision Support Tool. It is not a diagnosis and "
     "requires review and sign-off by a licensed physician."

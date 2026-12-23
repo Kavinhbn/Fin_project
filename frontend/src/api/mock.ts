@@ -113,7 +113,18 @@ function buildAssessment(id: string, input: PatientInput, mode: FeatureMode, by:
     model_version: MODEL_VERSION, disclaimer: DISCLAIMER, note: null,
     blank_input_groups: blankInputGroups(input),
     completeness_note: blankInputGroups(input).length ? BLANK_INPUTS_NOTICE : null,
+    ...mockScreening(input, mode, { diabetes: dm.risk.probability, hypertension: htn.risk.probability }),
   }
+}
+
+// Demo only: a made-up fraction of the mock risk, shown so the screen can be tried. The real value comes from the screening model on the server.
+const MOCK_SCREENING_NOTE = 'DEMO VALUES from the mock API, not a model output. The live server uses a separate screening model trained on adults without a known diagnosis.'
+function mockScreening(input: PatientInput, mode: FeatureMode, risk: Record<'diabetes' | 'hypertension', number>): Pick<Assessment, 'screening' | 'screening_note'> {
+  if (mode !== 'strict') return {}
+  const screening: Partial<Record<'diabetes' | 'hypertension', number>> = {}
+  if (input.known_diabetes === false) screening.diabetes = Number((risk.diabetes * 0.45).toFixed(3))
+  if (input.known_hypertension === false) screening.hypertension = Number((risk.hypertension * 0.55).toFixed(3))
+  return Object.keys(screening).length ? { screening, screening_note: MOCK_SCREENING_NOTE } : {}
 }
 
 function buildNote(a: Assessment): Note {

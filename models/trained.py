@@ -23,6 +23,7 @@ from common.schemas import (
 )
 from explainability.mediation import FEATURE_LABEL, cascade_attribution, head_attributions
 from models.cascade import CascadeModel
+from models.conformal_masked import pattern_of_row
 
 MODES: tuple[FeatureMode, ...] = ("strict", "full")
 NOTICE = ("Research prototype trained on NHANES 2005-2018 (US adults, self-reported CVD). "
@@ -92,10 +93,11 @@ class TrainedRiskModel:
     is_placeholder = False
     notice = NOTICE
 
-    def __init__(self, bundles: dict[FeatureMode, dict[str, Any]]) -> None:
+    def __init__(self, bundles: dict[FeatureMode, dict[str, Any]], screening: dict[str, Any] | None = None) -> None:
         if not bundles:
             raise ValueError("no model bundles supplied")
         self.bundles = bundles
+        self.screening = screening   # optional models/artifacts/screening bundle (models/screening.py); strict mode only
         self.version: str = next(iter(bundles.values()))["version"]
 
     @classmethod
@@ -104,7 +106,8 @@ class TrainedRiskModel:
         found = {m: joblib.load(root / m / "bundle.joblib") for m in MODES if (root / m / "bundle.joblib").exists()}
         if len(found) != len(MODES):
             return None
-        model = cls(found)
+        screening_path = root / "screening" / "bundle.joblib"
+        model = cls(found, joblib.load(screening_path) if screening_path.exists() else None)
         model.warmup()
         return model
 
@@ -122,7 +125,18 @@ class TrainedRiskModel:
         columns = [c for c in bundle["background"].columns]
         x = patient_row(patient, columns)
         probs = model.predict_proba(x).iloc[0]
-        uncertain = {t: bool(v[0]) for t, v in bundle["conformal"].is_uncertain(model.predict_proba(x)).items()}
+        masked = bundle.get("conformal_masked") if mode == "strict" else None
+        if masked is not None:   # sets recalibrated for the blank input groups and for adults 60+ (adopted post hoc, see config.py)
+            flags = masked.is_uncertain(model.predict_proba(x), pattern_of_row(x.iloc[0].to_dict()), np.array([float(patient.age)]))
+        else:
+            flags = bundle["conformal"].is_uncertain(model.predict_proba(x))
+        uncertain = {t: bool(v[0]) for t, v in flags.items()}
+        screening: dict[str, float] = {}
+        if mode == "strict" and self.screening is not None:
+            asked = {"diabetes": patient.known_diabetes, "hypertension": patient.known_hypertension}
+            if any(v is False for v in asked.values()):
+                scores = self.screening["model"].predict_proba(x).iloc[0]
+                screening = {d: round(float(scores[d]), 3) for d, v in asked.items() if v is False}
         heads = head_attributions(model, x, bundle["background"], n_background=50, permutations=8)
         attribution = cascade_attribution(model, x, bundle["background"], n_background=50, permutations=8)
         shares = attribution.shares()
@@ -146,7 +160,8 @@ class TrainedRiskModel:
                 negative=[to_driver(i) for i in reversed(given) if i[1] < 0][:3])
         return ModelOutput(risks=risks, explanation=explanation, cvd_pathways=CvdPathways(
             direct=round(shares["direct"], 3), via_diabetes=round(shares["via_diabetes"], 3),
-            via_hypertension=round(shares["via_hypertension"], 3)))
+            via_hypertension=round(shares["via_hypertension"], 3)),
+            screening=screening, uncertainty_adjusted_for_blanks=masked is not None)
 
     def card(self, mode: FeatureMode) -> ModelCard:
         return ModelCard.model_validate(self.bundles[mode]["card"])

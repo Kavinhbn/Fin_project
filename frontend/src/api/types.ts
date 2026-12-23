@@ -46,6 +46,9 @@ export interface PatientInput {
   platelets: number | null
   rdw: number | null
   urine_acr: number | null
+  /** Existing diagnosis, used only for the screening estimate (not a model input). false = no known diagnosis. */
+  known_diabetes?: boolean | null
+  known_hypertension?: boolean | null
 }
 
 export const RACE_ETHNICITY_OPTIONS: readonly { value: number; label: string }[] = [
@@ -123,6 +126,9 @@ export interface Assessment {
   /** Input groups the clinic left blank; the 90% reliability figure was only checked on complete records. */
   blank_input_groups?: string[]
   completeness_note?: string | null
+  /** Chance that measurement would find a so-far undiagnosed disease (screening model); only for diseases the adult does not know they have. */
+  screening?: Partial<Record<'diabetes' | 'hypertension', number>>
+  screening_note?: string | null
 }
 
 export interface Metric {

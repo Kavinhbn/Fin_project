@@ -21,11 +21,11 @@ import _bootstrap  # noqa: F401  (repo root on sys.path)
 import joblib
 import numpy as np
 from evaluate_mask_conformal import BUNDLE, NESTED, NESTED_PATTERN, calibrate, log, summarise
-from models.conformal_masked import N_PATTERNS, mask_frame
-from models.train import split
 
 from common.config import TARGETS, set_global_seed
 from data_preprocessing.nhanes import build_dataset
+from models.conformal_masked import N_PATTERNS, mask_frame
+from models.train import split
 
 ROOT = Path(__file__).resolve().parents[1]
 VARIANT = "blank-aware + 60+"

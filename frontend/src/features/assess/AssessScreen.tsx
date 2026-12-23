@@ -65,8 +65,14 @@ const EXTENDED_SCHEMA: readonly FieldSchema[] = [
   { kind: 'number', name: 'urine_acr', label: 'Urine albumin/creatinine', unit: 'mg/g', hint: range('urine_acr'), help: 'Protein leaking into the urine, an early sign of kidney damage from high blood pressure or diabetes (ACR).' },
 ]
 
+// Existing diagnosis. Not model inputs: they only switch on the separate screening estimate for adults who do not know they are ill.
+const DIAGNOSIS_SCHEMA: readonly FieldSchema[] = [
+  { kind: 'radio', name: 'known_diabetes', label: 'Already told they have diabetes', help: 'Yes if a doctor has told them, or they take insulin or diabetes pills. Choose No to also get a screening estimate for undiagnosed diabetes.', options: YES_NO_UNKNOWN },
+  { kind: 'radio', name: 'known_hypertension', label: 'Already told they have high blood pressure', help: 'Yes if a doctor has told them, or they take blood pressure medicine. Choose No to also get a screening estimate for undiagnosed high blood pressure.', options: YES_NO_UNKNOWN },
+]
+
 type FormValues = Record<string, string>
-const ALL_SCHEMA: readonly FieldSchema[] = [...SCHEMA, ...OPTIONAL_SCHEMA, ...EXTENDED_SCHEMA]
+const ALL_SCHEMA: readonly FieldSchema[] = [...SCHEMA, ...OPTIONAL_SCHEMA, ...EXTENDED_SCHEMA, ...DIAGNOSIS_SCHEMA]
 const EMPTY: FormValues = Object.fromEntries(ALL_SCHEMA.map((f) => [f.name, '']))
 const int = (s: string | undefined): number | null => (s === undefined || s.trim() === '' ? null : Number.parseInt(s, 10))
 const bool3 = (s: string | undefined): boolean | null => (s === 'yes' ? true : s === 'no' ? false : null)
@@ -87,6 +93,7 @@ function toInput(v: FormValues): PatientInput {
     pulse: num(v.pulse), creatinine: num(v.creatinine), uric_acid: num(v.uric_acid), alt: num(v.alt), ast: num(v.ast),
     ggt: num(v.ggt), albumin: num(v.albumin), bun: num(v.bun), wbc: num(v.wbc), hemoglobin: num(v.hemoglobin),
     platelets: num(v.platelets), rdw: num(v.rdw), urine_acr: num(v.urine_acr),
+    known_diabetes: bool3(v.known_diabetes), known_hypertension: bool3(v.known_hypertension),
   }
 }
 
@@ -179,6 +186,20 @@ export function AssessScreen() {
               </div>
               <div className="grid grid-cols-1 gap-4 px-6 pb-5 sm:grid-cols-2">
                 {EXTENDED_SCHEMA.map((f) => <Field key={f.name} schema={f} value={values[f.name] ?? ''} error={errors[f.name]} disabled={!canWrite || loading} onChange={onChange} />)}
+              </div>
+              <div className="border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/40 px-6 py-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-[13px] font-bold text-[var(--color-text-primary)]">
+                    Optional: existing diagnosis
+                  </h2>
+                  <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
+                    Screening estimate
+                  </span>
+                </div>
+                <p className="mt-1 text-[12px] text-[var(--color-text-secondary)]">Does not change the estimate above. If you say the adult has no known diagnosis, a second, separate estimate is shown for that disease.</p>
+              </div>
+              <div className="grid grid-cols-1 gap-4 px-6 pb-5 sm:grid-cols-2">
+                {DIAGNOSIS_SCHEMA.map((f) => <Field key={f.name} schema={f} value={values[f.name] ?? ''} error={errors[f.name]} disabled={!canWrite || loading} onChange={onChange} />)}
               </div>
               <div className="flex items-center justify-end gap-2 border-t border-[var(--color-border)] px-6 py-3">
                 <Button type="button" onClick={reset} disabled={loading}>Clear</Button>

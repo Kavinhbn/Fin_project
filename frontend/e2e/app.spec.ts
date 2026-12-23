@@ -93,6 +93,19 @@ test('blank input groups are named in a caution on the summary; groups that were
   await expect(caution).not.toContainText('glucose and HbA1c')
 })
 
+test('screening estimate appears only for a disease the adult says they have no known diagnosis of, and is labelled demo in the mock', async ({ page }) => {
+  await page.goto('/')
+  await fillValid(page)
+  await page.getByRole('radiogroup', { name: 'Already told they have diabetes' }).getByText('No', { exact: true }).click()
+  await page.getByRole('button', { name: 'Estimate risk' }).click()
+  await page.getByRole('button', { name: 'Open full assessment' }).click()
+  const screening = page.getByRole('dialog').getByRole('region', { name: 'Screening estimate: not yet diagnosed' })
+  await expect(screening).toBeVisible()
+  await expect(screening).toContainText('Diabetes')
+  await expect(screening).not.toContainText('Hypertension')
+  await expect(screening).toContainText('DEMO VALUES')
+})
+
 test('assessments list filters and paginates footer', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Assessments' }).click()

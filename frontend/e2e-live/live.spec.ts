@@ -54,3 +54,31 @@ test('dev-login actually switches identity against the real backend', async ({ p
   await expect(page.locator('header').getByText('Dr. Live Test')).toBeVisible()
   await expect(nav.getByRole('button', { name: 'Audit log' })).toBeVisible()
 })
+
+test('real model: recalibrated caution for blank inputs, and the screening estimate only after "no known diagnosis"', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Age').fill('58')
+  await page.getByLabel('BMI').fill('31')
+  await page.getByLabel('Systolic BP').fill('148')
+  await page.getByLabel('Diastolic BP').fill('92')
+  await page.getByRole('button', { name: 'Estimate risk' }).click()
+  await page.getByRole('button', { name: 'Open full assessment' }).click()
+  const drawer = page.getByRole('dialog')
+  const caution = drawer.getByRole('status').filter({ hasText: 'Incomplete record' })
+  await expect(caution).toContainText('recalibrated') // the strict model's sets were adjusted for the blank groups ...
+  await expect(caution).toContainText('not independent') // ... and the text says that the check was not independent
+  await expect(drawer.getByRole('region', { name: 'Screening estimate: not yet diagnosed' })).toHaveCount(0)
+  await page.goto('/') // 'Open full assessment' moved to the Assessments list: start a fresh form
+  await page.getByLabel('Age').fill('58')
+  await page.getByLabel('BMI').fill('31')
+  await page.getByLabel('Systolic BP').fill('148')
+  await page.getByLabel('Diastolic BP').fill('92')
+  await page.getByRole('radiogroup', { name: 'Already told they have diabetes' }).getByText('No', { exact: true }).click()
+  await page.getByRole('button', { name: 'Estimate risk' }).click()
+  await page.getByRole('button', { name: 'Open full assessment' }).click()
+  const screening = page.getByRole('dialog').getByRole('region', { name: 'Screening estimate: not yet diagnosed' })
+  await expect(screening).toContainText('Diabetes')
+  await expect(screening).not.toContainText('Hypertension') // only the disease the adult has no known diagnosis of
+  await expect(screening).not.toContainText('DEMO VALUES')
+  await expect(screening).toContainText('separate model trained only on such adults')
+})

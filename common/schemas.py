@@ -62,6 +62,10 @@ class PatientInput(BaseModel):
     platelets: float | None = _f("platelets")
     rdw: float | None = _f("rdw")
     urine_acr: float | None = _f("urine_acr")
+    # Existing diagnosis, for the screening estimate only (NOT model inputs): False = a doctor has not told them and they take no
+    # medicine for it; True or None = no screening estimate for that disease.
+    known_diabetes: bool | None = None
+    known_hypertension: bool | None = None
 
     @field_validator("dbp")
     @classmethod
@@ -100,6 +104,10 @@ class ModelOutput(BaseModel):
     risks: dict[Disease, DiseaseRisk]
     explanation: dict[Disease, DiseaseExplanation]
     cvd_pathways: CvdPathways
+    # Chance that measurement would find a so-far undiagnosed disease (screening model); only for diseases the adult does not know they have.
+    screening: dict[str, float] = Field(default_factory=dict)
+    # True when the strict model's uncertain sets were recalibrated for the blank input groups.
+    uncertainty_adjusted_for_blanks: bool = False
 
 
 class NoteSection(BaseModel):
@@ -144,6 +152,8 @@ class Assessment(BaseModel):
     # Groups of inputs the clinic left blank (all inputs of the group missing) and the matching caution; empty for complete records.
     blank_input_groups: list[str] = Field(default_factory=list)
     completeness_note: str | None = None
+    screening: dict[str, float] = Field(default_factory=dict)
+    screening_note: str | None = None
 
 
 class Me(BaseModel):

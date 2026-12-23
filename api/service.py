@@ -6,7 +6,12 @@ import json
 from datetime import datetime, timezone
 
 from api.store import Repository, VersionConflict
-from common.config import BLANK_INPUTS_NOTICE, DISCLAIMER
+from common.config import (
+    BLANK_INPUTS_ADJUSTED_NOTICE,
+    BLANK_INPUTS_NOTICE,
+    DISCLAIMER,
+    SCREENING_NOTICE,
+)
 from common.schemas import Assessment, AuditEntry, CreateAssessmentRequest, Me, PatientInput
 from llm.note import NoteWriter, build_note
 from models.base import RiskModel
@@ -52,7 +57,9 @@ def create_assessment(repo: Repository, model: RiskModel, user: Me, req: CreateA
         id=repo.next_id(), version=1, created_at=datetime.now(timezone.utc), created_by=user.email,
         mode=req.mode, input=req.input, risks=out.risks, explanation=out.explanation,
         cvd_pathways=out.cvd_pathways, model_version=model.version, disclaimer=DISCLAIMER, note=None,
-        blank_input_groups=blank, completeness_note=BLANK_INPUTS_NOTICE if blank else None,
+        blank_input_groups=blank,
+        completeness_note=(BLANK_INPUTS_ADJUSTED_NOTICE if out.uncertainty_adjusted_for_blanks else BLANK_INPUTS_NOTICE) if blank else None,
+        screening=out.screening, screening_note=SCREENING_NOTICE if out.screening else None,
     )
     repo.add(a)
     _audit(repo, a, user, "not_run", input_hash(req, model.version))
