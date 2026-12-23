@@ -63,3 +63,9 @@ Two corrections, both made after seeing these results; every bar above stays as 
 
 Stage 2 is run only if the blank-aware variant WITHOUT the age rule passes (a) and (b) on the pooled check. The age rule is judged by statements 2 and 3 (reported in Stage 1, decided in Stage 2).
 This is the last revision of the method: if the pooled Stage 1 check fails, the repair is reported as not adopted and the shipped sets stay.
+
+## Decision record (2026-12-23)
+
+Stage 2 (cycle J, scored once, `reports/mask_conformal_20261222_172423.json`): by the rules above NOTHING IS ADOPTED. Plain blank-aware failed statement 1 (CVD 0.875-0.878 in S2, S3, S6; diabetes 0.8798 in S7, against 0.88). The "blank-aware + 60+" variant passed statements 1 and 2 and failed statement 3 by 0.003 (CVD, adults 40-59, lose 0.023 against the 0.02 bar; that group stays at 0.948, above the 0.90 target; every group at S0 is at or above 0.903).
+
+After the result was put to the owner with the question "add the screening model to the app and switch on the recalibrated sets (as a disclosed after-the-fact decision)?", the owner answered "continue". The variant "blank-aware + 60+" is therefore switched on for the STRICT mode only, as a POST-HOC decision. This does not change what the protocol found: the pre-set rule failed. It means: (a) any paper or report must say that the sets were adopted after seeing cycle J and that one pre-set criterion failed; (b) cycle J is no longer an independent check of the adopted sets, and no untouched data are left to confirm them; (c) partly filled groups of inputs, hypertension in adults 60+, and the `full` mode were not covered (full mode keeps the old sets). `scripts/add_masked_conformal_to_bundle.py` adds the thresholds of exactly the scored variant, for all 256 patterns, to the strict bundle as `conformal_masked` and refuses to write unless it reproduces the scored J numbers to within 0.003. The old `conformal` object stays in the bundle.
