@@ -23,3 +23,14 @@ The department format reports Group 1 and Group 2 with N, mean, standard deviati
 - **Secondary:** cascade minus independent XGBoost, same test; we expect no significant difference.
 - Group statistics (N, mean, SD, variance), mean difference, its SD, standard error, 95% CI, t, df and p are all reported, whatever the result.
 - 2017-18 is the held-out cycle of the main analysis, used here only to present results already obtained, with no choice made from them.
+
+## Result (2026-12-24, `reports/fold_ttest_20261224_072948.json`)
+
+| Group | N | Mean macro AUROC | SD | Variance |
+|---|---|---|---|---|
+| Group 1, logistic regression | 30 | 0.8368 | 0.0221 | 0.000488 |
+| Group 2, cascade | 30 | 0.8566 | 0.0207 | 0.000429 |
+| Independent XGBoost | 30 | 0.8561 | 0.0212 | 0.000450 |
+
+- **Primary, Group 2 minus Group 1:** mean +0.0198 (SD 0.0090, SE 0.0016, 95% CI +0.0164 to +0.0232), t = 12.03, df = 29, p < 0.001; higher in 30 of 30 folds.
+- **Secondary, cascade minus XGBoost:** mean +0.0004 (95% CI -0.0007 to +0.0015), t = 0.81, p = 0.43; no significant difference, as expected.
