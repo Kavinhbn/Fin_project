@@ -1,17 +1,46 @@
 {
  "run_at": "2026-12-23",
  "method": "OpenAlex citation graph (works citing W2986446268 = Dinh et al. 2019, type article), abstracts screened by script for NHANES, AUC/ROC and the target diseases; written up in paper/LITERATURE_LINEAGE.md",
- "anchor": {"doi": "10.1186/s12911-019-0918-5", "cited_by_openalex": 570},
- "screen": {"citing_articles": 342, "with_abstract": 301, "mention_nhanes": 39, "nhanes_and_auc": 27, "nhanes_auc_target_disease": 21,
-            "abstracts_mentioning_tripod_or_probast": 0},
+ "anchor": {
+  "doi": "10.1186/s12911-019-0918-5",
+  "cited_by_openalex": 570
+ },
+ "screen": {
+  "citing_articles": 342,
+  "with_abstract": 301,
+  "mention_nhanes": 39,
+  "nhanes_and_auc": 27,
+  "nhanes_auc_target_disease": 21,
+  "abstracts_mentioning_tripod_or_probast": 0
+ },
  "adherence_reviews": {
-   "probast_high_risk_share": 0.87, "probast_source": "Andaur Navarro et al., BMJ 2021, doi 10.1136/bmj.n2281 (152 ML studies, 2018-2019)",
-   "tripod_median_adherence": 0.387, "tripod_source": "Andaur Navarro et al., BMC Med Res Methodol 2022, doi 10.1186/s12874-021-01469-6"},
+  "probast_high_risk_share": 0.87,
+  "probast_source": "Andaur Navarro et al., BMJ 2021, doi 10.1136/bmj.n2281 (152 ML studies, 2018-2019)",
+  "tripod_median_adherence": 0.387,
+  "tripod_source": "Andaur Navarro et al., BMC Med Res Methodol 2022, doi 10.1186/s12874-021-01469-6"
+ },
  "published_numbers": {
-   "yu2010_diabetes_scheme1": 0.835, "dinh2019_diabetes_nolab_xgb": 0.862, "dinh2019_diabetes_lab_xgb": 0.957,
-   "dinh2019_diabetes_nolab_lr": 0.827, "dinh2019_cvd_nolab_ensemble": 0.831, "dinh2019_cvd_lab_ensemble": 0.839,
-   "knhanes2023_best_ml": 0.819, "knhanes2023_best_stat": 0.765,
-   "triscreen2026_diabetes_2021_23": 0.875, "triscreen2026_cvd_2021_23": 0.836, "triscreen2026_mtl_minus_single_diabetes": 0.0057},
- "sources_read": {"dinh2019": "full text, PMC6836338", "triscreen2026": "full text, MDPI open access", "yu2010": "abstract only (OpenAlex)",
-                  "knhanes2023": "abstract only (OpenAlex)", "medwacs2026": "abstract only (OpenAlex)"}
+  "yu2010_diabetes_scheme1": 0.835,
+  "dinh2019_diabetes_nolab_xgb": 0.862,
+  "dinh2019_diabetes_lab_xgb": 0.957,
+  "dinh2019_diabetes_nolab_lr": 0.827,
+  "dinh2019_cvd_nolab_ensemble": 0.831,
+  "dinh2019_cvd_lab_ensemble": 0.839,
+  "knhanes2023_best_ml": 0.819,
+  "knhanes2023_best_stat": 0.765,
+  "triscreen2026_diabetes_2021_23": 0.875,
+  "triscreen2026_cvd_2021_23": 0.836,
+  "triscreen2026_mtl_minus_single_diabetes": 0.0057,
+  "medwacs2026_internal": 0.804,
+  "medwacs2026_external_us_2021_23": 0.773,
+  "medwacs2026_external_korea_2023": 0.78,
+  "triscreen2026_ckd_2021_23": 0.842
+ },
+ "sources_read": {
+  "dinh2019": "full text, PMC6836338",
+  "triscreen2026": "full text, MDPI open access",
+  "yu2010": "abstract only (OpenAlex)",
+  "knhanes2023": "abstract only (OpenAlex)",
+  "medwacs2026": "abstract only (OpenAlex), J Clin Epidemiol 2026, doi 10.1016/j.jclinepi.2026.112266"
+ }
 }

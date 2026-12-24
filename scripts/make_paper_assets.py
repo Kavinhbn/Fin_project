@@ -1377,6 +1377,214 @@ def yardstick_numbers(put: Any) -> None:
     put("YsUndKnBest", f3(max(v["auroc"] for k, v in u.items() if k.startswith("KN-"))))
 
 
+# ------------------------------------------------------------------ department (KSRCE) format paper: tables ks_*.tex, figures ks_*.png
+KS_MODELS = (("logistic_regression", "Group 1: logistic regression (conventional)"), ("random_forest", "Random forest"),
+             ("lightgbm", "LightGBM"), ("catboost", "CatBoost"), ("xgboost_independent", "Independent XGBoost (no chain)"))
+
+
+def table_ks_related() -> None:
+    pub = load("literature_lineage.json")["published_numbers"]
+    rows = [
+        ("Yu et al. (2010)", "NHANES 1999--2004; support vector machine", "Diabetes", "Yes (no laboratory inputs)", "No",
+         f"{f3(pub['yu2010_diabetes_scheme1'])}"),
+        ("Dinh et al. (2019)", "NHANES 1999--2014; random 10-fold cross-validation", "Diabetes, CVD",
+         "Glucose withheld, HbA1c not stated", "No",
+         f"{f3(pub['dinh2019_diabetes_lab_xgb'])} (diabetes), {f3(pub['dinh2019_cvd_lab_ensemble'])} (CVD)"),
+        ("Yoo et al. (2026)", "NHANES 1988--2018; external 2021--2023 and Korea", "Prediabetes or diabetes",
+         "Yes (seven self-assessment inputs)", "No",
+         f"{f3(pub['medwacs2026_internal'])} internal, {f3(pub['medwacs2026_external_us_2021_23'])} external"),
+        ("Iqbal (2026)", "NHANES 2017--2020, temporal test 2021--2023; multitask network", "Diabetes, CKD, CVD",
+         "HbA1c withheld", "No", " / ".join(f3(pub[k]) for k in ("triscreen2026_diabetes_2021_23", "triscreen2026_ckd_2021_23",
+                                                                 "triscreen2026_cvd_2021_23"))),
+        ("Hossain et al. (2026), preprint", "NHANES and hospital records; shared neural encoder", "Diabetes, hypertension, CVD",
+         "Not compared", "No (post-hoc calibration)", "Not comparable (different test)"),
+    ]
+    m = load("metrics.json")["modes"]["strict"]["xgboost_cascade"]["per_label"]
+    rows.append(("Proposed framework", "NHANES 2005--2016, test 2017--2018; later, earlier and Korean tests", "Diabetes, hypertension, CVD",
+                 "Yes (strict mode)", "Yes (conformal sets)", " / ".join(f3(m[t]["auroc"]) for t, _ in DISEASES)))
+    lines = [r"\begin{tabular}{llllll}", r"\toprule",
+             r"Study & Data and test & Diseases & Label-defining tests withheld & Uncertain flag & Reported AUROC \\", r"\midrule"]
+    lines += [" & ".join(r) + r" \\" for r in rows]
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("ks_related.tex", "\n".join(lines) + "\n")
+
+
+def table_ks_performance() -> None:
+    m, pc = load("metrics.json")["modes"]["strict"], load("paired_comparison.json")["comparators"]
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
+             r"Model & Diabetes & Hypertension & CVD & Macro AUROC & Group 2 minus this model (95\% CI) \\", r"\midrule"]
+    for key, label in KS_MODELS:
+        a = m[key]["per_label"]
+        macro = sum(a[t]["auroc"] for t, _ in DISEASES) / 3
+        c = pc[key]
+        lines.append(f"{label} & " + " & ".join(f3(a[t]["auroc"]) for t, _ in DISEASES) + f" & {f3(macro)} & "
+                     f"{pm(c['difference_cascade_minus_this'])} {ci3(*c['difference_ci95'], signed=True)} " + r"\\")
+    a = m["xgboost_cascade"]["per_label"]
+    lines.append("Group 2: classifier-chain cascade (proposed) & " + " & ".join(f3(a[t]["auroc"]) for t, _ in DISEASES)
+                 + f" & {f3(sum(a[t]['auroc'] for t, _ in DISEASES) / 3)} & -- " + r"\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("ks_performance.tex", "\n".join(lines) + "\n")
+
+
+def fold_run() -> dict[str, Any]:
+    return latest("fold_ttest")
+
+
+def table_ks_groupstats() -> None:
+    gs = fold_run()["results"]["group_statistics"]
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule", r"Group & N (folds) & Mean macro AUROC & SD & Variance & Std. error mean \\", r"\midrule"]
+    for key in ("Group 1: logistic regression", "Group 2: cascade (proposed)", "Independent XGBoost"):
+        g = gs[key]
+        lines.append(f"{key} & {g['n']} & {g['mean']:.4f} & {g['sd']:.4f} & {g['variance']:.6f} & {g['std_error']:.4f} " + r"\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("ks_groupstats.tex", "\n".join(lines) + "\n")
+
+
+def p_text(p: float) -> str:
+    return "$<$ 0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def table_ks_ttest() -> None:
+    r = fold_run()["results"]
+    header = r"Paired comparison & Pairs & Mean difference & SD of difference & Std. error & 95\% CI of difference & t & df & Sig. (2-tailed) \\"
+    lines = [r"\begin{tabular}{lcccccccc}", r"\toprule", header, r"\midrule"]
+    for key, label in (("primary_group2_minus_group1", "Group 2 minus Group 1"),
+                       ("secondary_cascade_minus_independent_xgboost", "Group 2 minus independent XGBoost")):
+        t = r[key]
+        lines.append(f"{label} & {t['pairs']} & {pm(t['mean_difference'], 4)} & {t['sd_difference']:.4f} & {t['std_error']:.4f} & "
+                     f"{pm(t['ci95'][0], 4)} to {pm(t['ci95'][1], 4)} & {t['t']:.3f} & {t['df']} & {p_text(t['p_two_tailed'])} " + r"\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("ks_ttest.tex", "\n".join(lines) + "\n")
+
+
+def table_ks_validation() -> None:
+    mac: dict[str, str] = {}
+    validation_numbers(lambda k, v: mac.__setitem__(k, v))
+    pc = load("paired_comparison.json")
+    lr = pc["comparators"]["logistic_regression"]
+    rows = [("Test cycle 2017--2018 (held out)", f"{pc['n_test']:,}", f3(pc["cascade_macro_auroc"]),
+             f"{pm(lr['difference_cascade_minus_this'], 4)} ({pm(lr['difference_ci95'][0], 4)}, {pm(lr['difference_ci95'][1], 4)})"),
+            ("Later cycle 2021--2023 (scored once)", mac["LcN"], mac["LcMacro"], f"{mac['LcPairLR']} ({mac['LcPairLRLo']}, {mac['LcPairLRHi']})"),
+            ("Earlier cycles 1999--2004 (scored once)", mac["EcN"], mac["EcMacro"], f"{mac['EcPairLR']} ({mac['EcPairLRLo']}, {mac['EcPairLRHi']})"),
+            (f"Korea KNHANES ({mac['KnReduced']}-input model, scored once)", mac["KnN"], mac["KnMacro"],
+             f"{mac['KnPairLR']} ({mac['KnPairLRLo']}, {mac['KnPairLRHi']})")]
+    lines = [r"\begin{tabular}{lccc}", r"\toprule",
+             r"Test set & Adults & Macro AUROC of Group 2 & Group 2 minus Group 1 (95\% CI) \\", r"\midrule"]
+    lines += [" & ".join(c.replace("-", "$-$") if c.startswith("-") else c for c in r) + r" \\" for r in rows]
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("ks_validation.tex", "\n".join(lines) + "\n")
+
+
+def fig_ks() -> None:
+    FIGS.mkdir(parents=True, exist_ok=True)
+    r = fold_run()["results"]
+    gs = r["group_statistics"]
+    g1, g2 = gs["Group 1: logistic regression"], gs["Group 2: cascade (proposed)"]
+    fig, ax = plt.subplots(figsize=(4.2, 3.2))
+    ax.bar(["Group 1\nlogistic regression", "Group 2\ncascade (proposed)"], [g1["mean"], g2["mean"]], yerr=[g1["sd"], g2["sd"]],
+           capsize=6, color=["#9aa5b1", "#1f5fa8"], width=0.55)
+    for x, g in enumerate((g1, g2)):
+        ax.text(x, g["mean"] + g["sd"] + 0.004, f"{g['mean']:.3f}", ha="center", fontsize=8)
+    ax.set_ylim(0.75, 0.90)
+    ax.set_ylabel("Mean macro AUROC over 30 folds", fontsize=8)
+    ax.tick_params(labelsize=8)
+    fig.tight_layout()
+    fig.savefig(FIGS / "ks_groups.png", dpi=300)
+    plt.close(fig)
+
+    folds = r["per_fold_macro_auroc"]
+    fig, ax = plt.subplots(figsize=(6.0, 2.8))
+    xs = range(1, len(folds["Group 1: logistic regression"]) + 1)
+    ax.plot(xs, folds["Group 2: cascade (proposed)"], "o-", ms=3, lw=1.2, color="#1f5fa8", label="Group 2: cascade (proposed)")
+    ax.plot(xs, folds["Group 1: logistic regression"], "s--", ms=3, lw=1.0, color="#7b8794", label="Group 1: logistic regression")
+    ax.set_xlabel("Fold of the 2017--2018 test adults".replace("--", "\u2013"), fontsize=8)
+    ax.set_ylabel("Macro AUROC", fontsize=8)
+    ax.legend(fontsize=7, frameon=False, loc="lower right")
+    ax.tick_params(labelsize=7)
+    fig.tight_layout()
+    fig.savefig(FIGS / "ks_folds.png", dpi=300)
+    plt.close(fig)
+
+    infl = latest("inflation_audit")["results"]
+    labels = [lab for _, lab in INFLATION_ROWS]
+    vals = [infl[k]["macro_auroc"] for k, _ in INFLATION_ROWS]
+    fig, ax = plt.subplots(figsize=(6.0, 3.0))
+    colors = ["#1f5fa8"] + ["#c0562b"] * (len(vals) - 2) + ["#7a1f0f"]
+    ax.barh(range(len(vals))[::-1], vals, color=colors, height=0.6)
+    ax.set_yticks(range(len(vals))[::-1])
+    ax.set_yticklabels([lab.replace(" (glucose, HbA1c, blood pressure)", "").replace(" (cholesterol treatment, chest pain)", "")
+                        for lab in labels], fontsize=7)
+    for i, v in zip(range(len(vals))[::-1], vals, strict=True):
+        ax.text(v + 0.002, i, f"{v:.3f}", va="center", fontsize=7)
+    ax.set_xlim(0.80, 1.0)
+    ax.set_xlabel("Macro AUROC on the same adults", fontsize=8)
+    ax.tick_params(labelsize=7)
+    fig.tight_layout()
+    fig.savefig(FIGS / "ks_shortcuts.png", dpi=300)
+    plt.close(fig)
+
+
+def fold_numbers(put: Any) -> None:
+    r = fold_run()["results"]
+    gs = r["group_statistics"]
+    for key, tag in (("Group 1: logistic regression", "GOne"), ("Group 2: cascade (proposed)", "GTwo"), ("Independent XGBoost", "Xgb")):
+        put(f"Ft{tag}Mean", f"{gs[key]['mean']:.4f}")
+        put(f"Ft{tag}Sd", f"{gs[key]['sd']:.4f}")
+        put(f"Ft{tag}Var", f"{gs[key]['variance']:.6f}")
+    t = r["primary_group2_minus_group1"]
+    put("FtDiff", pm(t["mean_difference"], 4).replace("$-$", "-"))
+    put("FtDiffLo", pm(t["ci95"][0], 4).replace("$-$", "-"))
+    put("FtDiffHi", pm(t["ci95"][1], 4).replace("$-$", "-"))
+    put("FtT", f"{t['t']:.3f}")
+    put("FtDf", str(t["df"]))
+    put("FtP", "p < 0.001" if t["p_two_tailed"] < 0.001 else f"p = {t['p_two_tailed']:.3f}")
+    put("FtHigher", str(t["folds_where_first_is_higher"]))
+    put("FtFolds", str(t["pairs"]))
+    x = r["secondary_cascade_minus_independent_xgboost"]
+    put("FtXgbDiff", pm(x["mean_difference"], 4).replace("$-$", "-"))
+    put("FtXgbT", f"{x['t']:.3f}")
+    put("FtXgbP", f"{x['p_two_tailed']:.3f}")
+    put("FtFoldSize", f"{min(r['fold_sizes'])}--{max(r['fold_sizes'])}")
+    pub = load("literature_lineage.json")["published_numbers"]
+    put("LinMedInt", f3(pub["medwacs2026_internal"]))
+    put("LinMedExt", f3(pub["medwacs2026_external_us_2021_23"]))
+    put("LinTriCKD", f3(pub["triscreen2026_ckd_2021_23"]))
+
+
+def table_ks_datasets() -> None:
+    tab = load("table1.json")
+    def pct(col: str, label: str) -> str:
+        return tab[col][label].split("(")[1].rstrip(")")
+    rows = []
+    for col, name, years, use in (("Training 2005-2016", "Training set", "NHANES 2005--2016 (six cycles)", "Fitting, tuning and calibration"),
+                                  ("Test 2017-18", "Test set", "NHANES 2017--2018", "Held-out test; 30 folds for the t-test"),
+                                  ("Later set 2021-23", "Later set", "NHANES 2021--2023", "Scored once under fixed rules")):
+        prev = " / ".join(pct(col, lab) for lab in ("Diabetes, n (%)", "Hypertension, n (%)", "Cardiovascular disease, n (%)"))
+        rows.append((name, years, tab[col]["N"], prev, use))
+    for prefix, key, name, years, use in (("earlier_cycles_ABC", "A-C", "Earlier set", "NHANES 1999--2004 (three cycles)",
+                                           "Scored once under fixed rules"),
+                                          ("knhanes_K", "K-pooled", "Korean set", "KNHANES 2019--2021 and 2024",
+                                           "Scored once, 17-input model, data not shareable")):
+        r = latest(prefix)["results"][key]
+        prev = " / ".join(f"{100 * r['prevalence'][t]['unweighted']:.1f}" for t, _ in DISEASES)
+        rows.append((name, years, f"{r['n']:,}", prev, use))
+    lines = [r"\begin{tabular}{lllll}", r"\toprule",
+             r"Set & Survey and years & Adults & Diabetes / hypertension / CVD, \% & Used for \\", r"\midrule"]
+    lines += [" & ".join(r) + r" \\" for r in rows]
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("ks_datasets.tex", "\n".join(lines) + "\n")
+
+
+def params_numbers(put: Any) -> None:
+    bp = load("best_params.json")
+    put("XgbDepth", str(bp["max_depth"]))
+    put("XgbLr", f"{bp['learning_rate']:.3f}")
+    put("XgbTrees", str(bp["n_estimators"]))
+    put("XgbSub", f"{bp['subsample']:.2f}")
+    put("XgbCol", f"{bp['colsample_bytree']:.2f}")
+    put("XgbChild", str(bp["min_child_weight"]))
+
+
 def numbers() -> None:
     """paper/tables/numbers.tex: one \\newcommand per number the prose quotes, so the text cannot drift from reports/."""
     macros: dict[str, str] = {}
@@ -1577,6 +1785,8 @@ def numbers() -> None:
     missing_numbers(put)
     new_work_numbers(put)
     yardstick_numbers(put)
+    fold_numbers(put)
+    params_numbers(put)
 
     body = "% Generated by scripts/make_paper_assets.py from reports/*.json. Do not edit by hand.\n"
     body += "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items())
@@ -1586,7 +1796,7 @@ def numbers() -> None:
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
                table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection,
-               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, table_missing, table_screening_model, table_mask_conformal, table_newer_data, table_inflation, table_characteristics, table_yardstick, numbers, fig_calibration, fig_stability,
+               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, table_missing, table_screening_model, table_mask_conformal, table_newer_data, table_inflation, table_characteristics, table_yardstick, table_ks_related, table_ks_performance, table_ks_groupstats, table_ks_ttest, table_ks_validation, table_ks_datasets, fig_ks, numbers, fig_calibration, fig_stability,
                fig_architecture):
         fn()
         print("ok", fn.__name__)

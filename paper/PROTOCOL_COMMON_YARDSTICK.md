@@ -75,7 +75,9 @@ Undiagnosed diabetes (2017-18 adults without a known diagnosis: 4,583 adults, 22
 Our screening model minus each Korean recipe: +0.115 to +0.128, all intervals above zero.
 
 What it shows:
-- On one common test, every published recipe scores below its own published number. Dinh's lab model falls from 0.957 to 0.853, Yu's from 0.835 to 0.741. Ours is higher than each, with paired intervals above zero.
+- On one common test, every published recipe scores below its own published number for diabetes: Dinh's lab model falls from 0.957 to 0.853, Yu's from 0.835 to 0.741. For CVD the multitask network matches its reported value (0.838 vs 0.836). Ours is higher than each, with paired intervals above zero.
+- XGBoost on TriScreen's inputs is our own variant, not a published method; the published recipes are four, from three studies.
+- Correction (2026-12-24): an earlier version of this note said "every published recipe" without the diabetes qualifier.
 - TriScreen's network and plain XGBoost on the same inputs score alike (0.845 vs 0.843; 0.838 vs 0.834). The architecture adds about nothing again; the difference from ours comes from inputs.
 
 Caveats:

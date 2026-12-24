@@ -60,6 +60,8 @@ DOIS: dict[str, tuple[str, str, tuple[int, ...], str]] = {
     "goorbergh2022imbalance": ("10.1093/jamia/ocac093", "van den Goorbergh", (2022,), "harm of class imbalance corrections"),
     "iqbal2026triscreen": ("10.3390/diseases14120481", "Iqbal", (2026,), "Interpretable Multitask Machine Learning"),
     "yu2010svm": ("10.1186/1472-6947-10-16", "Yu", (2010,), "support vector machine modeling"),
+    "virtanen2020scipy": ("10.1038/s41592-019-0686-2", "Virtanen", (2020,), "SciPy 1.0"),
+    "yoo2026medwacs": ("10.1016/j.jclinepi.2026.112266", "Yoo", (2026,), "prediabetes and diabetes detection"),
 }
 
 # Crossref's record for this book lists no authors (the check below used to let an empty author through).
