@@ -1497,7 +1497,7 @@ def fig_ks() -> None:
     xs = range(1, len(folds["Group 1: logistic regression"]) + 1)
     ax.plot(xs, folds["Group 2: cascade (proposed)"], "o-", ms=3, lw=1.2, color="#1f5fa8", label="Group 2: cascade (proposed)")
     ax.plot(xs, folds["Group 1: logistic regression"], "s--", ms=3, lw=1.0, color="#7b8794", label="Group 1: logistic regression")
-    ax.set_xlabel("Fold of the 2017--2018 test adults".replace("--", "\u2013"), fontsize=8)
+    ax.set_xlabel("Part of the 2017--2018 test adults".replace("--", "\u2013"), fontsize=8)
     ax.set_ylabel("Macro AUROC", fontsize=8)
     ax.legend(fontsize=7, frameon=False, loc="lower right")
     ax.tick_params(labelsize=7)
