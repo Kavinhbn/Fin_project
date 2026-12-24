@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -1383,6 +1384,16 @@ KS_MODELS = (("logistic_regression", "Group 1: logistic regression (conventional
              ("lightgbm", "LightGBM"), ("catboost", "CatBoost"), ("xgboost_independent", "Independent XGBoost (no chain)"))
 
 
+def cardiometa_reported() -> str:
+    """AUROC that Hossain et al. (CardioMeta, arXiv 2607.15721v2) report for their leakage-reduced temporal test, as read
+    from the full text into reports/baselines_positioning_*.json (row 'Headline AUROC')."""
+    row = next(r for r in baselines_run()["positioning"] if r[0] == "Headline AUROC")
+    m = re.search(r"\((0\.\d{3}) / (0\.\d{3}) / (0\.\d{3})\)", row[2])
+    if not m:
+        raise SystemExit(f"CardioMeta headline AUROC not found in: {row[2]}")
+    return " / ".join(m.groups())
+
+
 def table_ks_related() -> None:
     pub = load("literature_lineage.json")["published_numbers"]
     rows = [
@@ -1390,15 +1401,18 @@ def table_ks_related() -> None:
          f"{f3(pub['yu2010_diabetes_scheme1'])}"),
         ("Dinh et al. (2019)", "NHANES 1999--2014; random 10-fold cross-validation", "Diabetes, cardiovascular disease",
          "Glucose left out, HbA1c not stated", "No",
-         f"{f3(pub['dinh2019_diabetes_lab_xgb'])} (diabetes), {f3(pub['dinh2019_cvd_lab_ensemble'])} (cardiovascular disease)"),
+         (f"{f3(pub['dinh2019_diabetes_nolab_xgb'])} / {f3(pub['dinh2019_diabetes_lab_xgb'])} (diabetes, without / with "
+          f"laboratory inputs), {f3(pub['dinh2019_cvd_nolab_ensemble'])} / {f3(pub['dinh2019_cvd_lab_ensemble'])} "
+          "(cardiovascular disease)")),
         ("Yoo et al. (2026)", "NHANES 1988--2018; external 2021--2023 and Korea", "Prediabetes or diabetes",
          "Yes (seven self-assessment inputs)", "No",
          f"{f3(pub['medwacs2026_internal'])} internal, {f3(pub['medwacs2026_external_us_2021_23'])} external"),
         ("Iqbal (2026)", "NHANES 2017--2020, temporal test 2021--2023; multitask network", "Diabetes, chronic kidney disease, cardiovascular disease",
          "HbA1c left out", "No", " / ".join(f3(pub[k]) for k in ("triscreen2026_diabetes_2021_23", "triscreen2026_ckd_2021_23",
                                                                  "triscreen2026_cvd_2021_23"))),
-        ("Hossain et al. (2026), preprint", "NHANES and hospital records; shared neural encoder", "Diabetes, hypertension, cardiovascular disease",
-         "Not compared", "No (calibration after training)", "Not comparable (different test)"),
+        ("Hossain et al. (2026), preprint", ("NHANES 2011--2018, temporal test 2017--2020, and MIMIC-IV hospital records; "
+                                             "shared neural encoder"), "Diabetes, hypertension, cardiovascular disease",
+         "Yes (HbA1c, glucose, blood pressure and their medicines)", "No (bootstrap intervals only)", cardiometa_reported()),
     ]
     m = load("metrics.json")["modes"]["strict"]["xgboost_cascade"]["per_label"]
     rows.append(("Proposed framework", "NHANES 2005--2016, test 2017--2018; later, earlier and Korean tests",
@@ -1412,19 +1426,20 @@ def table_ks_related() -> None:
 
 
 def table_ks_performance() -> None:
-    m, pc = load("metrics.json")["modes"]["strict"], load("paired_comparison.json")["comparators"]
-    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
-             (r"Model & Diabetes AUROC & Hypertension AUROC & Cardiovascular disease AUROC & Macro AUROC & "
-              r"Group 2 minus this model (95\% confidence interval) \\"), r"\midrule"]
-    for key, label in KS_MODELS:
-        a = m[key]["per_label"]
-        macro = sum(a[t]["auroc"] for t, _ in DISEASES) / 3
-        c = pc[key]
-        lines.append(f"{label} & " + " & ".join(f3(a[t]["auroc"]) for t, _ in DISEASES) + f" & {f3(macro)} & "
-                     f"{pm(c['difference_cascade_minus_this'])} {ci3(*c['difference_ci95'], signed=True)} " + r"\\")
-    a = m["xgboost_cascade"]["per_label"]
-    lines.append("Group 2: classifier-chain cascade (proposed) & " + " & ".join(f3(a[t]["auroc"]) for t, _ in DISEASES)
-                 + f" & {f3(sum(a[t]['auroc'] for t, _ in DISEASES) / 3)} & Reference model " + r"\\")
+    """Table 7 of the KSRCE paper: every model on the whole 2017-2018 test, Group 2 included, with measured values only.
+
+    The paired differences of Group 2 from each model are given in the result text (reports/paired_comparison.json)."""
+    m = load("metrics.json")["modes"]["strict"]
+    lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
+             (r"Model & Diabetes AUROC & Hypertension AUROC & Cardiovascular disease AUROC & Macro AUROC (95\% "
+              r"confidence interval) & Macro F1 score & Mean calibration error \\"), r"\midrule"]
+    for key, label in (*KS_MODELS, ("xgboost_cascade", "Group 2: classifier-chain cascade (proposed)")):
+        r = m[key]
+        a, ml, bs = r["per_label"], r["multilabel"], r["bootstrap"]
+        ece = sum(a[t]["ece"] for t, _ in DISEASES) / 3
+        lines.append(f"{label} & " + " & ".join(f3(a[t]["auroc"]) for t, _ in DISEASES)
+                     + f" & {f3(ml['macro_auroc'])} {ci3(*bs['macro_auroc']['ci'])} & {f3(ml['macro_f1'])} & {f3(ece)} "
+                     + r"\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("ks_performance.tex", "\n".join(lines) + "\n")
 
@@ -1586,19 +1601,16 @@ def table_ks_uncertain() -> None:
     rows = [("Original version", "shipped (committed)", None),
             ("Version adjusted for blank inputs", "blank-aware", st["blank-aware"]),
             ("Version adjusted for blank inputs and for age 60 and above (in use)", "blank-aware + 60+", st["blank-aware + 60+"])]
-    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
+    lines = [r"\begin{tabular}{lcccc}", r"\toprule",
              (r"Version of the uncertain answer & Coverage with all inputs given (diabetes / hypertension / cardiovascular "
               r"disease) & Uncertain answers, \% (same order) & Lowest coverage when groups of inputs are blank (same order) & "
-              r"Coverage at age 60 and above (diabetes / cardiovascular disease) & Result of the three rules set before the "
-              r"test \\"), r"\midrule"]
+              r"Coverage at age 60 and above (diabetes / cardiovascular disease) \\"), r"\midrule"]
     for label, key, s in rows:
         m = mask_summary(res, key)
-        rules = ("Reference (rules apply to the new versions)" if s is None else
-                 " / ".join("passed" if s[k]["holds"] else "failed" for k in ("1_blanks", "2_complete_records", "3_age_60_plus")))
         cov = " / ".join(f3(m["cov0"][t]) for t, _ in DISEASES)
         unc = " / ".join(f"{100 * m['unc0'][t]:.1f}" for t, _ in DISEASES)
         worst = " / ".join(f3(m["worst"][t]) for t, _ in DISEASES)
-        lines.append(f"{label} & {cov} & {unc} & {worst} & {f3(m['age60']['diabetes'])} / {f3(m['age60']['cvd'])} & {rules} \\\\")
+        lines.append(f"{label} & {cov} & {unc} & {worst} & {f3(m['age60']['diabetes'])} / {f3(m['age60']['cvd'])} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("ks_uncertain.tex", "\n".join(lines) + "\n")
 
@@ -1611,27 +1623,25 @@ KS_PUBLISHED_LABELS = {"YU": "Yu et al. (2010): support vector machine, 8 inputs
 
 
 def table_ks_published() -> None:
-    """Table 10 of the KSRCE paper: published methods rebuilt on the data of this study, in formal column names."""
+    """Table 10 of the KSRCE paper: each published method rebuilt on the data of this study, one row per method and
+    disease, with three measured values in every row: the method's AUROC, the AUROC of Group 2 on the same adults, and
+    the paired difference (all with 95% confidence intervals). The values the papers reported are in Table 1."""
     run = latest("yardstick")
-    res, pairs, pub = run["results"], run["paired"], load("literature_lineage.json")["published_numbers"]
-    lines = [r"\begin{tabular}{lcccc}", r"\toprule",
-             (r"Published method, rebuilt on the data of this study & Diabetes AUROC on the 2017--2018 test (Group 2 minus "
-              r"the method) & Diabetes AUROC reported in the original paper & Cardiovascular disease AUROC on the 2017--2018 "
-              r"test (Group 2 minus the method) & Cardiovascular disease AUROC reported in the original paper \\"), r"\midrule",
-             f"Group 2: proposed cascade, rebuilt in the same run & {f3(res['OURS']['diabetes']['auroc'])} & This study & "
-             f"{f3(res['OURS']['cvd']['auroc'])} & This study " + r"\\"]
+    res, pairs = run["results"], run["paired"]
+    names = {"diabetes": "Diabetes", "cvd": "Cardiovascular disease"}
+    lines = [r"\begin{tabular}{llccc}", r"\toprule",
+             (r"Published method, rebuilt on the data of this study & Disease & AUROC of the method (95\% confidence "
+              r"interval) & AUROC of Group 2 on the same adults (95\% confidence interval) & Group 2 minus the method "
+              r"(95\% confidence interval) \\"), r"\midrule"]
     for key, _label, _ in YARD_ROWS:
-        cells = []
         for d in ("diabetes", "cvd"):
-            r = res.get(key, {}).get(d) if isinstance(res.get(key), dict) else None
+            r = res.get(key, {}).get(d)
             if r is None:
-                cells += ["Not studied", "Not studied"]
-                continue
-            pr = pairs[f"OURS - {key} {d}"]
-            cells.append(f"{f3(r['auroc'])} ({pm(pr['ours_minus_recipe'])})")
-            k = YARD_PUBLISHED.get((key, d))
-            cells.append(f3(pub[k]) if k else "Not published")
-        lines.append(f"{KS_PUBLISHED_LABELS[key]} & " + " & ".join(cells) + r" \\")
+                continue  # Yu et al. (2010) studied diabetes only
+            ours, pr = res["OURS"][d], pairs[f"OURS - {key} {d}"]
+            lines.append(f"{KS_PUBLISHED_LABELS[key]} & {names[d]} & {f3(r['auroc'])} {ci3(*r['ci95'])} & "
+                         f"{f3(ours['auroc'])} {ci3(*ours['ci95'])} & {pm(pr['ours_minus_recipe'])} "
+                         f"{ci3(*pr['ci95'], signed=True)} " + r"\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("ks_published.tex", "\n".join(lines) + "\n")
 
