@@ -1,0 +1,28 @@
+{
+  "run_at": "2026-12-24T13:39:50+00:00",
+  "rule": "adults aged 20+; left out if any of the three labels is undecided",
+  "sets": {
+    "Training 2005-2016": {
+      "persons_in_files": 60936,
+      "adults_20_plus": 34180,
+      "left_out_label_undecided": 213,
+      "kept": 33967,
+      "undecided_by_label": {
+        "diabetes": 21,
+        "hypertension": 43,
+        "cvd": 158
+      }
+    },
+    "Test 2017-2018": {
+      "persons_in_files": 9254,
+      "adults_20_plus": 5569,
+      "left_out_label_undecided": 44,
+      "kept": 5525,
+      "undecided_by_label": {
+        "diabetes": 4,
+        "hypertension": 4,
+        "cvd": 36
+      }
+    }
+  }
+}

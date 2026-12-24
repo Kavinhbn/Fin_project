@@ -1,0 +1,68 @@
+{
+  "run_at": "2026-12-24T13:45:24+00:00",
+  "set": "training cycles 2005-2016 (D-I), unweighted",
+  "all": {
+    "n": 33967,
+    "diabetes": 0.1675,
+    "hypertension": 0.4145,
+    "cvd": 0.1104
+  },
+  "ethnicity": {
+    "Mexican American": {
+      "n": 5428,
+      "diabetes": 0.1953,
+      "hypertension": 0.3312,
+      "cvd": 0.0706
+    },
+    "Other Hispanic": {
+      "n": 3282,
+      "diabetes": 0.1813,
+      "hypertension": 0.3748,
+      "cvd": 0.0844
+    },
+    "Non-Hispanic White": {
+      "n": 14525,
+      "diabetes": 0.1349,
+      "hypertension": 0.427,
+      "cvd": 0.1376
+    },
+    "Non-Hispanic Black": {
+      "n": 7279,
+      "diabetes": 0.2135,
+      "hypertension": 0.5149,
+      "cvd": 0.1181
+    },
+    "Other or multiracial": {
+      "n": 3453,
+      "diabetes": 0.1503,
+      "hypertension": 0.3186,
+      "cvd": 0.0672
+    }
+  },
+  "income": {
+    "below the poverty line (ratio < 1)": {
+      "n": 6764,
+      "diabetes": 0.1895,
+      "hypertension": 0.4063,
+      "cvd": 0.1263
+    },
+    "1 to 4 times the poverty line": {
+      "n": 16392,
+      "diabetes": 0.1767,
+      "hypertension": 0.4335,
+      "cvd": 0.1216
+    },
+    "4 or more times the poverty line": {
+      "n": 7823,
+      "diabetes": 0.1207,
+      "hypertension": 0.3793,
+      "cvd": 0.0708
+    },
+    "income not given": {
+      "n": 2988,
+      "diabetes": 0.1894,
+      "hypertension": 0.4207,
+      "cvd": 0.1165
+    }
+  }
+}
