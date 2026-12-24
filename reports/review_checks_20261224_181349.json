@@ -1,0 +1,254 @@
+{
+ "run_at": "2026-12-24T12:44:32+00:00",
+ "test_cycle": "J",
+ "bootstrap_resamples": 1000,
+ "label_sources": {
+  "train": {
+   "n": 33967,
+   "fasting_glucose_measured": 0.4413695645773839,
+   "hba1c_measured": 0.9138870079783319,
+   "diabetes": {
+    "positives": 5688,
+    "known_share": 0.7756680731364276,
+    "negatives_unmeasured_share_of_adults": 0.07474902110872317
+   },
+   "hypertension": {
+    "positives": 14078,
+    "known_share": 0.8527489700241512,
+    "negatives_unmeasured_share_of_adults": 0.051491153178084614
+   }
+  },
+  "test": {
+   "n": 5525,
+   "fasting_glucose_measured": 0.43638009049773757,
+   "hba1c_measured": 0.9006334841628959,
+   "diabetes": {
+    "positives": 1167,
+    "known_share": 0.8071979434447301,
+    "negatives_unmeasured_share_of_adults": 0.0856108597285068
+   },
+   "hypertension": {
+    "positives": 2544,
+    "known_share": 0.8250786163522013,
+    "negatives_unmeasured_share_of_adults": 0.06660633484162896
+   }
+  }
+ },
+ "per_disease": {
+  "diabetes": {
+   "auroc": {
+    "cascade": 0.8734583995472873,
+    "independent_xgboost": 0.8734583995472873,
+    "logistic": 0.8329398838252337
+   },
+   "cascade_minus_independent_xgboost": {
+    "difference": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "cascade_minus_logistic": {
+    "difference": 0.04051851572205367,
+    "ci95": [
+     0.032669293180168896,
+     0.04817739874905237
+    ]
+   }
+  },
+  "hypertension": {
+   "auroc": {
+    "cascade": 0.8429037731629461,
+    "independent_xgboost": 0.8429037731629461,
+    "logistic": 0.8269072838670068
+   },
+   "cascade_minus_independent_xgboost": {
+    "difference": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "cascade_minus_logistic": {
+    "difference": 0.01599648929593922,
+    "ci95": [
+     0.011405340723534968,
+     0.020428576194153093
+    ]
+   }
+  },
+  "cvd": {
+   "auroc": {
+    "cascade": 0.8526188113980386,
+    "independent_xgboost": 0.8509740459971487,
+    "logistic": 0.8486047934702753
+   },
+   "cascade_minus_independent_xgboost": {
+    "difference": 0.0016447654008899804,
+    "ci95": [
+     -0.0010093780014484965,
+     0.004528669084460636
+    ]
+   },
+   "cascade_minus_logistic": {
+    "difference": 0.004014017927763347,
+    "ci95": [
+     -0.0018364340616314145,
+     0.010701361924053104
+    ]
+   }
+  },
+  "macro": {
+   "auroc": {
+    "cascade": 0.8563269947027573,
+    "independent_xgboost": 0.8557787395691273,
+    "logistic": 0.8361506537208386
+   },
+   "cascade_minus_independent_xgboost": {
+    "difference": 0.0005482551336299935,
+    "ci95": [
+     -0.00033645933381613034,
+     0.001509556361486988
+    ]
+   },
+   "cascade_minus_logistic": {
+    "difference": 0.020176340981918672,
+    "ci95": [
+     0.01654464008910355,
+     0.024160728553112968
+    ]
+   }
+  }
+ },
+ "first_stage_models_identical": {
+  "diabetes": true,
+  "hypertension": true
+ },
+ "conformal": {
+  "original": {
+   "diabetes": {
+    "coverage": 0.9076923076923077,
+    "coverage_true_positives": 0.9220222793487575,
+    "coverage_true_negatives": 0.9038549793483249,
+    "share_empty": 0.0,
+    "share_definite_1": 0.19819004524886877,
+    "share_definite_0": 0.5009954751131221,
+    "share_uncertain": 0.30081447963800906,
+    "true_positives_given_definite_1": 0.5792630676949443
+   },
+   "hypertension": {
+    "coverage": 0.916923076923077,
+    "coverage_true_positives": 0.902122641509434,
+    "coverage_true_negatives": 0.9295538409929553,
+    "share_empty": 0.0,
+    "share_definite_1": 0.2497737556561086,
+    "share_definite_0": 0.35457013574660634,
+    "share_uncertain": 0.39565610859728506,
+    "true_positives_given_definite_1": 0.45990566037735847
+   },
+   "cvd": {
+    "coverage": 0.9402714932126697,
+    "coverage_true_positives": 0.9030390738060782,
+    "coverage_true_negatives": 0.9455937112122466,
+    "share_empty": 0.0,
+    "share_definite_1": 0.09411764705882353,
+    "share_definite_0": 0.5552941176470588,
+    "share_uncertain": 0.35058823529411764,
+    "true_positives_given_definite_1": 0.3719247467438495
+   }
+  },
+  "in_use_no_blank_cutoffs_S0": {
+   "diabetes": {
+    "coverage": 0.9272398190045249,
+    "coverage_true_positives": 0.8731790916880892,
+    "coverage_true_negatives": 0.9417163836622304,
+    "share_empty": 0.0,
+    "share_definite_1": 0.14407239819004525,
+    "share_definite_0": 0.5795475113122172,
+    "share_uncertain": 0.27638009049773754,
+    "true_positives_given_definite_1": 0.4644387317909169
+   },
+   "hypertension": {
+    "coverage": 0.9210859728506787,
+    "coverage_true_positives": 0.904874213836478,
+    "coverage_true_negatives": 0.9349211673934921,
+    "share_empty": 0.0,
+    "share_definite_1": 0.24018099547511312,
+    "share_definite_0": 0.351131221719457,
+    "share_uncertain": 0.4086877828054299,
+    "true_positives_given_definite_1": 0.4453616352201258
+   },
+   "cvd": {
+    "coverage": 0.945339366515837,
+    "coverage_true_positives": 0.8350217076700435,
+    "coverage_true_negatives": 0.9611088125775755,
+    "share_empty": 0.0,
+    "share_definite_1": 0.06714932126696832,
+    "share_definite_0": 0.645972850678733,
+    "share_uncertain": 0.2868778280542986,
+    "true_positives_given_definite_1": 0.26483357452966716
+   }
+  },
+  "in_use_own_blank_groups": {
+   "diabetes": {
+    "coverage": 0.9245248868778281,
+    "coverage_true_positives": 0.8834618680377035,
+    "coverage_true_negatives": 0.9355208811381368,
+    "share_empty": 0.0,
+    "share_definite_1": 0.15221719457013574,
+    "share_definite_0": 0.5618099547511313,
+    "share_uncertain": 0.285972850678733,
+    "true_positives_given_definite_1": 0.47986289631533846
+   },
+   "hypertension": {
+    "coverage": 0.9209049773755656,
+    "coverage_true_positives": 0.9056603773584906,
+    "coverage_true_negatives": 0.9339147936933915,
+    "share_empty": 0.0,
+    "share_definite_1": 0.2432579185520362,
+    "share_definite_0": 0.3502262443438914,
+    "share_uncertain": 0.4065158371040724,
+    "true_positives_given_definite_1": 0.45086477987421386
+   },
+   "cvd": {
+    "coverage": 0.9429864253393665,
+    "coverage_true_positives": 0.8321273516642547,
+    "coverage_true_negatives": 0.9588332643773273,
+    "share_empty": 0.0,
+    "share_definite_1": 0.07004524886877828,
+    "share_definite_0": 0.6537556561085973,
+    "share_uncertain": 0.2761990950226244,
+    "true_positives_given_definite_1": 0.27206946454413894
+   }
+  },
+  "test_adults_with_no_blank_group": 4576
+ },
+ "effective_size": {
+  "all": 15672.107421875,
+  "new_adult_weight": 16.645763397216797,
+  "diabetes_0": {
+   "n": 28279,
+   "n_eff": 12712.3515625
+  },
+  "diabetes_1": {
+   "n": 5688,
+   "n_eff": 2978.890869140625
+  },
+  "hypertension_0": {
+   "n": 19889,
+   "n_eff": 8633.818359375
+  },
+  "hypertension_1": {
+   "n": 14078,
+   "n_eff": 7067.47705078125
+  },
+  "cvd_0": {
+   "n": 30217,
+   "n_eff": 13681.3818359375
+  },
+  "cvd_1": {
+   "n": 3750,
+   "n_eff": 2006.5728759765625
+  }
+ }
+}

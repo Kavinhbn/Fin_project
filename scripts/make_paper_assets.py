@@ -285,16 +285,16 @@ def fig_architecture() -> None:
         def label(x: float, y: float, text: str, **kw: Any) -> None:
             ax.text(x, y, text, fontsize=8.5, ha="center", va="center", **kw)
 
-        box(1.5, 12.7, 7.0, 1.3, "Input record of an adult",
+        box(1.5, 12.7, 7.0, 1.3, "Step 1. Input record of an adult",
             f"{n_inputs} clinical, demographic, lifestyle and laboratory inputs,\nchecked against clinical ranges")
-        box(0.2, 10.3, 4.5, 1.5, "Diabetes model", "XGBoost + isotonic calibration\n(glucose and HbA1c left out)")
-        box(5.3, 10.3, 4.5, 1.5, "Hypertension model", "XGBoost + isotonic calibration\n(blood pressure left out)")
-        box(1.5, 7.9, 7.0, 1.5, "Cardiovascular disease model",
+        box(0.2, 10.3, 4.5, 1.5, "Step 2. Diabetes model", "XGBoost + isotonic calibration\n(glucose and HbA1c left out)")
+        box(5.3, 10.3, 4.5, 1.5, "Step 2. Hypertension model", "XGBoost + isotonic calibration\n(blood pressure left out)")
+        box(1.5, 7.9, 7.0, 1.5, "Step 2. Cardiovascular disease model",
             "XGBoost + isotonic calibration\n(all inputs + $p_{DM}$ + $p_{HTN}$)")
-        box(0.2, 5.3, 4.5, 1.7, "Conformal prediction", "weighted cut-off values, 90% target\nanswer: 0, 1 or uncertain")
-        box(5.3, 5.3, 4.5, 1.7, "SHAP attribution", "risk split into a direct part and parts\nthrough diabetes and hypertension")
-        box(1.5, 3.4, 7.0, 1.1, "Note writer", "turns the results into short claims")
-        box(0.2, 1.15, 6.0, 1.75, "Verifier",
+        box(0.2, 5.3, 4.5, 1.7, "Step 3. Conformal prediction", "weighted cut-off values, 90% target\nanswer: 0, 1 or uncertain")
+        box(5.3, 5.3, 4.5, 1.7, "Step 4. SHAP attribution", "risk split into a direct part and model\npathways through diabetes and hypertension")
+        box(1.5, 3.4, 7.0, 1.1, "Step 5. Note writer", "turns the results into short claims")
+        box(0.2, 1.15, 6.0, 1.75, "Step 5. Verifier",
             "keeps a claim only if it matches the model and the\nknowledge graph; blocks treatment orders; adds the\ndoctor sign-off line")
         box(6.8, 1.15, 3.0, 1.75, "Knowledge graph", "18 guideline notes")
         box(1.5, 0.0, 7.0, 0.85, "Web dashboard", "probabilities, explanations, uncertain answers and verified note")
@@ -1413,11 +1413,12 @@ def table_ks_related() -> None:
           "(cardiovascular disease)")),
         ("Yoo et al. (2026)", "NHANES 1988--2018; external 2021--2023 and Korea", "Prediabetes or diabetes",
          "Yes (seven self-assessment inputs)", "No",
-         f"{f3(pub['medwacs2026_internal'])} internal, {f3(pub['medwacs2026_external_us_2021_23'])} external"),
+         (f"{f3(pub['medwacs2026_internal'])} internal, {f3(pub['medwacs2026_external_us_2021_23'])} US external, "
+          f"{f3(pub['medwacs2026_external_korea_2023'])} Korean external")),
         ("Iqbal (2026)", "NHANES 2017--2020, temporal test 2021--2023; multitask network", "Diabetes, chronic kidney disease, cardiovascular disease",
          "HbA1c left out", "No", " / ".join(f3(pub[k]) for k in ("triscreen2026_diabetes_2021_23", "triscreen2026_ckd_2021_23",
                                                                  "triscreen2026_cvd_2021_23"))),
-        ("Hossain et al. (2026), preprint", ("NHANES 2011--2018, temporal test 2017--2020, and MIMIC-IV hospital records; "
+        ("Hossain et al. (2026), preprint", ("NHANES 2011--2018, temporal test 2017--2020 (overlapping years), and MIMIC-IV hospital records; "
                                              "shared neural encoder"), "Diabetes, hypertension, cardiovascular disease",
          "Yes (HbA1c, glucose, blood pressure and their medicines)", "No (bootstrap intervals only)", cardiometa_reported()),
     ]
@@ -1489,6 +1490,8 @@ def table_ks_validation() -> None:
     lr = pc["comparators"]["logistic_regression"]
     rows = [("Test cycle 2017--2018 (held out)", f"{pc['n_test']:,}", f3(pc["cascade_macro_auroc"]),
              f"{pm(lr['difference_cascade_minus_this'], 4)} ({pm(lr['difference_ci95'][0], 4)}, {pm(lr['difference_ci95'][1], 4)})"),
+            ("Test cycle 2017--2018, same model without the 3 inputs (for comparison with the two rows below)", mac["LcJN"],
+             mac["LcJMacro"], f"{mac['LcJPairLR']} ({mac['LcJPairLRLo']}, {mac['LcJPairLRHi']})"),
             ("Later cycle 2021--2023 (scored once; model without the 3 inputs not collected in this cycle)", mac["LcN"], mac["LcMacro"], f"{mac['LcPairLR']} ({mac['LcPairLRLo']}, {mac['LcPairLRHi']})"),
             ("Earlier cycles 1999--2004 (scored once; model without the 3 inputs not collected in these cycles)", mac["EcN"], mac["EcMacro"], f"{mac['EcPairLR']} ({mac['EcPairLRLo']}, {mac['EcPairLRHi']})"),
             (f"Korea KNHANES ({mac['KnReduced']}-input model, scored once)", mac["KnN"], mac["KnMacro"],
@@ -1576,6 +1579,7 @@ def fold_numbers(put: Any) -> None:
     pub = load("literature_lineage.json")["published_numbers"]
     put("LinMedInt", f3(pub["medwacs2026_internal"]))
     put("LinMedExt", f3(pub["medwacs2026_external_us_2021_23"]))
+    put("LinMedKor", f3(pub["medwacs2026_external_korea_2023"]))
     put("LinTriCKD", f3(pub["triscreen2026_ckd_2021_23"]))
     put("LinLiuMl", f3(pub["liu2024_ml_pooled_auc_rf"]))
     put("LinLiuConv", f3(pub["liu2024_conventional_pooled_auc"]))
@@ -1601,25 +1605,108 @@ def table_ks_characteristics() -> None:
     write("ks_characteristics.tex", text)
 
 
+def review_run() -> dict[str, Any]:
+    """reports/review_checks_*.json: per-disease paired differences, per-class conformal results, label sources."""
+    return latest("review_checks")
+
+
 def table_ks_uncertain() -> None:
-    """Table 8 of the KSRCE paper: the three versions of the uncertain answer, in plain column names."""
-    res = mask_run()["results"]
-    st = res["statements"]
-    rows = [("Original version", "shipped (committed)", None),
-            ("Version adjusted for blank inputs", "blank-aware", st["blank-aware"]),
-            ("Version adjusted for blank inputs and for age 60 and above (in use)", "blank-aware + 60+", st["blank-aware + 60+"])]
-    lines = [r"\begin{tabular}{lcccc}", r"\toprule",
-             (r"Version of the uncertain answer & Coverage with all inputs given (diabetes / hypertension / cardiovascular "
-              r"disease) & Uncertain answers, \% (same order) & Lowest coverage when groups of inputs are blank (same order) & "
-              r"Coverage at age 60 and above (diabetes / cardiovascular disease) \\"), r"\midrule"]
-    for label, key, s in rows:
+    """Uncertain-answer table of the KSRCE paper: the original version and the version in use, every cell measured.
+
+    Coverage of true cases comes from reports/review_checks_*.json, scored the same way as the other columns (every
+    adult with the no-blank cut-off values)."""
+    res, rv = mask_run()["results"], review_run()["conformal"]
+    rows = [("Original version", "shipped (committed)", rv["original"]),
+            ("Version adjusted for blank inputs and for age 60 and above (in use)", "blank-aware + 60+",
+             rv["in_use_no_blank_cutoffs_S0"])]
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
+             (r"Version of the uncertain answer & Coverage of all adults (diabetes / hypertension / cardiovascular "
+              r"disease) & Coverage of true cases (same order) & Uncertain answers, \% (same order) & Lowest coverage "
+              r"when groups of inputs are blank (same order) & Coverage at age 60 and above (diabetes / cardiovascular "
+              r"disease) \\"), r"\midrule"]
+    for label, key, r in rows:
         m = mask_summary(res, key)
         cov = " / ".join(f3(m["cov0"][t]) for t, _ in DISEASES)
+        tp = " / ".join(f3(r[t]["coverage_true_positives"]) for t, _ in DISEASES)
         unc = " / ".join(f"{100 * m['unc0'][t]:.1f}" for t, _ in DISEASES)
         worst = " / ".join(f3(m["worst"][t]) for t, _ in DISEASES)
-        lines.append(f"{label} & {cov} & {unc} & {worst} & {f3(m['age60']['diabetes'])} / {f3(m['age60']['cvd'])} \\\\")
+        lines.append(f"{label} & {cov} & {tp} & {unc} & {worst} & {f3(m['age60']['diabetes'])} / {f3(m['age60']['cvd'])} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("ks_uncertain.tex", "\n".join(lines) + "\n")
+
+
+def table_ks_perdisease() -> None:
+    """Per-disease AUROC and paired differences (outside review): where the gain over logistic regression comes from."""
+    pdz = review_run()["per_disease"]
+    names = (("diabetes", "Diabetes"), ("hypertension", "Hypertension"), ("cvd", "Cardiovascular disease"),
+             ("macro", "Macro AUROC (mean of the three)"))
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
+             (r"Disease & AUROC of Group 2 (proposed cascade) & AUROC of Group 1 (logistic regression) & AUROC of plain "
+              r"XGBoost & Group 2 minus Group 1 (95\% confidence interval) & Group 2 minus plain XGBoost (95\% confidence "
+              r"interval) \\"), r"\midrule"]
+    for key, label in names:
+        r = pdz[key]
+        a, lr, xg = r["auroc"]["cascade"], r["auroc"]["logistic"], r["auroc"]["independent_xgboost"]
+        dl, dx = r["cascade_minus_logistic"], r["cascade_minus_independent_xgboost"]
+        lines.append(f"{label} & {f3(a)} & {f3(lr)} & {f3(xg)} & {pm(dl['difference'])} {ci3(*dl['ci95'], signed=True)} & "
+                     f"{pm(dx['difference'])} {ci3(*dx['ci95'], signed=True)} " + r"\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("ks_perdisease.tex", "\n".join(lines) + "\n")
+
+
+def review_numbers(put: Any) -> None:
+    """Numbers the outside review asked for, quoted in the KSRCE paper (reports/review_checks_*.json, PSPP output)."""
+    rv = review_run()
+    ls = rv["label_sources"]["train"]
+    put("RvDmKnown", f"{100 * ls['diabetes']['known_share']:.1f}\\%")
+    put("RvHtnKnown", f"{100 * ls['hypertension']['known_share']:.1f}\\%")
+    put("RvDmUnmeas", f"{100 * ls['diabetes']['negatives_unmeasured_share_of_adults']:.1f}\\%")
+    put("RvHtnUnmeas", f"{100 * ls['hypertension']['negatives_unmeasured_share_of_adults']:.1f}\\%")
+    put("RvFpgShare", f"{100 * ls['fasting_glucose_measured']:.0f}\\%")
+    pdz = rv["per_disease"]
+    for key, name in (("diabetes", "Dm"), ("hypertension", "Htn"), ("cvd", "Cvd")):
+        dl, dx = pdz[key]["cascade_minus_logistic"], pdz[key]["cascade_minus_independent_xgboost"]
+        put(f"Rv{name}LR", pm(dl["difference"]))
+        put(f"Rv{name}LRLo", pm(dl["ci95"][0]))
+        put(f"Rv{name}LRHi", pm(dl["ci95"][1]))
+        put(f"Rv{name}Xgb", pm(dx["difference"]))
+        put(f"Rv{name}XgbLo", pm(dx["ci95"][0]))
+        put(f"Rv{name}XgbHi", pm(dx["ci95"][1]))
+    c = rv["conformal"]
+    for key, name in (("original", "Orig"), ("in_use_no_blank_cutoffs_S0", "Use")):
+        for t, short in (("diabetes", "DM"), ("hypertension", "HTN"), ("cvd", "CVD")):
+            put(f"RvTp{name}{short}", f3(c[key][t]["coverage_true_positives"]))
+        put(f"RvDefOne{name}CVD", f"{100 * c[key]['cvd']['true_positives_given_definite_1']:.0f}\\%")
+    put("RvEmpty", f"{100 * max(c[k][t]['share_empty'] for k in ('original', 'in_use_no_blank_cutoffs_S0') for t in TARGETS):.0f}\\%")
+    es = rv["effective_size"]
+    put("RvNeffCvdPos", f"{es['cvd_1']['n_eff']:,.0f}")
+    put("RvNCvdPos", f"{es['cvd_1']['n']:,}")
+    m = load("metrics.json")["modes"]
+    put("RvLeakDM", f"{m['full']['xgboost_cascade']['per_label']['diabetes']['auroc'] - m['strict']['xgboost_cascade']['per_label']['diabetes']['auroc']:.3f}")
+    v = load("verifier_catch_v3_ext.json")["groups"]
+    put("RvVerInCaught", f"{v['in_scope']['flagged']:,}")
+    put("RvVerOutCaught", f"{v['out_of_scope']['flagged']:,}")
+    put("RvVerCtrlFlagged", f"{v['control']['flagged']:,}")
+    kn = latest("knhanes_K")["results"]["K-pooled"]["calibration_cascade"]["cvd"]
+    put("RvKnCvdPred", f"{100 * kn['mean_predicted']:.1f}\\%")
+    put("RvKnCvdObs", f"{100 * kn['observed']:.1f}\\%")
+    lc = json.loads(Path("reports/untouched_cycle_L_20261219_092455.json").read_text())["results"]["L"]["calibration_cascade_V1"]
+    ec = latest("earlier_cycles_ABC")["results"]["A-C"]["calibration_cascade_V1"]
+    eces = [r["ece"] for r in (*lc.values(), *ec.values())]
+    put("RvExtEceMin", f3(min(eces)))
+    put("RvExtEceMax", f3(max(eces)))
+    nd = latest("newer_data")["results"]["B_minus_A"]
+    put("RvNdLo", pm(nd["ci95"][0]))
+    put("RvNdHi", pm(nd["ci95"][1]))
+    b = pspp_blocks()
+    normal = {r[0]: r for r in b["Tests of Normality"] if len(r) >= 4}
+    d = normal["Group 2 minus Group 1"]
+    put("PsppDiffW", f"{float(d[1]):.3f}")
+    put("PsppDiffSig", f"{float(d[3]):.3f}")
+    ts = {r[0]: r[1] for r in b["Test Statistics"] if r}
+    put("PsppWilcoxZ", f"{float(ts['Z']):.2f}".replace("-", "$-$"))
+    sig = float(ts["Asymp. Sig. (2-tailed)"])
+    put("PsppWilcoxSig", "p < 0.001" if sig < 0.001 else f"p = {sig:.3f}")
 
 
 KS_PUBLISHED_LABELS = {"YU": "Yu et al. (2010): support vector machine, 8 inputs without laboratory tests",
@@ -1661,7 +1748,15 @@ def table_ks_shortcuts() -> None:
            r"Accuracy of answering healthy for everyone \\")
     if old not in text:
         raise SystemExit("inflation.tex header changed")
-    write("ks_shortcuts.tex", text.replace(old, new))
+    text = text.replace(old, new)
+    for a, b in (("Honest reference: strict inputs, later-years test",
+                  "Honest reference: plain XGBoost, strict inputs, later-years test"),
+                 ("Synthetic oversampling before the split",
+                  "SMOTE on pooled 2005--2018 data, then a random split")):
+        if a not in text:
+            raise SystemExit(f"inflation.tex row changed: {a}")
+        text = text.replace(a, b)
+    write("ks_shortcuts.tex", text)
 
 
 def table_ks_datasets() -> None:
@@ -1738,6 +1833,8 @@ def pspp_numbers(put: Any) -> None:
     put("PsppDf", str(p1["df"]))
     put("PsppSig", "p < 0.001" if p1["sig_two_tailed"] < 0.001 else f"p = {p1['sig_two_tailed']:.3f}")
     put("PsppXgbT", f"{p2['t']:.3f}")
+    put("PsppXgbLo", pm(p2["ci_lower"], 4))
+    put("PsppXgbHi", pm(p2["ci_upper"], 4))
     put("PsppXgbSig", f"{p2['sig_two_tailed']:.3f}")
     put("PsppSwOne", f"{d['shapiro_wilk']['group1']['sig']:.2f}")
     put("PsppSwTwo", f"{d['shapiro_wilk']['group2']['sig']:.2f}")
@@ -1751,7 +1848,7 @@ def pspp_numbers(put: Any) -> None:
         put(name, f"+{infl[key]['macro_auroc'] - base:.3f}")
 
 
-PSPP_OUTPUT = Path("reports/pspp_output_20261224_161500.csv")
+PSPP_OUTPUT = Path("reports/pspp_output_20261224_181720.csv")
 
 
 def pspp_blocks() -> dict[str, list[list[str]]]:
@@ -2044,6 +2141,7 @@ def numbers() -> None:
     params_numbers(put)
     lit_count_numbers(put)
     pspp_numbers(put)
+    review_numbers(put)
 
     body = "% Generated by scripts/make_paper_assets.py from reports/*.json. Do not edit by hand.\n"
     body += "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items())
@@ -2053,7 +2151,7 @@ def numbers() -> None:
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
                table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection,
-               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, table_missing, table_screening_model, table_mask_conformal, table_newer_data, table_inflation, table_characteristics, table_yardstick, table_ks_related, table_ks_performance, table_ks_groupstats, table_ks_ttest, table_pspp_groupstats, table_pspp_ttest, pspp_shortcut_data, table_ks_validation, table_ks_datasets, table_ks_datacollection, table_ks_characteristics, table_ks_uncertain, table_ks_published, table_ks_shortcuts, fig_ks, numbers, fig_calibration, fig_stability,
+               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, table_missing, table_screening_model, table_mask_conformal, table_newer_data, table_inflation, table_characteristics, table_yardstick, table_ks_related, table_ks_performance, table_ks_groupstats, table_ks_ttest, table_pspp_groupstats, table_pspp_ttest, pspp_shortcut_data, table_ks_validation, table_ks_datasets, table_ks_datacollection, table_ks_characteristics, table_ks_uncertain, table_ks_perdisease, table_ks_published, table_ks_shortcuts, fig_ks, numbers, fig_calibration, fig_stability,
                fig_architecture):
         fn()
         print("ok", fn.__name__)
