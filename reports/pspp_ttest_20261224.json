@@ -1,0 +1,72 @@
+{
+ "run_at": "2026-12-24",
+ "program": "GNU PSPP 2.1.3-gb528b5 (Windows build linked from gnu.org/software/pspp)",
+ "input": "ttest_data_30parts_wide.csv / _long.csv (30 parts of the 2017-18 test adults, from reports/fold_ttest_20261224_072948.json)",
+ "scripts": "paper/figures/pspp/*.sps",
+ "raw_output": "reports/pspp_output_20261224.csv",
+ "paired_test": {
+  "Pair 1": {
+   "pair": "Group 2: proposed cascade - Group 1: logistic regression",
+   "mean_difference": 0.0198,
+   "sd": 0.009,
+   "se": 0.0016,
+   "ci_lower": 0.0164,
+   "ci_upper": 0.0232,
+   "t": 12.0263,
+   "df": 29,
+   "sig_two_tailed": 0.0
+  },
+  "Pair 2": {
+   "pair": "Group 2: proposed cascade - Independent XGBoost",
+   "mean_difference": 0.0004,
+   "sd": 0.0029,
+   "se": 0.0005,
+   "ci_lower": -0.0007,
+   "ci_upper": 0.0015,
+   "t": 0.8078,
+   "df": 29,
+   "sig_two_tailed": 0.426
+  }
+ },
+ "shapiro_wilk": {
+  "group1": {
+   "statistic": 0.9651,
+   "df": 30,
+   "sig": 0.4145
+  },
+  "group2": {
+   "statistic": 0.9822,
+   "df": 30,
+   "sig": 0.8803
+  }
+ },
+ "descriptives": {
+  "Group 1: logistic regression": {
+   "n": 30,
+   "mean": 0.836755,
+   "se_mean": 0.0040347,
+   "sd": 0.0220992,
+   "variance": 0.0005,
+   "min": 0.789,
+   "max": 0.8749
+  },
+  "Group 2: proposed cascade": {
+   "n": 30,
+   "mean": 0.856558,
+   "se_mean": 0.0037816,
+   "sd": 0.0207129,
+   "variance": 0.0004,
+   "min": 0.8058,
+   "max": 0.9011
+  },
+  "Independent XGBoost": {
+   "n": 30,
+   "mean": 0.856133,
+   "se_mean": 0.0038711,
+   "sd": 0.0212028,
+   "variance": 0.0004,
+   "min": 0.8028,
+   "max": 0.898
+  }
+ }
+}

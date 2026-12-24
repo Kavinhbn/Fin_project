@@ -1,0 +1,39 @@
+Table: Descriptive Statistics
+,N,Mean,S.E. Mean,Std Dev,Variance,Minimum,Maximum
+Group 1: logistic regression,30,.836755,.0040347,.0220992,.0005,.7890,.8749
+Group 2: proposed cascade,30,.856558,.0037816,.0207129,.0004,.8058,.9011
+Independent XGBoost,30,.856133,.0038711,.0212028,.0004,.8028,.8980
+Valid N (listwise),30,,,,,,
+Missing N (listwise),0,,,,,,
+
+Table: Paired Sample Statistics
+,,N,Mean,Std. Deviation,S.E. Mean
+Pair 1,Group 2: proposed cascade,30,.8566,.0207,.0038
+,Group 1: logistic regression,30,.8368,.0221,.0040
+Pair 2,Group 2: proposed cascade,30,.8566,.0207,.0038
+,Independent XGBoost,30,.8561,.0212,.0039
+
+Table: Paired Samples Correlations
+,,N,Correlation,Sig.
+Pair 1,Group 2: proposed cascade & Group 1: logistic regression,30,.913,.000
+Pair 2,Group 2: proposed cascade & Independent XGBoost,30,.991,.000
+
+Table: Paired Samples Test
+,,Paired Differences,,,,,t,df,Sig. (2-tailed)
+,,Mean,Std. Deviation,S.E. Mean,95% Confidence Interval of the Difference,,,,
+,,,,,Lower,Upper,,,
+Pair 1,Group 2: proposed cascade - Group 1: logistic regression,.0198,.0090,.0016,.0164,.0232,12.0263,29,.000
+Pair 2,Group 2: proposed cascade - Independent XGBoost,.0004,.0029,.0005,-.0007,.0015,.8078,29,.426
+
+Table: Case Processing Summary
+,Group,Cases,,,,,
+,,Valid,,Missing,,Total,
+,,N,Percent,N,Percent,N,Percent
+Macro AUROC,Group 1: logistic regression,30,100.0%,0,.0%,30,100.0%
+,Group 2: proposed cascade,30,100.0%,0,.0%,30,100.0%
+
+Table: Tests of Normality
+,Group,Shapiro-Wilk,,
+,,Statistic,df,Sig.
+Macro AUROC,Group 1: logistic regression,.9651,30,.4145
+,Group 2: proposed cascade,.9822,30,.8803

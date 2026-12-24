@@ -152,6 +152,15 @@ MANUAL = r"""
   note         = {manual entry: preprint; title, authors and date confirmed on arxiv.org}
 }
 
+@misc{pspp2026,
+  author       = {{Free Software Foundation}},
+  title        = {{GNU PSPP}: Statistical Analysis of Sampled Data, Version 2.1.3},
+  howpublished = {GNU Project},
+  year         = {2026},
+  url          = {https://www.gnu.org/software/pspp/},
+  note         = {manual entry: version 2.1.3-gb528b5 used for the paired-samples t-test}
+}
+
 @misc{nhanes,
   author       = {{National Center for Health Statistics}},
   title        = {National Health and Nutrition Examination Survey ({NHANES})},
@@ -299,6 +308,9 @@ MANUAL_JSON: list[dict[str, Any]] = [
      "title": "TabTransformer: Tabular Data Modeling Using Contextual Embeddings",
      "authors": [{"family": f, "given": g} for f, g in (("Huang", "Xin"), ("Khetan", "Ashish"), ("Cvitkovic", "Milan"), ("Karnin", "Zohar"))],
      "venue": "arXiv preprint 2012.06678", "url": "https://arxiv.org/abs/2012.06678"},
+    {"key": "pspp2026", "kind": "web", "year": 2026, "title": "GNU PSPP: Statistical Analysis of Sampled Data, Version 2.1.3",
+     "authors": [{"family": "Free Software Foundation", "given": ""}], "venue": "GNU Project",
+     "url": "https://www.gnu.org/software/pspp/"},
     {"key": "nhanes", "kind": "web", "year": None, "title": "National Health and Nutrition Examination Survey (NHANES)",
      "authors": [{"family": "National Center for Health Statistics", "given": ""}],
      "venue": "Centers for Disease Control and Prevention", "url": "https://www.cdc.gov/nchs/nhanes/"},
