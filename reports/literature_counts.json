@@ -1,0 +1,79 @@
+{
+ "run_at": "2026-12-24",
+ "source": "OpenAlex works API, filter title_and_abstract.search, publication_year 2021-2026, type article, grouped by primary_location.source.host_organization",
+ "query": "\"machine learning\" AND diabetes AND hypertension AND (cardiovascular OR \"heart disease\")",
+ "counts": {
+  "total": 539,
+  "ieee": 4,
+  "elsevier": 52,
+  "springer_nature": 64,
+  "mdpi": 35,
+  "oxford": 44,
+  "frontiers": 39,
+  "wiley": 13,
+  "unknown_publisher": 0,
+  "others": 288
+ },
+ "top_publishers": [
+  {
+   "publisher": "Elsevier BV",
+   "count": 52
+  },
+  {
+   "publisher": "Oxford University Press",
+   "count": 44
+  },
+  {
+   "publisher": "Frontiers Media",
+   "count": 39
+  },
+  {
+   "publisher": "Multidisciplinary Digital Publishing Institute",
+   "count": 35
+  },
+  {
+   "publisher": "BioMed Central",
+   "count": 31
+  },
+  {
+   "publisher": "Lippincott Williams & Wilkins",
+   "count": 29
+  },
+  {
+   "publisher": "Public Library of Science",
+   "count": 15
+  },
+  {
+   "publisher": "Nature Portfolio",
+   "count": 15
+  },
+  {
+   "publisher": "Wiley",
+   "count": 13
+  },
+  {
+   "publisher": "Wolters Kluwer",
+   "count": 12
+  },
+  {
+   "publisher": "Springer Science+Business Media",
+   "count": 12
+  },
+  {
+   "publisher": "JMIR Publications",
+   "count": 11
+  },
+  {
+   "publisher": "Medknow",
+   "count": 9
+  },
+  {
+   "publisher": "European Organization for Nuclear Research",
+   "count": 8
+  },
+  {
+   "publisher": "Edtech Publishers (OPC) Private Limited",
+   "count": 8
+  }
+ ]
+}

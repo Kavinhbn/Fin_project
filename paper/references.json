@@ -1948,7 +1948,8 @@
     "given": "Su-In"
    }
   ],
-  "venue": "Advances in Neural Information Processing Systems 30 (NeurIPS)"
+  "venue": "Advances in Neural Information Processing Systems 30 (NeurIPS)",
+  "url": "https://arxiv.org/abs/1705.07874"
  },
  {
   "key": "ke2017lightgbm",
@@ -2063,7 +2064,8 @@
     "given": "Aaditya"
    }
   ],
-  "venue": "Advances in Neural Information Processing Systems 32 (NeurIPS)"
+  "venue": "Advances in Neural Information Processing Systems 32 (NeurIPS)",
+  "url": "https://arxiv.org/abs/1904.06019"
  },
  {
   "key": "zaffran2023missing",
@@ -2088,7 +2090,8 @@
     "given": "Yaniv"
    }
   ],
-  "venue": "Proceedings of the 40th International Conference on Machine Learning (ICML)"
+  "venue": "Proceedings of the 40th International Conference on Machine Learning (ICML)",
+  "url": "https://arxiv.org/abs/2306.02732"
  },
  {
   "key": "hossain2026cardiometa",
