@@ -5,6 +5,7 @@ evaluation and the paper's numbers follow. Usage: .venv\\Scripts\\python scripts
 """
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 from typing import Any
@@ -1634,6 +1635,89 @@ def pspp_numbers(put: Any) -> None:
     put("PsppXgbSig", f"{p2['sig_two_tailed']:.3f}")
     put("PsppSwOne", f"{d['shapiro_wilk']['group1']['sig']:.2f}")
     put("PsppSwTwo", f"{d['shapiro_wilk']['group2']['sig']:.2f}")
+    corr = {r[0]: r[3] for r in pspp_blocks()["Paired Samples Correlations"][1:]}
+    put("PsppROne", pspp_value(corr["Pair 1"]))
+    put("PsppRTwo", pspp_value(corr["Pair 2"]))
+    infl = latest("inflation_audit")["results"]
+    base = infl["S0 honest"]["macro_auroc"]
+    for key, name in (("S1 label-defining inputs", "InGainLabel"), ("S4 SMOTE before split", "InGainSmote"),
+                      ("ALL shortcuts", "InGainAll")):
+        put(name, f"+{infl[key]['macro_auroc'] - base:.3f}")
+
+
+PSPP_OUTPUT = Path("reports/pspp_output_20261224.csv")
+
+
+def pspp_blocks() -> dict[str, list[list[str]]]:
+    """PSPP's own CSV output (one 'Table: <title>' block per printed table), split into rows of cells."""
+    blocks: dict[str, list[list[str]]] = {}
+    current: list[list[str]] | None = None
+    with PSPP_OUTPUT.open(encoding="utf-8", newline="") as fh:
+        for row in csv.reader(fh):
+            if row and row[0].startswith("Table: "):
+                current = blocks.setdefault(row[0][len("Table: "):], [])
+            elif row and current is not None:
+                current.append(row)
+    return blocks
+
+
+def pspp_value(cell: str) -> str:
+    """A PSPP number as printed, with the leading zero PSPP leaves out (.8566 -> 0.8566, -.0007 -> $-$0.0007)."""
+    cell = cell.strip()
+    if cell.startswith("-."):
+        return "$-$0" + cell[1:]
+    return "0" + cell if cell.startswith(".") else cell
+
+
+def pspp_sig(cell: str) -> str:
+    return "$<$ 0.001" if float(cell) < 0.001 else pspp_value(cell)
+
+
+def table_pspp_groupstats() -> None:
+    """Table 5: group statistics and Shapiro-Wilk test, every value read from PSPP's CSV output."""
+    b = pspp_blocks()
+    desc = {r[0]: r for r in b["Descriptive Statistics"][1:] if r[0] and r[1] and r[2]}
+    normal = {r[1]: r for r in b["Tests of Normality"][2:]}
+    lines = [r"\begin{tabular}{lcccccccc}", r"\toprule",
+             r"Group & N & Mean & SD & SE & Minimum & Maximum & Shapiro--Wilk statistic & Shapiro--Wilk Sig. \\",
+             r"\midrule"]
+    for key, label in (("Group 1: logistic regression", "Group 1 (logistic regression)"),
+                       ("Group 2: proposed cascade", "Group 2 (proposed cascade)"),
+                       ("Independent XGBoost", "Independent XGBoost")):
+        d = desc[key]
+        n, mean, se, sd, _var, lo, hi = d[1:8]
+        sw = normal.get(key)
+        sw_cells = f"{pspp_value(sw[2])} & {pspp_value(sw[4])}" if sw else r"-- & --"
+        lines.append(f"{label} & {n} & {float(mean):.4f} & {float(sd):.4f} & {float(se):.4f} & {pspp_value(lo)} & "
+                     f"{pspp_value(hi)} & {sw_cells} " + r"\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("pspp_groupstats.tex", "\n".join(lines) + "\n")
+
+
+def table_pspp_ttest() -> None:
+    """Table 6: paired-samples t-test and the correlation of each pair, every value read from PSPP's CSV output."""
+    b = pspp_blocks()
+    lines = [r"\begin{tabular}{lcccccccc}", r"\toprule",
+             r"Pair & Mean difference & SD & SE & 95\% CI lower & 95\% CI upper & t & df & Sig. (2-tailed) \\",
+             r"\midrule"]
+    labels = {"Pair 1": "Pair 1: Group 2 minus Group 1 (logistic regression)",
+              "Pair 2": "Pair 2: Group 2 minus independent XGBoost"}
+    for r in b["Paired Samples Test"][3:]:
+        pair, _name, mean, sd, se, lo, hi, tval, df, sig = r[:10]
+        lines.append(f"{labels[pair]} & {pspp_value(mean)} & {pspp_value(sd)} & {pspp_value(se)} & {pspp_value(lo)} & "
+                     f"{pspp_value(hi)} & {pspp_value(tval)} & {df} & {pspp_sig(sig)} " + r"\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("pspp_ttest.tex", "\n".join(lines) + "\n")
+
+
+def pspp_shortcut_data() -> None:
+    """scripts/pspp/shortcut_gain.csv: the gain of each shortcut over the honest model, the input of shortcut_chart.sps."""
+    res = latest("inflation_audit")["results"]
+    base = res["S0 honest"]["macro_auroc"]
+    keys = ("S1 label-defining inputs", "S2 consequence inputs", "S3 random split", "S4 SMOTE before split",
+            "S5 best of 8 on test", "ALL shortcuts")
+    rows = ["Code,Gain"] + [f"{i},{res[k]['macro_auroc'] - base:.4f}" for i, k in enumerate(keys, start=1)]
+    Path("scripts/pspp/shortcut_gain.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
 def numbers() -> None:
@@ -1849,7 +1933,7 @@ def numbers() -> None:
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
                table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection,
-               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, table_missing, table_screening_model, table_mask_conformal, table_newer_data, table_inflation, table_characteristics, table_yardstick, table_ks_related, table_ks_performance, table_ks_groupstats, table_ks_ttest, table_ks_validation, table_ks_datasets, table_ks_datacollection, fig_ks, numbers, fig_calibration, fig_stability,
+               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, table_missing, table_screening_model, table_mask_conformal, table_newer_data, table_inflation, table_characteristics, table_yardstick, table_ks_related, table_ks_performance, table_ks_groupstats, table_ks_ttest, table_pspp_groupstats, table_pspp_ttest, pspp_shortcut_data, table_ks_validation, table_ks_datasets, table_ks_datacollection, fig_ks, numbers, fig_calibration, fig_stability,
                fig_architecture):
         fn()
         print("ok", fn.__name__)
