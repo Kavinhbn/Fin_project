@@ -261,58 +261,65 @@ def fig_stability() -> None:
 
 
 def fig_architecture() -> None:
-    """Block diagram of the cascade and the note pipeline, for the Word version (the LaTeX one draws it in TikZ)."""
-    from matplotlib.patches import FancyBboxPatch
+    """Fig. 1: block diagram of the framework, plain black and white, top to bottom (fits the 6.3 in text width)."""
+    from matplotlib.patches import Rectangle
 
     FIGS.mkdir(parents=True, exist_ok=True)
-    fig, ax = plt.subplots(figsize=(6.4, 4.4))
-    ax.set_xlim(0, 13)
-    ax.set_ylim(0, 9.7)
-    ax.axis("off")
-
-    def box(x: float, y: float, w: float, h: float, text: str, fc: str = "#eaf1fb", ec: str = "#1f5fa8") -> None:
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.15", fc=fc, ec=ec, lw=1.2))
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=7.5, linespacing=1.25)
-
-    def arrow(x0: float, y0: float, x1: float, y1: float, label: str = "", dx: float = 0.0, dy: float = 0.18) -> None:
-        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops={"arrowstyle": "-|>", "lw": 1.1, "color": "0.25"})
-        if label:
-            ax.text((x0 + x1) / 2 + dx, (y0 + y1) / 2 + dy, label, fontsize=7, ha="center", color="0.25")
-
     n_inputs = len(CORE_FEATURES) + len(EXTENDED_FEATURES) + len(GLUCOSE_FEATURES) + len(BP_FEATURES)
-    box(0.1, 6.4, 2.6, 1.9, f"Inputs\n{n_inputs} clinical, demographic,\nlifestyle and\nlaboratory features")
-    box(3.4, 7.6, 2.8, 1.3, "Diabetes head\nXGBoost + isotonic")
-    box(3.4, 5.5, 2.8, 1.3, "Hypertension head\nXGBoost + isotonic")
-    box(6.9, 6.4, 2.8, 1.9, "CVD head\nXGBoost + isotonic\nraw inputs +\n$p_{DM}$ + $p_{HTN}$")
-    box(10.2, 6.4, 2.7, 1.9, "Conformal sets\n{0}, {1} or\nuncertain (abstain)")
-    box(6.9, 3.3, 2.8, 1.9, "Attribution\ndirect / via diabetes /\nvia hypertension")
-    box(10.2, 3.3, 2.7, 1.9, "Claim writer\ntemplate or LLM\n(structured claims)")
-    box(6.9, 0.4, 2.8, 1.7, "Knowledge graph\n18 guideline notes\n(await clinician review)")
-    box(10.2, 0.2, 2.7, 2.1, "Verifier\nchecks every claim;\nonly verified claims\nshown; disclaimer\nadded by code", fc="#e6f4ea", ec="#2e7d32")
-    ax.add_patch(FancyBboxPatch((0.1, 1.3), 6.1, 3.9, boxstyle="round,pad=0.02,rounding_size=0.15", fc="none", ec="0.55",
-                                lw=1, ls="--"))
-    ax.text(0.4, 4.9, "Leakage control (strict mode)", fontsize=7.5, fontweight="bold", va="top")
-    ax.text(0.4, 4.3, "- HbA1c and fasting glucose are withheld\n  from the diabetes head\n"
-            "- Blood pressure is withheld from the\n  hypertension head\n"
-            f"- The CVD head keeps all {n_inputs} inputs\n"
-            "- Full mode (reported separately) keeps\n  every input, to show the leakage effect",
-            fontsize=7, va="top", linespacing=1.35)
-    arrow(2.7, 7.35, 3.4, 8.25)
-    arrow(2.7, 7.35, 3.4, 6.15)
-    arrow(6.2, 8.25, 6.9, 7.9, "$p_{DM}$", dy=0.3)
-    arrow(6.2, 6.15, 6.9, 6.8, "$p_{HTN}$", dy=-0.55)
-    ax.plot([1.4, 1.4, 8.3, 8.3], [8.3, 9.4, 9.4, 8.3], color="0.25", lw=1.1)
-    ax.annotate("", xy=(8.3, 8.3), xytext=(8.3, 9.4), arrowprops={"arrowstyle": "-|>", "lw": 1.1, "color": "0.25"})
-    ax.text(4.85, 9.5, "raw inputs also reach the CVD head", fontsize=7, ha="center", color="0.25")
-    arrow(9.7, 7.35, 10.2, 7.35)
-    arrow(8.3, 6.4, 8.3, 5.2)
-    arrow(9.7, 4.25, 10.2, 4.25)
-    arrow(11.55, 6.4, 11.55, 5.2)
-    arrow(11.55, 3.3, 11.55, 2.3)
-    arrow(9.7, 1.25, 10.2, 1.25)
-    fig.tight_layout(pad=0.3)
-    fig.savefig(FIGS / "architecture.png", dpi=300)
-    plt.close(fig)
+    rc = {"font.family": "Times New Roman", "mathtext.fontset": "stix", "font.size": 9}
+    with plt.rc_context(rc):
+        fig, ax = plt.subplots(figsize=(6.3, 7.4))
+        ax.set_xlim(0, 10)
+        ax.set_ylim(0, 14.2)
+        ax.axis("off")
+
+        def box(x: float, y: float, w: float, h: float, title: str, body: str) -> None:
+            ax.add_patch(Rectangle((x, y), w, h, fc="white", ec="black", lw=1.0))
+            ax.text(x + w / 2, y + h / 2, f"$\\bf{{{title.replace(' ', '~')}}}$\n{body}", ha="center", va="center",
+                    linespacing=1.3)
+
+        def arrow(x0: float, y0: float, x1: float, y1: float) -> None:
+            ax.annotate("", xy=(x1, y1), xytext=(x0, y0),
+                        arrowprops={"arrowstyle": "-|>", "lw": 1.0, "color": "black", "shrinkA": 0, "shrinkB": 0})
+
+        def label(x: float, y: float, text: str, **kw: Any) -> None:
+            ax.text(x, y, text, fontsize=8.5, ha="center", va="center", **kw)
+
+        box(1.5, 12.7, 7.0, 1.3, "Input record of an adult",
+            f"{n_inputs} clinical, demographic, lifestyle and laboratory inputs,\nchecked against clinical ranges")
+        box(0.2, 10.3, 4.5, 1.5, "Diabetes model", "XGBoost + isotonic calibration\n(glucose and HbA1c left out)")
+        box(5.3, 10.3, 4.5, 1.5, "Hypertension model", "XGBoost + isotonic calibration\n(blood pressure left out)")
+        box(1.5, 7.9, 7.0, 1.5, "Cardiovascular disease model",
+            "XGBoost + isotonic calibration\n(all inputs + $p_{DM}$ + $p_{HTN}$)")
+        box(0.2, 5.3, 4.5, 1.7, "Conformal prediction", "weighted cut-off values, 90% target\nanswer: 0, 1 or uncertain")
+        box(5.3, 5.3, 4.5, 1.7, "SHAP attribution", "risk split into a direct part and parts\nthrough diabetes and hypertension")
+        box(1.5, 3.4, 7.0, 1.1, "Note writer", "turns the results into short claims")
+        box(0.2, 1.15, 6.0, 1.75, "Verifier",
+            "keeps a claim only if it matches the model and the\nknowledge graph; blocks treatment orders; adds the\ndoctor sign-off line")
+        box(6.8, 1.15, 3.0, 1.75, "Knowledge graph", "18 guideline notes")
+        box(1.5, 0.0, 7.0, 0.85, "Web dashboard", "probabilities, explanations, uncertain answers and verified note")
+
+        arrow(3.2, 12.7, 2.45, 11.8)          # inputs -> diabetes
+        arrow(6.8, 12.7, 7.55, 11.8)          # inputs -> hypertension
+        arrow(2.45, 10.3, 3.6, 9.4)           # diabetes -> CVD
+        label(2.55, 9.75, "$p_{DM}$")
+        arrow(7.55, 10.3, 6.4, 9.4)           # hypertension -> CVD
+        label(7.45, 9.75, "$p_{HTN}$")
+        ax.plot([5.0, 5.0], [12.7, 9.4], color="black", lw=1.0)          # raw inputs straight down to the CVD model
+        ax.annotate("", xy=(5.0, 9.4), xytext=(5.0, 10.0),
+                    arrowprops={"arrowstyle": "-|>", "lw": 1.0, "color": "black", "shrinkA": 0, "shrinkB": 0})
+        label(5.0, 11.05, "raw inputs", bbox={"fc": "white", "ec": "none", "pad": 1})
+        arrow(3.4, 7.9, 2.45, 7.0)            # CVD -> conformal
+        arrow(6.6, 7.9, 7.55, 7.0)            # CVD -> SHAP
+        label(5.0, 7.45, "$p_{DM}$, $p_{HTN}$, $p_{CVD}$")
+        arrow(2.45, 5.3, 3.6, 4.5)            # conformal -> note writer
+        arrow(7.55, 5.3, 6.4, 4.5)            # SHAP -> note writer
+        arrow(3.2, 3.4, 3.2, 2.9)             # note writer -> verifier
+        arrow(6.8, 2.02, 6.2, 2.02)           # knowledge graph -> verifier
+        arrow(3.2, 1.15, 3.2, 0.85)           # verifier -> dashboard
+        fig.tight_layout(pad=0.2)
+        fig.savefig(FIGS / "architecture.png", dpi=300)
+        plt.close(fig)
 
 
 # ---------------------------------------------------------------- Table: input ablation
