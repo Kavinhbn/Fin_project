@@ -308,7 +308,7 @@ def fig_architecture() -> None:
         ax.plot([5.0, 5.0], [12.7, 9.4], color="black", lw=1.0)          # raw inputs straight down to the CVD model
         ax.annotate("", xy=(5.0, 9.4), xytext=(5.0, 10.0),
                     arrowprops={"arrowstyle": "-|>", "lw": 1.0, "color": "black", "shrinkA": 0, "shrinkB": 0})
-        label(5.0, 11.05, "raw inputs", bbox={"fc": "white", "ec": "none", "pad": 1})
+        ax.text(5.15, 12.25, "raw inputs", fontsize=8.5, ha="left", va="center")  # in the open space above the two models
         arrow(3.4, 7.9, 2.45, 7.0)            # CVD -> conformal
         arrow(6.6, 7.9, 7.55, 7.0)            # CVD -> SHAP
         label(5.0, 7.45, "$p_{DM}$, $p_{HTN}$, $p_{CVD}$")
