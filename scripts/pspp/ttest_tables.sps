@@ -16,6 +16,12 @@ DESCRIPTIVES /VARIABLES=Group1_LogisticRegression Group2_Cascade Independent_XGB
   /STATISTICS=MEAN STDDEV VARIANCE SEMEAN MIN MAX.
 T-TEST PAIRS=Group2_Cascade Group2_Cascade WITH Group1_LogisticRegression Independent_XGBoost (PAIRED)
   /CRITERIA=CI(.95).
+* Shapiro-Wilk test of normality for each model (added 2026-12-24 so Table 5 has it for independent XGBoost too).
+* One EXAMINE per variable: with three variables in one EXAMINE, PSPP 2.1.3 printed only one row, under the wrong
+* label (the XGBoost values .9707/.5598 labelled as Group 1; checked against scipy.stats.shapiro).
+EXAMINE VARIABLES=Group1_LogisticRegression /PLOT=NPPLOT /STATISTICS=NONE.
+EXAMINE VARIABLES=Group2_Cascade /PLOT=NPPLOT /STATISTICS=NONE.
+EXAMINE VARIABLES=Independent_XGBoost /PLOT=NPPLOT /STATISTICS=NONE.
 
 * Long layout for the charts by group.
 GET DATA /TYPE=TXT

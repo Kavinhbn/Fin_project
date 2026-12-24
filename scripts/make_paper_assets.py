@@ -1388,23 +1388,24 @@ def table_ks_related() -> None:
     rows = [
         ("Yu et al. (2010)", "NHANES 1999--2004; support vector machine", "Diabetes", "Yes (no laboratory inputs)", "No",
          f"{f3(pub['yu2010_diabetes_scheme1'])}"),
-        ("Dinh et al. (2019)", "NHANES 1999--2014; random 10-fold cross-validation", "Diabetes, CVD",
-         "Glucose withheld, HbA1c not stated", "No",
-         f"{f3(pub['dinh2019_diabetes_lab_xgb'])} (diabetes), {f3(pub['dinh2019_cvd_lab_ensemble'])} (CVD)"),
+        ("Dinh et al. (2019)", "NHANES 1999--2014; random 10-fold cross-validation", "Diabetes, cardiovascular disease",
+         "Glucose left out, HbA1c not stated", "No",
+         f"{f3(pub['dinh2019_diabetes_lab_xgb'])} (diabetes), {f3(pub['dinh2019_cvd_lab_ensemble'])} (cardiovascular disease)"),
         ("Yoo et al. (2026)", "NHANES 1988--2018; external 2021--2023 and Korea", "Prediabetes or diabetes",
          "Yes (seven self-assessment inputs)", "No",
          f"{f3(pub['medwacs2026_internal'])} internal, {f3(pub['medwacs2026_external_us_2021_23'])} external"),
-        ("Iqbal (2026)", "NHANES 2017--2020, temporal test 2021--2023; multitask network", "Diabetes, CKD, CVD",
-         "HbA1c withheld", "No", " / ".join(f3(pub[k]) for k in ("triscreen2026_diabetes_2021_23", "triscreen2026_ckd_2021_23",
+        ("Iqbal (2026)", "NHANES 2017--2020, temporal test 2021--2023; multitask network", "Diabetes, chronic kidney disease, cardiovascular disease",
+         "HbA1c left out", "No", " / ".join(f3(pub[k]) for k in ("triscreen2026_diabetes_2021_23", "triscreen2026_ckd_2021_23",
                                                                  "triscreen2026_cvd_2021_23"))),
-        ("Hossain et al. (2026), preprint", "NHANES and hospital records; shared neural encoder", "Diabetes, hypertension, CVD",
-         "Not compared", "No (post-hoc calibration)", "Not comparable (different test)"),
+        ("Hossain et al. (2026), preprint", "NHANES and hospital records; shared neural encoder", "Diabetes, hypertension, cardiovascular disease",
+         "Not compared", "No (calibration after training)", "Not comparable (different test)"),
     ]
     m = load("metrics.json")["modes"]["strict"]["xgboost_cascade"]["per_label"]
-    rows.append(("Proposed framework", "NHANES 2005--2016, test 2017--2018; later, earlier and Korean tests", "Diabetes, hypertension, CVD",
-                 "Yes (strict mode)", "Yes (conformal sets)", " / ".join(f3(m[t]["auroc"]) for t, _ in DISEASES)))
+    rows.append(("Proposed framework", "NHANES 2005--2016, test 2017--2018; later, earlier and Korean tests",
+                 "Diabetes, hypertension, cardiovascular disease", "Yes (strict mode)", "Yes (conformal prediction sets)", " / ".join(f3(m[t]["auroc"]) for t, _ in DISEASES)))
     lines = [r"\begin{tabular}{llllll}", r"\toprule",
-             r"Study & Data and test & Diseases & Label-defining tests withheld & Uncertain flag & Reported AUROC \\", r"\midrule"]
+             (r"Study & Data and test & Diseases & Tests that define the label left out & Gives an uncertain answer & "
+              r"Reported AUROC \\"), r"\midrule"]
     lines += [" & ".join(r) + r" \\" for r in rows]
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("ks_related.tex", "\n".join(lines) + "\n")
@@ -1413,7 +1414,8 @@ def table_ks_related() -> None:
 def table_ks_performance() -> None:
     m, pc = load("metrics.json")["modes"]["strict"], load("paired_comparison.json")["comparators"]
     lines = [r"\begin{tabular}{lccccc}", r"\toprule",
-             r"Model & Diabetes & Hypertension & CVD & Macro AUROC & Group 2 minus this model (95\% CI) \\", r"\midrule"]
+             (r"Model & Diabetes AUROC & Hypertension AUROC & Cardiovascular disease AUROC & Macro AUROC & "
+              r"Group 2 minus this model (95\% confidence interval) \\"), r"\midrule"]
     for key, label in KS_MODELS:
         a = m[key]["per_label"]
         macro = sum(a[t]["auroc"] for t, _ in DISEASES) / 3
@@ -1422,7 +1424,7 @@ def table_ks_performance() -> None:
                      f"{pm(c['difference_cascade_minus_this'])} {ci3(*c['difference_ci95'], signed=True)} " + r"\\")
     a = m["xgboost_cascade"]["per_label"]
     lines.append("Group 2: classifier-chain cascade (proposed) & " + " & ".join(f3(a[t]["auroc"]) for t, _ in DISEASES)
-                 + f" & {f3(sum(a[t]['auroc'] for t, _ in DISEASES) / 3)} & -- " + r"\\")
+                 + f" & {f3(sum(a[t]['auroc'] for t, _ in DISEASES) / 3)} & Reference model " + r"\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("ks_performance.tex", "\n".join(lines) + "\n")
 
@@ -1470,7 +1472,8 @@ def table_ks_validation() -> None:
             (f"Korea KNHANES ({mac['KnReduced']}-input model, scored once)", mac["KnN"], mac["KnMacro"],
              f"{mac['KnPairLR']} ({mac['KnPairLRLo']}, {mac['KnPairLRHi']})")]
     lines = [r"\begin{tabular}{lccc}", r"\toprule",
-             r"Test set & Adults & Macro AUROC of Group 2 & Group 2 minus Group 1 (95\% CI) \\", r"\midrule"]
+             r"Test set & Number of adults & Macro AUROC of Group 2 & Group 2 minus Group 1 (95\% confidence interval) \\",
+             r"\midrule"]
     lines += [" & ".join(c.replace("-", "$-$") if c.startswith("-") else c for c in r) + r" \\" for r in rows]
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("ks_validation.tex", "\n".join(lines) + "\n")
@@ -1560,6 +1563,90 @@ def fold_numbers(put: Any) -> None:
     put("LinAsgOmit", f"{100 * pub['asgari2025_omission_rate']:.2f}\\%")
 
 
+KS_CHAR_LABELS = (("N &", "Number of adults &"), ("(SD)", "(standard deviation)"), ("BMI,", "Body mass index,"),
+                  ("Systolic BP,", "Systolic blood pressure,"), ("(IQR)", "(interquartile range)"),
+                  ("n (\\%)", "number (\\%)"), ("(100+ cigarettes)", "(100 or more cigarettes)"),
+                  ("kg/m$^2$", "kg/m\u00b2"))
+
+
+def table_ks_characteristics() -> None:
+    """Table 3 of the KSRCE paper: the long paper's characteristics table with every abbreviation written out."""
+    text = (TABLES / "characteristics.tex").read_text(encoding="utf-8")
+    for old, new in KS_CHAR_LABELS:
+        if old not in text:
+            raise SystemExit(f"characteristics.tex no longer has {old!r}")
+        text = text.replace(old, new)
+    write("ks_characteristics.tex", text)
+
+
+def table_ks_uncertain() -> None:
+    """Table 8 of the KSRCE paper: the three versions of the uncertain answer, in plain column names."""
+    res = mask_run()["results"]
+    st = res["statements"]
+    rows = [("Original version", "shipped (committed)", None),
+            ("Version adjusted for blank inputs", "blank-aware", st["blank-aware"]),
+            ("Version adjusted for blank inputs and for age 60 and above (in use)", "blank-aware + 60+", st["blank-aware + 60+"])]
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
+             (r"Version of the uncertain answer & Coverage with all inputs given (diabetes / hypertension / cardiovascular "
+              r"disease) & Uncertain answers, \% (same order) & Lowest coverage when groups of inputs are blank (same order) & "
+              r"Coverage at age 60 and above (diabetes / cardiovascular disease) & Result of the three rules set before the "
+              r"test \\"), r"\midrule"]
+    for label, key, s in rows:
+        m = mask_summary(res, key)
+        rules = ("Reference (rules apply to the new versions)" if s is None else
+                 " / ".join("passed" if s[k]["holds"] else "failed" for k in ("1_blanks", "2_complete_records", "3_age_60_plus")))
+        cov = " / ".join(f3(m["cov0"][t]) for t, _ in DISEASES)
+        unc = " / ".join(f"{100 * m['unc0'][t]:.1f}" for t, _ in DISEASES)
+        worst = " / ".join(f3(m["worst"][t]) for t, _ in DISEASES)
+        lines.append(f"{label} & {cov} & {unc} & {worst} & {f3(m['age60']['diabetes'])} / {f3(m['age60']['cvd'])} & {rules} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("ks_uncertain.tex", "\n".join(lines) + "\n")
+
+
+KS_PUBLISHED_LABELS = {"YU": "Yu et al. (2010): support vector machine, 8 inputs without laboratory tests",
+                       "DINH-NOLAB": "Dinh et al. (2019): XGBoost without laboratory inputs",
+                       "DINH-LAB": "Dinh et al. (2019): XGBoost with laboratory inputs",
+                       "TRI-MTL": "Iqbal (2026): TriScreen multitask network, 31 inputs",
+                       "TRI-XGB": "XGBoost on the 31 TriScreen inputs (added for comparison)"}
+
+
+def table_ks_published() -> None:
+    """Table 10 of the KSRCE paper: published methods rebuilt on the data of this study, in formal column names."""
+    run = latest("yardstick")
+    res, pairs, pub = run["results"], run["paired"], load("literature_lineage.json")["published_numbers"]
+    lines = [r"\begin{tabular}{lcccc}", r"\toprule",
+             (r"Published method, rebuilt on the data of this study & Diabetes AUROC on the 2017--2018 test (Group 2 minus "
+              r"the method) & Diabetes AUROC reported in the original paper & Cardiovascular disease AUROC on the 2017--2018 "
+              r"test (Group 2 minus the method) & Cardiovascular disease AUROC reported in the original paper \\"), r"\midrule",
+             f"Group 2: proposed cascade, rebuilt in the same run & {f3(res['OURS']['diabetes']['auroc'])} & This study & "
+             f"{f3(res['OURS']['cvd']['auroc'])} & This study " + r"\\"]
+    for key, _label, _ in YARD_ROWS:
+        cells = []
+        for d in ("diabetes", "cvd"):
+            r = res.get(key, {}).get(d) if isinstance(res.get(key), dict) else None
+            if r is None:
+                cells += ["Not studied", "Not studied"]
+                continue
+            pr = pairs[f"OURS - {key} {d}"]
+            cells.append(f"{f3(r['auroc'])} ({pm(pr['ours_minus_recipe'])})")
+            k = YARD_PUBLISHED.get((key, d))
+            cells.append(f3(pub[k]) if k else "Not published")
+        lines.append(f"{KS_PUBLISHED_LABELS[key]} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("ks_published.tex", "\n".join(lines) + "\n")
+
+
+def table_ks_shortcuts() -> None:
+    """Table 11 of the KSRCE paper: the shortcut test, with full column names."""
+    text = (TABLES / "inflation.tex").read_text(encoding="utf-8")
+    old = r"Scenario & Macro AUROC & Diabetes & Hypertension & CVD & Accuracy & Accuracy of always answering ``healthy'' \\"
+    new = (r"Scenario & Macro AUROC & Diabetes AUROC & Hypertension AUROC & Cardiovascular disease AUROC & Accuracy & "
+           r"Accuracy of answering healthy for everyone \\")
+    if old not in text:
+        raise SystemExit("inflation.tex header changed")
+    write("ks_shortcuts.tex", text.replace(old, new))
+
+
 def table_ks_datasets() -> None:
     tab = load("table1.json")
     def pct(col: str, label: str) -> str:
@@ -1573,12 +1660,13 @@ def table_ks_datasets() -> None:
     for prefix, key, name, years, use in (("earlier_cycles_ABC", "A-C", "Earlier set", "NHANES 1999--2004 (three cycles)",
                                            "Scored once under fixed rules"),
                                           ("knhanes_K", "K-pooled", "Korean set", "KNHANES 2019--2021 and 2024",
-                                           "Scored once, 17-input model, data not shareable")):
+                                           "Scored once with a 17-input model; the data cannot be shared")):
         r = latest(prefix)["results"][key]
         prev = " / ".join(f"{100 * r['prevalence'][t]['unweighted']:.1f}" for t, _ in DISEASES)
         rows.append((name, years, f"{r['n']:,}", prev, use))
     lines = [r"\begin{tabular}{lllll}", r"\toprule",
-             r"Set & Survey and years & Adults & Diabetes / hypertension / CVD, \% & Used for \\", r"\midrule"]
+             (r"Set & Survey and years & Number of adults & Share with diabetes / hypertension / cardiovascular disease (\%) & "
+              r"Used for \\"), r"\midrule"]
     lines += [" & ".join(r) + r" \\" for r in rows]
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("ks_datasets.tex", "\n".join(lines) + "\n")
@@ -1598,7 +1686,8 @@ def table_ks_datacollection() -> None:
     r = fold_run()["results"]
     g1, g2 = r["per_fold_macro_auroc"]["Group 1: logistic regression"], r["per_fold_macro_auroc"]["Group 2: cascade (proposed)"]
     lines = [r"\begin{tabular}{cccc}", r"\toprule",
-             r"S.No & Adults in the part & Group 1: logistic regression (macro AUROC) & Group 2: proposed cascade (macro AUROC) \\",
+             (r"Part number & Number of adults in the part & Group 1: logistic regression (macro AUROC) & "
+              r"Group 2: proposed cascade (macro AUROC) \\"),
              r"\midrule"]
     for i, (a, b, n) in enumerate(zip(g1, g2, r["fold_sizes"], strict=True), 1):
         lines.append(f"{i} & {n} & {a:.4f} & {b:.4f} " + r"\\")
@@ -1645,7 +1734,7 @@ def pspp_numbers(put: Any) -> None:
         put(name, f"+{infl[key]['macro_auroc'] - base:.3f}")
 
 
-PSPP_OUTPUT = Path("reports/pspp_output_20261224.csv")
+PSPP_OUTPUT = Path("reports/pspp_output_20261224_161500.csv")
 
 
 def pspp_blocks() -> dict[str, list[list[str]]]:
@@ -1674,38 +1763,52 @@ def pspp_sig(cell: str) -> str:
 
 
 def table_pspp_groupstats() -> None:
-    """Table 5: group statistics and Shapiro-Wilk test, every value read from PSPP's CSV output."""
+    """Table 5: group statistics and Shapiro-Wilk test, every value read from PSPP's CSV output.
+
+    One row per statistic and one column per group, so every statistic can carry its full name."""
     b = pspp_blocks()
     desc = {r[0]: r for r in b["Descriptive Statistics"][1:] if r[0] and r[1] and r[2]}
-    normal = {r[1]: r for r in b["Tests of Normality"][2:]}
-    lines = [r"\begin{tabular}{lcccccccc}", r"\toprule",
-             r"Group & N & Mean & SD & SE & Minimum & Maximum & Shapiro--Wilk statistic & Shapiro--Wilk Sig. \\",
-             r"\midrule"]
-    for key, label in (("Group 1: logistic regression", "Group 1 (logistic regression)"),
-                       ("Group 2: proposed cascade", "Group 2 (proposed cascade)"),
-                       ("Independent XGBoost", "Independent XGBoost")):
-        d = desc[key]
-        n, mean, se, sd, _var, lo, hi = d[1:8]
-        sw = normal.get(key)
-        sw_cells = f"{pspp_value(sw[2])} & {pspp_value(sw[4])}" if sw else r"-- & --"
-        lines.append(f"{label} & {n} & {float(mean):.4f} & {float(sd):.4f} & {float(se):.4f} & {pspp_value(lo)} & "
-                     f"{pspp_value(hi)} & {sw_cells} " + r"\\")
+    # one-variable EXAMINE blocks: label, statistic, df, Sig. (PSPP 2.1.3 mislabels a three-variable EXAMINE)
+    normal = {r[0]: (r[1], r[3]) for r in b["Tests of Normality"] if r[0] in desc and len(r) >= 4}
+    keys = ("Group 1: logistic regression", "Group 2: proposed cascade", "Independent XGBoost")
+    stats = [("Number of parts", lambda k: desc[k][1]),
+             ("Mean macro AUROC", lambda k: f"{float(desc[k][2]):.4f}"),
+             ("Standard deviation", lambda k: f"{float(desc[k][4]):.4f}"),
+             ("Standard error of the mean", lambda k: f"{float(desc[k][3]):.4f}"),
+             ("Minimum", lambda k: pspp_value(desc[k][6])),
+             ("Maximum", lambda k: pspp_value(desc[k][7])),
+             ("Shapiro--Wilk test statistic", lambda k: pspp_value(normal[k][0])),
+             ("Shapiro--Wilk significance (p-value)", lambda k: pspp_value(normal[k][1]))]
+    lines = [r"\begin{tabular}{lccc}", r"\toprule",
+             (r"Statistic & Group 1: logistic regression (conventional method) & Group 2: classifier-chain cascade "
+              r"(proposed method) & Independent XGBoost (reference) \\"), r"\midrule"]
+    lines += [f"{name} & " + " & ".join(get(k) for k in keys) + r" \\" for name, get in stats]
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("pspp_groupstats.tex", "\n".join(lines) + "\n")
 
 
 def table_pspp_ttest() -> None:
-    """Table 6: paired-samples t-test and the correlation of each pair, every value read from PSPP's CSV output."""
+    """Table 6: paired-samples t-test and the correlation of each pair, every value read from PSPP's CSV output.
+
+    One row per statistic and one column per pair, so every statistic can carry its full name."""
     b = pspp_blocks()
-    lines = [r"\begin{tabular}{lcccccccc}", r"\toprule",
-             r"Pair & Mean difference & SD & SE & 95\% CI lower & 95\% CI upper & t & df & Sig. (2-tailed) \\",
-             r"\midrule"]
-    labels = {"Pair 1": "Pair 1: Group 2 minus Group 1 (logistic regression)",
-              "Pair 2": "Pair 2: Group 2 minus independent XGBoost"}
-    for r in b["Paired Samples Test"][3:]:
-        pair, _name, mean, sd, se, lo, hi, tval, df, sig = r[:10]
-        lines.append(f"{labels[pair]} & {pspp_value(mean)} & {pspp_value(sd)} & {pspp_value(se)} & {pspp_value(lo)} & "
-                     f"{pspp_value(hi)} & {pspp_value(tval)} & {df} & {pspp_sig(sig)} " + r"\\")
+    test = {r[0]: r for r in b["Paired Samples Test"][3:]}
+    corr = {r[0]: r for r in b["Paired Samples Correlations"][1:]}
+    pairs = ("Pair 1", "Pair 2")
+    stats = [("Mean difference", lambda k: pspp_value(test[k][2])),
+             ("Standard deviation of the difference", lambda k: pspp_value(test[k][3])),
+             ("Standard error of the difference", lambda k: pspp_value(test[k][4])),
+             (r"Lower limit of the 95\% confidence interval", lambda k: pspp_value(test[k][5])),
+             (r"Upper limit of the 95\% confidence interval", lambda k: pspp_value(test[k][6])),
+             ("t-test statistic", lambda k: pspp_value(test[k][7])),
+             ("Degrees of freedom", lambda k: test[k][8]),
+             ("Significance, two-tailed (p-value)", lambda k: pspp_sig(test[k][9])),
+             ("Correlation of the pair", lambda k: pspp_value(corr[k][3])),
+             ("Significance of the correlation (p-value)", lambda k: pspp_sig(corr[k][4]))]
+    lines = [r"\begin{tabular}{lcc}", r"\toprule",
+             (r"Statistic & Pair 1: Group 2 (proposed method) minus Group 1 (logistic regression) & "
+              r"Pair 2: Group 2 (proposed method) minus independent XGBoost \\"), r"\midrule"]
+    lines += [f"{name} & " + " & ".join(get(k) for k in pairs) + r" \\" for name, get in stats]
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("pspp_ttest.tex", "\n".join(lines) + "\n")
 
@@ -1933,7 +2036,7 @@ def numbers() -> None:
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
                table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection,
-               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, table_missing, table_screening_model, table_mask_conformal, table_newer_data, table_inflation, table_characteristics, table_yardstick, table_ks_related, table_ks_performance, table_ks_groupstats, table_ks_ttest, table_pspp_groupstats, table_pspp_ttest, pspp_shortcut_data, table_ks_validation, table_ks_datasets, table_ks_datacollection, fig_ks, numbers, fig_calibration, fig_stability,
+               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, table_missing, table_screening_model, table_mask_conformal, table_newer_data, table_inflation, table_characteristics, table_yardstick, table_ks_related, table_ks_performance, table_ks_groupstats, table_ks_ttest, table_pspp_groupstats, table_pspp_ttest, pspp_shortcut_data, table_ks_validation, table_ks_datasets, table_ks_datacollection, table_ks_characteristics, table_ks_uncertain, table_ks_published, table_ks_shortcuts, fig_ks, numbers, fig_calibration, fig_stability,
                fig_architecture):
         fn()
         print("ok", fn.__name__)
