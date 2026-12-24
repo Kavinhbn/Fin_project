@@ -1,0 +1,218 @@
+{
+ "run_at": "2026-12-24T13:22:03+00:00",
+ "test_cycle": "J",
+ "bootstrap_resamples": 1000,
+ "note": "unweighted; Group 2 = shipped strict cascade, Group 1 = logistic regression",
+ "subgroups": {
+  "Female": {
+   "n": 2850,
+   "cases": {
+    "diabetes": 565,
+    "hypertension": 1265,
+    "cvd": 285
+   },
+   "diseases_used": [
+    "diabetes",
+    "hypertension",
+    "cvd"
+   ],
+   "macro_auroc_group2": 0.8547296633413698,
+   "macro_auroc_group1": 0.8392491458255793,
+   "difference": 0.015480517515790493,
+   "ci95": [
+    0.01013525003395957,
+    0.021189647987683267
+   ],
+   "mean_ece_group2": 0.016225796236672942
+  },
+  "Male": {
+   "n": 2675,
+   "cases": {
+    "diabetes": 602,
+    "hypertension": 1279,
+    "cvd": 406
+   },
+   "diseases_used": [
+    "diabetes",
+    "hypertension",
+    "cvd"
+   ],
+   "macro_auroc_group2": 0.8539662109186184,
+   "macro_auroc_group1": 0.8289649181521433,
+   "difference": 0.025001292766475003,
+   "ci95": [
+    0.020281785622677892,
+    0.030378974146926748
+   ],
+   "mean_ece_group2": 0.02072736926562503
+  },
+  "Age 20-39": {
+   "n": 1679,
+   "cases": {
+    "diabetes": 70,
+    "hypertension": 256,
+    "cvd": 25
+   },
+   "diseases_used": [
+    "diabetes",
+    "hypertension",
+    "cvd"
+   ],
+   "macro_auroc_group2": 0.8000107048076348,
+   "macro_auroc_group1": 0.7856836280440079,
+   "difference": 0.014327076763626878,
+   "ci95": [
+    -0.01045882461842174,
+    0.037723371090874584
+   ],
+   "mean_ece_group2": 0.009290011299573256
+  },
+  "Age 40-59": {
+   "n": 1723,
+   "cases": {
+    "diabetes": 338,
+    "hypertension": 757,
+    "cvd": 131
+   },
+   "diseases_used": [
+    "diabetes",
+    "hypertension",
+    "cvd"
+   ],
+   "macro_auroc_group2": 0.7966212868414285,
+   "macro_auroc_group1": 0.7672632130561842,
+   "difference": 0.029358073785244354,
+   "ci95": [
+    0.018967666693510427,
+    0.039351351336453885
+   ],
+   "mean_ece_group2": 0.015330073504942388
+  },
+  "Age 60 and above": {
+   "n": 2123,
+   "cases": {
+    "diabetes": 759,
+    "hypertension": 1531,
+    "cvd": 535
+   },
+   "diseases_used": [
+    "diabetes",
+    "hypertension",
+    "cvd"
+   ],
+   "macro_auroc_group2": 0.7663197762858344,
+   "macro_auroc_group1": 0.7284278025206087,
+   "difference": 0.037891973765225684,
+   "ci95": [
+    0.027830393213485148,
+    0.04811916548097492
+   ],
+   "mean_ece_group2": 0.02823650267651905
+  },
+  "Mexican American": {
+   "n": 727,
+   "cases": {
+    "diabetes": 175,
+    "hypertension": 245,
+    "cvd": 53
+   },
+   "diseases_used": [
+    "diabetes",
+    "hypertension",
+    "cvd"
+   ],
+   "macro_auroc_group2": 0.8546845119947944,
+   "macro_auroc_group1": 0.8367563904848078,
+   "difference": 0.017928121509986683,
+   "ci95": [
+    0.008304882552856047,
+    0.02778457660333301
+   ],
+   "mean_ece_group2": 0.02995607122550012
+  },
+  "Other Hispanic": {
+   "n": 514,
+   "cases": {
+    "diabetes": 111,
+    "hypertension": 213,
+    "cvd": 45
+   },
+   "diseases_used": [
+    "diabetes",
+    "hypertension",
+    "cvd"
+   ],
+   "macro_auroc_group2": 0.8437450104953171,
+   "macro_auroc_group1": 0.8230199458691887,
+   "difference": 0.020725064626128442,
+   "ci95": [
+    0.007719467312520115,
+    0.033469844427873235
+   ],
+   "mean_ece_group2": 0.0367356450592884
+  },
+  "Non-Hispanic White": {
+   "n": 1915,
+   "cases": {
+    "diabetes": 369,
+    "hypertension": 930,
+    "cvd": 346
+   },
+   "diseases_used": [
+    "diabetes",
+    "hypertension",
+    "cvd"
+   ],
+   "macro_auroc_group2": 0.8433363115328678,
+   "macro_auroc_group1": 0.8256814926714849,
+   "difference": 0.01765481886138287,
+   "ci95": [
+    0.0115878232543807,
+    0.024197612983468664
+   ],
+   "mean_ece_group2": 0.023852739155331416
+  },
+  "Non-Hispanic Black": {
+   "n": 1292,
+   "cases": {
+    "diabetes": 283,
+    "hypertension": 735,
+    "cvd": 162
+   },
+   "diseases_used": [
+    "diabetes",
+    "hypertension",
+    "cvd"
+   ],
+   "macro_auroc_group2": 0.8457546160231143,
+   "macro_auroc_group1": 0.830813831303214,
+   "difference": 0.014940784719900346,
+   "ci95": [
+    0.006978688114263387,
+    0.023107248715897206
+   ],
+   "mean_ece_group2": 0.025818643793060047
+  },
+  "Other or multiracial": {
+   "n": 1077,
+   "cases": {
+    "diabetes": 229,
+    "hypertension": 421,
+    "cvd": 85
+   },
+   "diseases_used": [
+    "diabetes",
+    "hypertension",
+    "cvd"
+   ],
+   "macro_auroc_group2": 0.8776388924521829,
+   "macro_auroc_group1": 0.8592396249404034,
+   "difference": 0.01839926751177945,
+   "ci95": [
+    0.011189625083631454,
+    0.025852772310898813
+   ],
+   "mean_ece_group2": 0.021900982807264425
+  }
+ }
+}
