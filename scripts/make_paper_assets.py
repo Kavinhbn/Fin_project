@@ -1551,6 +1551,12 @@ def fold_numbers(put: Any) -> None:
     put("LinMedInt", f3(pub["medwacs2026_internal"]))
     put("LinMedExt", f3(pub["medwacs2026_external_us_2021_23"]))
     put("LinTriCKD", f3(pub["triscreen2026_ckd_2021_23"]))
+    put("LinLiuMl", f3(pub["liu2024_ml_pooled_auc_rf"]))
+    put("LinLiuConv", f3(pub["liu2024_conventional_pooled_auc"]))
+    put("LinLiuStudies", str(pub["liu2024_studies"]))
+    put("LinAsgSent", f"{pub['asgari2025_sentences']:,}")
+    put("LinAsgHall", f"{100 * pub['asgari2025_hallucination_rate']:.2f}\\%")
+    put("LinAsgOmit", f"{100 * pub['asgari2025_omission_rate']:.2f}\\%")
 
 
 def table_ks_datasets() -> None:

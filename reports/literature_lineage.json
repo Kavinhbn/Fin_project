@@ -34,13 +34,21 @@
   "medwacs2026_internal": 0.804,
   "medwacs2026_external_us_2021_23": 0.773,
   "medwacs2026_external_korea_2023": 0.78,
-  "triscreen2026_ckd_2021_23": 0.842
+  "triscreen2026_ckd_2021_23": 0.842,
+  "liu2024_ml_pooled_auc_rf": 0.865,
+  "liu2024_conventional_pooled_auc": 0.765,
+  "liu2024_studies": 20,
+  "asgari2025_sentences": 12999,
+  "asgari2025_hallucination_rate": 0.0147,
+  "asgari2025_omission_rate": 0.0345
  },
  "sources_read": {
   "dinh2019": "full text, PMC6836338",
   "triscreen2026": "full text, MDPI open access",
   "yu2010": "abstract only (OpenAlex)",
   "knhanes2023": "abstract only (OpenAlex)",
-  "medwacs2026": "abstract only (OpenAlex), J Clin Epidemiol 2026, doi 10.1016/j.jclinepi.2026.112266"
+  "medwacs2026": "abstract only (OpenAlex), J Clin Epidemiol 2026, doi 10.1016/j.jclinepi.2026.112266",
+  "liu2024": "abstract (OpenAlex), Eur Heart J Digit Health 2024, doi 10.1093/ehjdh/ztae080",
+  "asgari2025": "abstract (OpenAlex), npj Digit Med 2025, doi 10.1038/s41746-025-01670-7"
  }
 }
