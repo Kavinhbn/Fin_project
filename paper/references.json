@@ -152,6 +152,36 @@
   "publisher": ""
  },
  {
+  "key": "read2011chains",
+  "kind": "article",
+  "year": 2011,
+  "title": "Classifier chains for multi-label classification",
+  "doi": "10.1007/s10994-011-5256-5",
+  "authors": [
+   {
+    "family": "Read",
+    "given": "Jesse"
+   },
+   {
+    "family": "Pfahringer",
+    "given": "Bernhard"
+   },
+   {
+    "family": "Holmes",
+    "given": "Geoff"
+   },
+   {
+    "family": "Frank",
+    "given": "Eibe"
+   }
+  ],
+  "venue": "Machine Learning",
+  "volume": "85",
+  "issue": "3",
+  "pages": "333-359",
+  "publisher": ""
+ },
+ {
   "key": "gong2025ses",
   "kind": "article",
   "year": 2025,

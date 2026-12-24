@@ -31,6 +31,7 @@ DOIS: dict[str, tuple[str, str, tuple[int, ...], str]] = {
     "paula2022multimorbidity": ("10.1371/journal.pone.0275619", "Polessa Paula", (2022,), "multimorbidity prediction"),
     "tsai2025multitask": ("10.1038/s41598-025-99554-z", "Tsai", (2025,), "Multitask learning multimodal network"),
     "islam2023hypertension": ("10.1371/journal.pone.0289613", "Islam", (2023,), "risk of hypertension using machine learning"),
+    "read2011chains": ("10.1007/s10994-011-5256-5", "Read", (2011,), "Classifier chains for multi-label classification"),
     "gong2025ses": ("10.3389/fpubh.2025.1586091", "Gong", (2025,), "Socioeconomic status and lifestyle"),
     "papangelou2025conformal": ("10.3389/fbinf.2025.1507448", "Papangelou", (2025,), "conformal prediction"),
     "kodji2026prs": ("10.1371/journal.pcbi.1014670", "Kodji", (2026,), "polygenic risk score"),
