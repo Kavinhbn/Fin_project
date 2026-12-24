@@ -1673,6 +1673,85 @@ def table_ks_subgroups() -> None:
     write("ks_subgroups.tex", "\n".join(lines) + "\n")
 
 
+TUNED = (("Lr", "logistic regression, tuned"), ("Rf", "random forest, tuned"), ("Lgbm", "LightGBM, tuned"),
+         ("Cb", "CatBoost, tuned"))
+TUNED_DEFAULT_LR = "logistic regression, default (paper Group 1)"
+
+
+def tuned_runs() -> tuple[dict[str, Any], dict[str, Any]]:
+    """The two Colab runs of scripts/colab_tuned_comparators.py (protocol paper/PROTOCOL_TUNED_COMPARATORS.md): the
+    logistic regression run (with 2021-2023) and the tree-model run. Refuses an unfinished run or a NOT RUN model."""
+    lr, trees = latest("tuned_comparators_lr"), latest("tuned_comparators_rf-lgbm-cb")
+    for run in (lr, trees):
+        if not run["complete"] or run["trials"] != 20 or run["bootstrap_resamples"] != 1000:
+            raise SystemExit(f"{run['_file']}: not a complete 20-trial, 1,000-resample run")
+        for name, value in run["results"]["J"].items():
+            if isinstance(value, str):
+                raise SystemExit(f"{run['_file']}: {name} {value}")
+    a, b = lr["results"]["J"]["cascade"]["macro_auroc"], trees["results"]["J"]["cascade"]["macro_auroc"]
+    if abs(a - b) > 1e-6:
+        raise SystemExit(f"the two runs refit different cascades ({a:.6f} vs {b:.6f})")
+    return lr["results"], trees["results"]
+
+
+def tuned_numbers(put: Any) -> None:
+    lr, trees = tuned_runs()
+    J = {**lr["J"], **trees["J"]}
+    JP = {**lr["J_paired"], **trees["J_paired"]}
+    put("TcCascade", f"{J['cascade']['macro_auroc']:.4f}")
+    put("TcDefLrMacro", f"{J[TUNED_DEFAULT_LR]['macro_auroc']:.4f}")
+    put("TcDefLrDiff", pm(JP[TUNED_DEFAULT_LR]["macro"]["difference"], 4))
+    for key, name in TUNED:
+        m = JP[name]["macro"]
+        put(f"Tc{key}Macro", f"{J[name]['macro_auroc']:.4f}")
+        put(f"Tc{key}Diff", pm(m["difference"], 4))
+        put(f"Tc{key}Lo", pm(m["ci95"][0], 4))
+        put(f"Tc{key}Hi", pm(m["ci95"][1], 4))
+    for dis, key in (("diabetes", "Dm"), ("hypertension", "Htn"), ("cvd", "Cvd")):
+        v = JP["logistic regression, tuned"][dis]
+        put(f"TcLr{key}Diff", pm(v["difference"], 4))
+        put(f"TcLr{key}Lo", pm(v["ci95"][0], 4))
+        put(f"TcLr{key}Hi", pm(v["ci95"][1], 4))
+    for dis, key in (("diabetes", "Dm"), ("hypertension", "Htn")):
+        v = JP["CatBoost, tuned"][dis]
+        put(f"TcCb{key}Diff", pm(v["difference"], 4))
+        put(f"TcCb{key}Lo", pm(v["ci95"][0], 4))
+        put(f"TcCb{key}Hi", pm(v["ci95"][1], 4))
+    best = lr["tuned_params"]["logistic regression, tuned"]
+    put("TcLrC", f"{best['C']:.4f}")
+    put("TcLrKnots", str(best["n_knots"]))
+    lt, ld = lr["L_paired"]["logistic regression V1, tuned"]["macro"], lr["L_paired"]["logistic regression V1, default"]["macro"]
+    put("TcLrLDiff", pm(lt["difference"], 4))
+    put("TcLrLLo", pm(lt["ci95"][0], 4))
+    put("TcLrLHi", pm(lt["ci95"][1], 4))
+    put("TcDefLrLDiff", pm(ld["difference"], 4))
+    put("TcCascadeL", f"{lr['L']['cascade V1']['macro_auroc']:.4f}")
+
+
+def table_ks_tuned() -> None:
+    """Table 15 of the KSRCE paper: every comparison model tuned with the XGBoost budget, against Group 2 refit in the
+    same Colab run. Every cell is a metric; Group 2's own values are in the caption."""
+    lr, trees = tuned_runs()
+    J, JP = {**lr["J"], **trees["J"]}, {**lr["J_paired"], **trees["J_paired"]}
+    rows = [("Logistic regression, default (Group 1), 2017--2018", J[TUNED_DEFAULT_LR], JP[TUNED_DEFAULT_LR])]
+    rows += [(f"{name[0].upper()}{name[1:]}, 2017--2018", J[name], JP[name]) for _, name in TUNED]
+    rows += [("Logistic regression, default (Group 1), 2021--2023", lr["L"]["logistic regression V1, default"],
+              lr["L_paired"]["logistic regression V1, default"]),
+             ("Logistic regression, tuned, 2021--2023", lr["L"]["logistic regression V1, tuned"],
+              lr["L_paired"]["logistic regression V1, tuned"])]
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
+             (r"Comparison model and test set & Macro AUROC of the model & Group 2 minus the model, macro (95\% "
+              r"confidence interval) & Diabetes: Group 2 minus the model & Hypertension: Group 2 minus the model & "
+              r"Cardiovascular disease: Group 2 minus the model \\"), r"\midrule"]
+    for label, score, pair in rows:
+        m = pair["macro"]
+        lines.append(f"{label} & {score['macro_auroc']:.4f} & {pm(m['difference'], 4)} "
+                     f"({pm(m['ci95'][0], 4)}, {pm(m['ci95'][1], 4)}) & {pm(pair['diabetes']['difference'])} & "
+                     f"{pm(pair['hypertension']['difference'])} & {pm(pair['cvd']['difference'])} " + r"\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("ks_tuned.tex", "\n".join(lines) + "\n")
+
+
 def flow_numbers(put: Any) -> None:
     """Participant flow (reports/participant_flow.json, TRIPOD+AI item 20a)."""
     fl = load("participant_flow.json")["sets"]
@@ -2209,6 +2288,7 @@ def numbers() -> None:
     subgroup_numbers(put)
     flow_numbers(put)
     group_prevalence_numbers(put)
+    tuned_numbers(put)
 
     body = "% Generated by scripts/make_paper_assets.py from reports/*.json. Do not edit by hand.\n"
     body += "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items())
@@ -2218,7 +2298,7 @@ def numbers() -> None:
 def main() -> None:
     for fn in (table_performance, table_conformal, table_stability, table_verifier_rounds, table_verifier_families,
                table_writers, table_subgroups, table_ablation, table_conformal_shift, table_paired, table_selection,
-               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, table_missing, table_screening_model, table_mask_conformal, table_newer_data, table_inflation, table_characteristics, table_yardstick, table_ks_related, table_ks_performance, table_ks_groupstats, table_ks_ttest, table_pspp_groupstats, table_pspp_ttest, pspp_shortcut_data, table_ks_validation, table_ks_datasets, table_ks_datacollection, table_ks_characteristics, table_ks_uncertain, table_ks_perdisease, table_ks_subgroups, table_ks_published, table_ks_shortcuts, fig_ks, numbers, fig_calibration, fig_stability,
+               table_untouched, table_undiagnosed, table_age_coverage, table_mortality, table_new_inputs, table_earlier, table_net_benefit, table_screening_rank, table_knhanes, table_baselines, table_risk_scores, table_missing, table_screening_model, table_mask_conformal, table_newer_data, table_inflation, table_characteristics, table_yardstick, table_ks_related, table_ks_performance, table_ks_groupstats, table_ks_ttest, table_pspp_groupstats, table_pspp_ttest, pspp_shortcut_data, table_ks_validation, table_ks_datasets, table_ks_datacollection, table_ks_characteristics, table_ks_uncertain, table_ks_perdisease, table_ks_subgroups, table_ks_tuned, table_ks_published, table_ks_shortcuts, fig_ks, numbers, fig_calibration, fig_stability,
                fig_architecture):
         fn()
         print("ok", fn.__name__)

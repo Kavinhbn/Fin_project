@@ -1,0 +1,218 @@
+{
+ "run_at": "2026-12-24T14:27:16+00:00",
+ "quick_mode": false,
+ "protocol": "paper/PROTOCOL_TUNED_COMPARATORS.md",
+ "environment": "python 3.13.18, scikit-learn 1.6.1, xgboost 3.4.1",
+ "trials": 20,
+ "bootstrap_resamples": 1000,
+ "models_run": [
+  "rf",
+  "lgbm",
+  "cb"
+ ],
+ "complete": true,
+ "results": {
+  "J": {
+   "cascade": {
+    "auroc": {
+     "diabetes": 0.8735512072273588,
+     "hypertension": 0.8433214472582119,
+     "cvd": 0.8518555552295697
+    },
+    "macro_auroc": 0.8562427365717135,
+    "mean_ece": 0.014959257918200705
+   },
+   "logistic regression, default (paper Group 1)": {
+    "auroc": {
+     "diabetes": 0.8329398838252337,
+     "hypertension": 0.8269072838670068,
+     "cvd": 0.8486047934702753
+    },
+    "macro_auroc": 0.8361506537208386,
+    "mean_ece": 0.017388803130908622
+   },
+   "random forest, tuned": {
+    "auroc": {
+     "diabetes": 0.8564457883206253,
+     "hypertension": 0.8370520503018065,
+     "cvd": 0.8442839163259281
+    },
+    "macro_auroc": 0.8459272516494533,
+    "mean_ece": 0.013015032775067473
+   },
+   "LightGBM, tuned": {
+    "auroc": {
+     "diabetes": 0.8729640806750422,
+     "hypertension": 0.8444296187172848,
+     "cvd": 0.8507354442453269
+    },
+    "macro_auroc": 0.856043047879218,
+    "mean_ece": 0.011410516164520155
+   },
+   "CatBoost, tuned": {
+    "auroc": {
+     "diabetes": 0.870139836792189,
+     "hypertension": 0.8455406911487641,
+     "cvd": 0.8551901419455893
+    },
+    "macro_auroc": 0.8569568899621808,
+    "mean_ece": 0.010775845767527116
+   }
+  },
+  "J_paired": {
+   "logistic regression, default (paper Group 1)": {
+    "diabetes": {
+     "difference": 0.04061132340212514,
+     "ci95": [
+      0.03264945676157658,
+      0.04844306248838509
+     ]
+    },
+    "hypertension": {
+     "difference": 0.01641416339120505,
+     "ci95": [
+      0.01161917641969302,
+      0.020796726435898933
+     ]
+    },
+    "cvd": {
+     "difference": 0.003250761759294396,
+     "ci95": [
+      -0.0025707591987479293,
+      0.009528149902525382
+     ]
+    },
+    "macro": {
+     "difference": 0.020092082850874826,
+     "ci95": [
+      0.016529167178929466,
+      0.024034793620196386
+     ]
+    }
+   },
+   "random forest, tuned": {
+    "diabetes": {
+     "difference": 0.01710541890673345,
+     "ci95": [
+      0.013417706147489553,
+      0.021080385511442246
+     ]
+    },
+    "hypertension": {
+     "difference": 0.006269396956405382,
+     "ci95": [
+      0.0035658826572002394,
+      0.008971292661430687
+     ]
+    },
+    "cvd": {
+     "difference": 0.007571638903641542,
+     "ci95": [
+      0.0026716769269231333,
+      0.013088858828603141
+     ]
+    },
+    "macro": {
+     "difference": 0.010315484922260199,
+     "ci95": [
+      0.007941830599480188,
+      0.012824691779953686
+     ]
+    }
+   },
+   "LightGBM, tuned": {
+    "diabetes": {
+     "difference": 0.0005871265523166302,
+     "ci95": [
+      -0.0011123185882688901,
+      0.002383497333079004
+     ]
+    },
+    "hypertension": {
+     "difference": -0.0011081714590729375,
+     "ci95": [
+      -0.002404449506441053,
+      0.00013915677318789276
+     ]
+    },
+    "cvd": {
+     "difference": 0.0011201109842428059,
+     "ci95": [
+      -0.0018596898997196576,
+      0.0042640892469452485
+     ]
+    },
+    "macro": {
+     "difference": 0.00019968869249542553,
+     "ci95": [
+      -0.000986790879581606,
+      0.0015077261551624227
+     ]
+    }
+   },
+   "CatBoost, tuned": {
+    "diabetes": {
+     "difference": 0.0034113704351698138,
+     "ci95": [
+      0.0008686617733649454,
+      0.005884307879125345
+     ]
+    },
+    "hypertension": {
+     "difference": -0.0022192438905521694,
+     "ci95": [
+      -0.004127182113672173,
+      -0.0002997884784626096
+     ]
+    },
+    "cvd": {
+     "difference": -0.003334586716019605,
+     "ci95": [
+      -0.007531530467901009,
+      0.0005856245171861945
+     ]
+    },
+    "macro": {
+     "difference": -0.0007141533904673203,
+     "ci95": [
+      -0.0023674237915224496,
+      0.0010345020200127647
+     ]
+    }
+   }
+  },
+  "tuned_params": {
+   "random forest, tuned": {
+    "n_estimators": 225,
+    "min_samples_leaf": 16,
+    "max_features": 0.31485360234359544,
+    "max_depth": 19
+   },
+   "LightGBM, tuned": {
+    "n_estimators": 567,
+    "learning_rate": 0.01649115742168474,
+    "num_leaves": 30,
+    "min_child_samples": 30,
+    "subsample": 0.7744491930400279,
+    "colsample_bytree": 0.7956981795611588
+   },
+   "CatBoost, tuned": {
+    "iterations": 674,
+    "depth": 8,
+    "learning_rate": 0.022397131803423564,
+    "l2_leaf_reg": 6.512221119246897
+   }
+  },
+  "cv_macro_auroc": {
+   "random forest, tuned": 0.8503041048346751,
+   "LightGBM, tuned": 0.8579971374802371,
+   "CatBoost, tuned": 0.8581463947365569
+  },
+  "L": {},
+  "L_paired": {},
+  "statements": {
+   "1_J_cascade_beats_tuned_logistic": null,
+   "2_L_cascade_beats_tuned_logistic": null
+  }
+ }
+}
