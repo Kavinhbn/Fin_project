@@ -1482,8 +1482,8 @@ def table_ks_validation() -> None:
     lr = pc["comparators"]["logistic_regression"]
     rows = [("Test cycle 2017--2018 (held out)", f"{pc['n_test']:,}", f3(pc["cascade_macro_auroc"]),
              f"{pm(lr['difference_cascade_minus_this'], 4)} ({pm(lr['difference_ci95'][0], 4)}, {pm(lr['difference_ci95'][1], 4)})"),
-            ("Later cycle 2021--2023 (scored once)", mac["LcN"], mac["LcMacro"], f"{mac['LcPairLR']} ({mac['LcPairLRLo']}, {mac['LcPairLRHi']})"),
-            ("Earlier cycles 1999--2004 (scored once)", mac["EcN"], mac["EcMacro"], f"{mac['EcPairLR']} ({mac['EcPairLRLo']}, {mac['EcPairLRHi']})"),
+            ("Later cycle 2021--2023 (scored once; model without the 3 inputs not collected in this cycle)", mac["LcN"], mac["LcMacro"], f"{mac['LcPairLR']} ({mac['LcPairLRLo']}, {mac['LcPairLRHi']})"),
+            ("Earlier cycles 1999--2004 (scored once; model without the 3 inputs not collected in these cycles)", mac["EcN"], mac["EcMacro"], f"{mac['EcPairLR']} ({mac['EcPairLRLo']}, {mac['EcPairLRHi']})"),
             (f"Korea KNHANES ({mac['KnReduced']}-input model, scored once)", mac["KnN"], mac["KnMacro"],
              f"{mac['KnPairLR']} ({mac['KnPairLRLo']}, {mac['KnPairLRHi']})")]
     lines = [r"\begin{tabular}{lccc}", r"\toprule",
